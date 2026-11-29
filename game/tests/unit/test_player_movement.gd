@@ -96,6 +96,17 @@ func test_run_reaches_run_speed() -> void:
 	assert_eq(_player.facing, 1)
 
 
+func test_placeholder_flame_points_the_facing_direction() -> void:
+	await _settle()
+	_play('[{"frames": 10, "input": {"move_x": -1}}]')
+	await _frames(5)
+	var flame: Node2D = _player.get_node("Visual/Flame") as Node2D
+	assert_lt(flame.position.x, 0.0, "flame on the left while facing left")
+	_play('[{"frames": 10, "input": {"move_x": 1}}]')
+	await _frames(5)
+	assert_gt(flame.position.x, 0.0, "flame on the right while facing right")
+
+
 func test_stops_and_returns_to_idle_when_input_released() -> void:
 	await _settle()
 	_play('[{"frames": 20, "input": {"move_x": -1}}]')

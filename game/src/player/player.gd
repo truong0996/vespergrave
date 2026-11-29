@@ -41,9 +41,11 @@ func _physics_process(delta: float) -> void:
 	for _i: int in MAX_TRANSITIONS_PER_FRAME:
 		var next: StringName = _state.physics_update(delta)
 		if next == &"":
+			_update_visual()
 			return
 		_enter_state(next)
 	push_warning("Player: too many state transitions in one frame (now %s)" % state_name)
+	_update_visual()
 
 
 func input() -> InputSnapshot:
@@ -118,6 +120,14 @@ func _update_timers() -> void:
 	jump_buffer_frames_left = maxi(jump_buffer_frames_left - 1, 0)
 	if input().jump_pressed:
 		jump_buffer_frames_left = roundi(tuning.jump_buffer_time * ticks)
+
+
+## Placeholder art (09 M1): ivory box + orange flame that only shows which way we face.
+## Replaced by the real Taper sprite in M6.
+func _update_visual() -> void:
+	var flame: Node2D = get_node_or_null("Visual/Flame") as Node2D
+	if flame != null:
+		flame.position.x = 4.0 * facing
 
 
 func _apply_body_size() -> void:

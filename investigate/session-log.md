@@ -122,3 +122,10 @@
 ## 2026-11-29 (phiên 5, tiếp 4) — Claude Code (claude-sonnet-5-5)
 **Đã làm (M1):** Player FSM Idle/Run/Jump/Fall (`player.gd`, `states/*`, `player.tscn`) + 14 test chuyển động headless (sàn thật, điều khiển bằng InputScript). Đo: nhảy tối đa 72.33 px, nhảy ngắn 17.2 px, nhảy xa khi chạy 98.0 px (thiết kế ≈92, trong dung sai ±8 nhưng gần mép — nguyên nhân apex hang; chỉnh khi playtest nếu thấy "lơ lửng"). Tổng 36 test pass.
 **Việc tiếp theo:** placeholder Taper (hình), rồi ability movement (Flicker/Hot Wax/Ash Wings) + cơ chế bật/tắt qua F4.
+
+## 2026-11-29 (phiên 5, tiếp 5) — Claude Code (claude-sonnet-5-5) — dừng theo yêu cầu user
+**Đã làm (M1):** placeholder Taper trong `player.tscn` (ColorRect 12×26 ngà + Polygon2D ngọn lửa cam đổi bên theo hướng nhìn) + 1 test hướng. Sửa số lỗi thời "36×78" ở 09 → 12×26 (03 §1). Tổng **37 test GUT pass headless**. Chưa nhìn thấy hình bằng mắt (`--screenshot` chưa làm).
+**Tổng kết phiên 5 (commit):** M0 xong; M1 xong 6/11 mục: PlayerTuning, InputManager/InputSnapshot/--input-script, Player FSM, unit test nhảy, placeholder Taper (+ M0 toàn bộ).
+**Còn lại M1:** Flicker/Hot Wax/Ash Wings (bật/tắt F4), CameraRig, `ascii_room_importer.gd`, 5 phòng test, chuyển phòng qua cửa, debug F1/F3/F4/F9 → rồi Gate G2 (user chơi thử).
+**Việc tiếp theo:** ability movement + cơ chế bật/tắt qua F4 (cần `GameState.abilities`).
+**Blocker:** không.
