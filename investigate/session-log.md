@@ -272,3 +272,13 @@
 - Kiểm tra lại: `python3 -m unittest discover -s game/tests/art -v` **5/5 pass** (`0.620s`), `godot --headless --path game --quit` thoát mã 0 sạch. Quyết định **D-058**.
 **Việc tiếp theo:** **M5 Task 4** — tạo Golden set (`12 §2`) trong `game/assets/_golden/`: Taper idle/run/attack + lửa, Gutterling, Lychgate Guard, tileset R1 (~24 tile), 1 phòng R1 (3 lớp parallax + mưa + Altar + Sconce), HUD, 10 glyph font, 4 icon.
 **Blocker:** không.
+
+
+## Phiên tiếp — 2026-11-29 (Gemini — M5 Task 4: Golden Set)
+**Đã làm (M5 Task 4 — Golden Set):**
+- Thêm `__pycache__/` & `*.pyc` vào `.gitignore`; xóa `game/assets/_golden/.gitkeep`.
+- Tạo `game/tools/art/build_golden_set.py` sinh 19 nguồn `.pxt` (`game/assets/_src/golden/`), 22 PNG (`game/assets/_golden/`), 3 prompt record `game/assets/_prompts/r1_bg_{far,mid,near}.md`, và kiểm tra 3×3 tiling đá R1:
+  - Taper (`taper_idle` 6f, `taper_run` 8f, `taper_attack_side` 4f + `taper_flame` 4f), Gutterling (`24×20` 4f, chỉ ramp G), Lychgate Guard (`48×48` 4f dáng vòm nhọn, chỉ ramp G), 4 sheet tileset R1 (28 tile `16×16`: stone có mép sáng 1 px `S4`, one-way, spikes/water, shelter), `votive_altar` & `sconce` chung khuôn pricket + đĩa sáp, 3 lớp parallax R1 `640×360`, `hud_flame_vessel`, `hud_wax_pip`, `font_vesper_sample` (`V E S P R 0 1 Ă Ê Ự`), 4 icon `16×16`.
+- Tạo `game/tests/art/test_golden_set.py`; chạy `validate_art.py game/assets/_src/golden` **19/19 pass**, `python3 -m unittest discover -s game/tests/art -v` **8/8 pass** (`0.870s`), xuất `game/assets/_golden/contact_sheet_golden.png` (`1×/4× + silhouette N0`), cập nhật `game/assets/CREDITS.md`. Quyết định **D-059**.
+**Việc tiếp theo:** **M5 Task 5** — implement `--screenshot` trong `DebugTools`, đưa Golden Set vào game (Taper, Gutterling, Lychgate Guard, R1 tileset + parallax + mưa, Altar, Sconce, HUD), chạy toàn suite GUT và chụp screenshot.
+**Blocker:** không.

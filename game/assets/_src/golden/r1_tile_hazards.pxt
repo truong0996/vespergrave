@@ -1,0 +1,23 @@
+# asset: r1_tile_hazards
+# size: 64x16
+# palette: vesper32
+# type: tile
+# tags: tile
+# frames: 1
+--- frame 0 ---
+................tttttttttttttttt................................
+................tttttttttttttttt................................
+................tttttttttttttttt................................
+..8....8....8...t0000000000tttttvvvvvvvvvvvvvvvv................
+..8....8....8...ttttttttttttttttttvvvvvvttvvvvvt................
+..8....8....8...ttttttttttttttttttttttttttttttttvvvvvvvvvvvvvvvv
+..8....8....8...tttttttttttttttttttttttttttttttttttttttttttttttt
+.785..785..785..tttttttttttttttttttttttttttttttttttttttttttttttt
+.785..785..785..ttttttttttttttttttt000000000tttttttttttttttttttt
+.785..785..785..t0000000000ttttttttttttttttttttttttvvvvvvvvttttt
+.785..785..785..tttttttttttttttttttttttttttttttttttttttttttttttt
+078500785007850.tttttttttttttttttttttttttttttttttttttttttttttttt
+.785..785..785..tttttttttttttttttttttttttttttttttttttttttttttttt
+.785..785..785..tt000000000ttttttttttttttttttttttttttttttttttttt
+0000000000000000tttttttttttttttttttttttttttttttttttttttttttttttt
+0000000000000000tttttttttttttttttttttttttttttttttttttttttttttttt

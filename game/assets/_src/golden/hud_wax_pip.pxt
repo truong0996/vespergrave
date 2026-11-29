@@ -1,0 +1,32 @@
+# asset: hud_wax_pip
+# size: 8x12
+# palette: vesper32
+# type: ui
+# tags: ui, friendly
+# frames: 2
+--- frame 0 ---
+........
+...0....
+..0i0...
+..0ih0..
+..0000..
+.0yzzy0.
+.0yzzy0.
+.0yzzy0.
+.0yzzy0.
+.0yzzy0.
+0cccccc0
+.000000.
+--- frame 1 ---
+........
+........
+........
+........
+........
+...0....
+..0000..
+.02xx20.
+.02xx20.
+.02xx20.
+0cccccc0
+.000000.

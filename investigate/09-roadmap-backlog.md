@@ -90,7 +90,7 @@
 - [x] `game/assets/palette/vesper32.json` (+ `.gpl`, `.hex`) theo 11 §4 và bảng ký hiệu 12 §3 — đủ 32 màu/9 ramp/ký hiệu `.pxt`, kèm `limits`/`rules`/`regions`; `test_vesper32_palette.gd` 4/4 pass (2026-11-29, D-056)
 - [x] `game/tools/art/`: `pxt2png.py`, `png2pxt.py` (quantize OKLab, không dither), `validate_art.py` (12 §5), `contact_sheet.py`, `gradient_map.py` — kèm `palette_lib.py`; stdlib + Pillow 9.0.1; `game/tests/art/test_art_tools.py` **5/5 pass** (2026-11-29, D-057)
 - [x] Chọn công cụ sinh ảnh (Q20); tạo `_prompts/_style_preamble.md` — theo Q20/D-021 hybrid ưu tiên miễn phí (`.pxt` + `image-generator`/procedural + `tools/art/`), thêm `game/assets/CREDITS.md` (2026-11-29, D-058)
-- [ ] Golden set (12 §2): Taper idle/run/attack, Gutterling, Lychgate Guard, tileset R1, 1 phòng R1 đầy đủ, HUD, 10 glyph font, 4 icon
+- [x] Golden set (12 §2): Taper idle/run/attack, Gutterling, Lychgate Guard, tileset R1, 1 phòng R1 đầy đủ, HUD, 10 glyph font, 4 icon — 19 `.pxt` (`_src/golden/`), 22 PNG + `contact_sheet_golden.png` (`_golden/`), 3 lớp parallax R1 qua `gradient_map.py` (`_prompts/r1_bg_*.md`); `validate_art.py` 19/19 & `test_golden_set.py` pass (8/8 suite) (2026-11-29, D-059)
 - [ ] Đưa golden set vào game, chụp màn hình bằng `--screenshot`
 - [ ] User duyệt → lưu `investigate/golden-set.png`, chỉnh 11 nếu cần (decision-log)
 - **Done khi:** user duyệt golden set; mọi asset golden pass `validate_art.py`.

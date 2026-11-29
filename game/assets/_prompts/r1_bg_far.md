@@ -1,0 +1,16 @@
+# Asset Prompt: r1_bg_far
+
+- **Model / Method:** procedural grayscale value study + `gradient_map.py --region r1 --dither bayer4 --hatch`
+- **Date:** 2026-11-29
+- **Target Size:** 640x360 (1 frame, horizontal seamless)
+- **Type / Tags:** parallax_layer
+- **Shape Motif (11 §3):** lancet arches & cemetery silhouettes
+- **Flame Faction Rule (11 §2):** unlit / cold stone & night ramps (N0-N2, S0-S2, <=6 colors)
+- **Golden Reference:** establishing M5 golden set
+- **Approved By:** pending G3
+
+## Description
+Far sky, pale moon halo, and distant necropolis lancet spires (opaque 640x360 seamless)
+
+## Generator
+Generated deterministically by `game/tools/art/build_golden_set.py`.
