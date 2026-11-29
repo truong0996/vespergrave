@@ -67,6 +67,14 @@ static func spawn_into_room(room: Room, marker: Marker2D) -> void:
 		room.add_child(lift)
 		return
 
+	if entity_type.begins_with("npc_"):
+		var npc: NpcActor = NpcActor.new()
+		npc.name = marker.name
+		npc.npc_id = entity_type
+		npc.position = marker.position
+		room.add_child(npc)
+		return
+
 	if entity_type.begins_with("gate:"):
 		var flag_ref: String = _resolve_gate_flag(room, entity_type.trim_prefix("gate:"))
 		if GameState.has_flag(flag_ref):

@@ -140,6 +140,10 @@ Hitstop="*res://src/autoload/hitstop.gd"
 
 gdscript/warnings/untyped_declaration=2
 
+[internationalization]
+
+locale/translations=PackedStringArray("res://data/strings/strings.en.translation", "res://data/strings/strings.vi.translation")
+
 [editor_plugins]
 
 enabled=PackedStringArray("res://addons/gut/plugin.cfg")
