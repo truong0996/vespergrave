@@ -38,7 +38,7 @@
 - [x] Flicker, Hot Wax (wall cling/jump), Ash Wings (double jump/glide) — bật/tắt qua F4 — `Ability` + `GameState.abilities` + `--grant=`; states `flicker`/`wall_slide`/`glide` (double & wall jump qua `Player.JumpKind`); F4 trong `DebugTools`; 26 test mới (2026-11-29, D-028). Chưa có luồng khí (updraft) cho glide — cần world object, làm cùng phòng R3
 - [x] `CameraRig`: follow, look-ahead, deadzone, room clamp, look up/down — `src/world/camera_rig.gd` + `camera_tuning.gd` + `data/tuning/camera_tuning.tres`; 13 test (2026-11-29, D-029). Chưa gắn vào scene nào (chờ phòng test/RoomManager); khóa boss arena = `set_bounds(arena_rect)`
 - [x] `ascii_room_importer.gd` headless → `.tscn` với TileMapLayer (tối thiểu `.` `#` `=` `^` `w` `L/R/U/D` `P` `S1`), ghi vào node `Generated`
-- [ ] 5 phòng test: phẳng, bậc, gap 5/7/9 tile, tường cao, gai + nước sâu (hazard respawn)
+- [x] 5 phòng test: phẳng, bậc, gap 5/7/9 tile, tường cao, gai + nước sâu — nguồn `game/rooms/ascii/test/*.txt` → `game/rooms/test/*.tscn`; 10 test (`test_test_rooms.gd`) (2026-11-29, D-031). **Hành vi** hazard respawn chưa có (chỉ layout + `Hazard` Area2D) — làm cùng task chuyển phòng
 - [ ] Chuyển phòng qua cửa cạnh, fade, giữ vận tốc
 - [ ] Debug F1/F3/F4/F9
 - [x] Unit test: nhảy cao ≈ 72 px (±4), nhảy xa (chạy + nhảy) ≈ 92 px (±8) với tuning mặc định *(số cũ 216/276 là hệ 1920×1080 — đã quy về 640×360 theo 03 §2, D-025)* — đo được: **72.33 px**, **98.0 px** (mép trên dung sai do apex hang; xem session-log), nhảy ngắn 17.2 px

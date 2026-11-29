@@ -1,0 +1,139 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" path="res://src/world/room.gd" id="1_3j8po"]
+[ext_resource type="TileSet" path="res://assets/tilesets/graybox.tres" id="2_073hr"]
+[ext_resource type="Script" path="res://src/world/hazard.gd" id="3_u3la1"]
+[ext_resource type="Script" path="res://src/world/door.gd" id="4_1do5k"]
+[ext_resource type="Script" path="res://src/world/safe_point.gd" id="5_3va3x"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_tsscl"]
+size = Vector2(64, 10)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_50h3e"]
+size = Vector2(128, 16)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lwjiy"]
+size = Vector2(128, 16)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hap4a"]
+size = Vector2(80, 10)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wn2nv"]
+size = Vector2(128, 16)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_0ldoy"]
+size = Vector2(16, 32)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_4e0hf"]
+size = Vector2(16, 32)
+
+[node name="t_hazards" type="Node2D" unique_id=2118895082]
+script = ExtResource("1_3j8po")
+room_id = "t_hazards"
+region_id = "test"
+room_name = "Test: Spikes + Deep Water"
+tags = PackedStringArray("test")
+bounds = Rect2(0, 0, 640, 368)
+
+[node name="Generated" type="Node2D" parent="." unique_id=474335066]
+
+[node name="Tiles" type="TileMapLayer" parent="Generated" unique_id=911053562]
+tile_map_data = PackedByteArray("AAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAACAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAFAAAAAAAAAAAAAAAGAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAJAAAAAAAAAAAAAAAKAAAAAAAAAAAAAAALAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAANAAAAAAAAAAAAAAAOAAAAAAAAAAAAAAAPAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAARAAAAAAAAAAAAAAASAAAAAAAAAAAAAAATAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAAVAAAAAAAAAAAAAAAWAAAAAAAAAAAAAAAXAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAAZAAAAAAAAAAAAAAAaAAAAAAAAAAAAAAAbAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAAdAAAAAAAAAAAAAAAeAAAAAAAAAAAAAAAfAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAhAAAAAAAAAAAAAAAiAAAAAAAAAAAAAAAjAAAAAAAAAAAAAAAkAAAAAAAAAAAAAAAlAAAAAAAAAAAAAAAmAAAAAAAAAAAAAAAnAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAnAAEAAAAAAAAAAAAAAAIAAAAAAAAAAAAnAAIAAAAAAAAAAAAAAAMAAAAAAAAAAAAnAAMAAAAAAAAAAAAAAAQAAAAAAAAAAAAnAAQAAAAAAAAAAAAAAAUAAAAAAAAAAAAnAAUAAAAAAAAAAAAAAAYAAAAAAAAAAAAnAAYAAAAAAAAAAAAAAAcAAAAAAAAAAAAnAAcAAAAAAAAAAAAAAAgAAAAAAAAAAAAnAAgAAAAAAAAAAAAAAAkAAAAAAAAAAAAnAAkAAAAAAAAAAAAAAAoAAAAAAAAAAAAnAAoAAAAAAAAAAAAAAAsAAAAAAAAAAAAnAAsAAAAAAAAAAAAAAAwAAAAAAAAAAAAnAAwAAAAAAAAAAAAAAA0AAAAAAAAAAAAnAA0AAAAAAAAAAAAAAA4AAAAAAAAAAAAnAA4AAAAAAAAAAAAAAA8AAAAAAAAAAAAnAA8AAAAAAAAAAAAAABAAAAAAAAAAAAAnABAAAAAAAAAAAAAAABEAAAAAAAAAAAASABEAAAABAAAAAAATABEAAAABAAAAAAAVABEAAAABAAAAAAAWABEAAAABAAAAAAAnABEAAAAAAAAAAAAIABMAAAACAAAAAAAJABMAAAACAAAAAAAKABMAAAACAAAAAAALABMAAAACAAAAAAAAABQAAAAAAAAAAAABABQAAAAAAAAAAAACABQAAAAAAAAAAAADABQAAAAAAAAAAAAEABQAAAAAAAAAAAAFABQAAAAAAAAAAAAGABQAAAAAAAAAAAAHABQAAAAAAAAAAAAIABQAAAAAAAAAAAAJABQAAAAAAAAAAAAKABQAAAAAAAAAAAALABQAAAAAAAAAAAAMABQAAAAAAAAAAAANABQAAAAAAAAAAAAOABQAAAAAAAAAAAAPABQAAAAAAAAAAAAQABQAAAADAAAAAAARABQAAAADAAAAAAASABQAAAADAAAAAAATABQAAAADAAAAAAAUABQAAAADAAAAAAAVABQAAAADAAAAAAAWABQAAAADAAAAAAAXABQAAAADAAAAAAAYABQAAAAAAAAAAAAZABQAAAAAAAAAAAAaABQAAAAAAAAAAAAbABQAAAAAAAAAAAAhABQAAAAAAAAAAAAiABQAAAAAAAAAAAAjABQAAAAAAAAAAAAkABQAAAAAAAAAAAAlABQAAAAAAAAAAAAmABQAAAAAAAAAAAAnABQAAAAAAAAAAAAAABUAAAAAAAAAAAABABUAAAAAAAAAAAACABUAAAAAAAAAAAADABUAAAAAAAAAAAAEABUAAAAAAAAAAAAFABUAAAAAAAAAAAAGABUAAAAAAAAAAAAHABUAAAAAAAAAAAAIABUAAAAAAAAAAAAJABUAAAAAAAAAAAAKABUAAAAAAAAAAAALABUAAAAAAAAAAAAMABUAAAAAAAAAAAANABUAAAAAAAAAAAAOABUAAAAAAAAAAAAPABUAAAAAAAAAAAAQABUAAAADAAAAAAARABUAAAADAAAAAAASABUAAAADAAAAAAATABUAAAADAAAAAAAUABUAAAADAAAAAAAVABUAAAADAAAAAAAWABUAAAADAAAAAAAXABUAAAADAAAAAAAYABUAAAAAAAAAAAAZABUAAAAAAAAAAAAaABUAAAAAAAAAAAAbABUAAAAAAAAAAAAcABUAAAACAAAAAAAdABUAAAACAAAAAAAeABUAAAACAAAAAAAfABUAAAACAAAAAAAgABUAAAACAAAAAAAhABUAAAAAAAAAAAAiABUAAAAAAAAAAAAjABUAAAAAAAAAAAAkABUAAAAAAAAAAAAlABUAAAAAAAAAAAAmABUAAAAAAAAAAAAnABUAAAAAAAAAAAAAABYAAAAAAAAAAAABABYAAAAAAAAAAAACABYAAAAAAAAAAAADABYAAAAAAAAAAAAEABYAAAAAAAAAAAAFABYAAAAAAAAAAAAGABYAAAAAAAAAAAAHABYAAAAAAAAAAAAIABYAAAAAAAAAAAAJABYAAAAAAAAAAAAKABYAAAAAAAAAAAALABYAAAAAAAAAAAAMABYAAAAAAAAAAAANABYAAAAAAAAAAAAOABYAAAAAAAAAAAAPABYAAAAAAAAAAAAQABYAAAADAAAAAAARABYAAAADAAAAAAASABYAAAADAAAAAAATABYAAAADAAAAAAAUABYAAAADAAAAAAAVABYAAAADAAAAAAAWABYAAAADAAAAAAAXABYAAAADAAAAAAAYABYAAAAAAAAAAAAZABYAAAAAAAAAAAAaABYAAAAAAAAAAAAbABYAAAAAAAAAAAAcABYAAAAAAAAAAAAdABYAAAAAAAAAAAAeABYAAAAAAAAAAAAfABYAAAAAAAAAAAAgABYAAAAAAAAAAAAhABYAAAAAAAAAAAAiABYAAAAAAAAAAAAjABYAAAAAAAAAAAAkABYAAAAAAAAAAAAlABYAAAAAAAAAAAAmABYAAAAAAAAAAAAnABYAAAAAAAAAAAA=")
+tile_set = ExtResource("2_073hr")
+
+[node name="Hazards" type="Node2D" parent="Generated" unique_id=1429037987]
+
+[node name="Hazard_spike_8_19" type="Area2D" parent="Generated/Hazards" unique_id=1334304925]
+position = Vector2(160, 315)
+collision_layer = 640
+collision_mask = 2
+script = ExtResource("3_u3la1")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Generated/Hazards/Hazard_spike_8_19" unique_id=1993504600]
+shape = SubResource("RectangleShape2D_tsscl")
+
+[node name="Hazard_water_deep_16_20" type="Area2D" parent="Generated/Hazards" unique_id=654521133]
+position = Vector2(320, 328)
+collision_layer = 128
+collision_mask = 2
+script = ExtResource("3_u3la1")
+kind = &"water_deep"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Generated/Hazards/Hazard_water_deep_16_20" unique_id=1735007982]
+shape = SubResource("RectangleShape2D_50h3e")
+
+[node name="Hazard_water_deep_16_21" type="Area2D" parent="Generated/Hazards" unique_id=841304899]
+position = Vector2(320, 344)
+collision_layer = 128
+collision_mask = 2
+script = ExtResource("3_u3la1")
+kind = &"water_deep"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Generated/Hazards/Hazard_water_deep_16_21" unique_id=1179161138]
+shape = SubResource("RectangleShape2D_lwjiy")
+
+[node name="Hazard_spike_28_21" type="Area2D" parent="Generated/Hazards" unique_id=635032305]
+position = Vector2(488, 347)
+collision_layer = 640
+collision_mask = 2
+script = ExtResource("3_u3la1")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Generated/Hazards/Hazard_spike_28_21" unique_id=29979456]
+shape = SubResource("RectangleShape2D_hap4a")
+
+[node name="Hazard_water_deep_16_22" type="Area2D" parent="Generated/Hazards" unique_id=2032111688]
+position = Vector2(320, 360)
+collision_layer = 128
+collision_mask = 2
+script = ExtResource("3_u3la1")
+kind = &"water_deep"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Generated/Hazards/Hazard_water_deep_16_22" unique_id=12778124]
+shape = SubResource("RectangleShape2D_wn2nv")
+
+[node name="Doors" type="Node2D" parent="Generated" unique_id=893191426]
+
+[node name="Door_L" type="Area2D" parent="Generated/Doors" unique_id=567530314]
+position = Vector2(8, 304)
+collision_layer = 256
+collision_mask = 2
+script = ExtResource("4_1do5k")
+door_id = "L"
+target_room_id = "t_wall"
+target_door_id = "R"
+spawn_position = Vector2(24, 307)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Generated/Doors/Door_L" unique_id=1520658968]
+shape = SubResource("RectangleShape2D_0ldoy")
+
+[node name="Door_R" type="Area2D" parent="Generated/Doors" unique_id=51073522]
+position = Vector2(632, 304)
+collision_layer = 256
+collision_mask = 2
+script = ExtResource("4_1do5k")
+door_id = "R"
+target_room_id = "t_flat"
+target_door_id = "L"
+spawn_position = Vector2(616, 307)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Generated/Doors/Door_R" unique_id=1412677958]
+shape = SubResource("RectangleShape2D_4e0hf")
+
+[node name="Markers" type="Node2D" parent="Generated" unique_id=1758425236]
+
+[node name="PlayerSpawn" type="Marker2D" parent="Generated/Markers" unique_id=4300678]
+position = Vector2(56, 307)
+
+[node name="Entities" type="Node2D" parent="Generated" unique_id=1721085611]
+
+[node name="safe_point_5_19" type="Marker2D" parent="Generated/Entities" unique_id=947148470]
+position = Vector2(88, 307)
+script = ExtResource("5_3va3x")
+metadata/entity_type = "safe_point"
+metadata/ascii_token = "S1"
+
+[node name="safe_point_34_19" type="Marker2D" parent="Generated/Entities" unique_id=1423757026]
+position = Vector2(552, 307)
+script = ExtResource("5_3va3x")
+metadata/entity_type = "safe_point"
+metadata/ascii_token = "S2"

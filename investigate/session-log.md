@@ -149,3 +149,10 @@
 **Chưa làm / lưu ý:** chưa có file nguồn `rooms/ascii/` thật; ký tự `~ m` và `% G C H A o` mới chỉ là tile/marker placeholder.
 **Việc tiếp theo:** 5 phòng test.
 **Blocker:** không.
+
+## 2026-11-29 (phiên 6, tiếp 3) — Claude Code (claude-sonnet-5-5)
+**Đã làm (M1):** 5 phòng test ASCII (`rooms/ascii/test/*.txt`) + scene import (`rooms/test/*.tscn`), `test_test_rooms.gd` 10 test (nguồn hợp lệ, đồ thị cửa khép kín + 2 chiều, spawn/arrival không chồng tile, mỗi phòng có safe point, scene khớp nguồn, level rule gap bằng Player thật). Tổng **116/116 pass**.
+**Số đo (để G2):** nhảy chạy qua gap 5 chạm đất ở +18 px sau mép xa; gap 7 hụt **7 px** (biên mỏng vì nhảy xa đo 98 px > 92 thiết kế, xem D-025); dash giữa không trung qua gap 7; gap 9 hụt.
+**Chưa làm / lưu ý:** hazard chưa có hành vi (respawn), phòng chưa chơi được vì chưa có RoomManager (task kế). Ledge trước hố 7/9 chỉ 5 tile — run-up đủ để qua gap 5/7(dash) nhưng chưa thử gap 9 với all abilities.
+**Việc tiếp theo:** chuyển phòng qua cửa cạnh (RoomManager, fade, giữ vận tốc) + hazard respawn + `--room=`.
+**Blocker:** không.
