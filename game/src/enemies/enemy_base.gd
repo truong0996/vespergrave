@@ -294,10 +294,16 @@ func _spawn_obols() -> void:
 	var container: Node = get_parent()
 	if container == null or data.obol_reward <= 0:
 		return
-	for i: int in data.obol_reward:
+	var remaining: int = data.obol_reward
+	var chunks: Array[int] = []
+	while remaining > 0:
+		var chunk: int = 10 if remaining >= 20 else (5 if remaining >= 10 else 1)
+		chunks.append(chunk)
+		remaining -= chunk
+	for i: int in chunks.size():
 		var coin: ObolDrop = ObolDrop.new()
-		coin.value = 1
+		coin.value = chunks[i]
 		coin.global_position = global_position + Vector2(0.0, -4.0)
-		var spread: float = (float(i) - float(data.obol_reward - 1) * 0.5) * 35.0
+		var spread: float = (float(i) - float(chunks.size() - 1) * 0.5) * 32.0
 		coin.velocity = Vector2(spread, -140.0 - float((i % 2) * 30))
 		container.call_deferred(&"add_child", coin)

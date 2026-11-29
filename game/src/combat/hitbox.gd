@@ -59,7 +59,7 @@ func _physics_process(_delta: float) -> void:
 
 
 func scan_overlaps() -> void:
-	if not active or damage_info == null:
+	if not active or not monitoring or damage_info == null:
 		return
 	for area: Area2D in get_overlapping_areas():
 		_try_hit(area)

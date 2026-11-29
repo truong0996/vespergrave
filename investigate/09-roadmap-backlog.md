@@ -70,7 +70,7 @@
 ## M4 — Vertical slice (graybox)
 - [x] 28 phòng R0+R1 (05 §5) bằng ASCII — `rooms/ascii/{r0,r1}/*.txt` → `rooms/{r0,r1}/*.tscn` (`r0_01..07`, `r1_01..21`); sửa `_door_arrival("U"/"D")` trong `RoomBuilder` + hop lên khi qua cửa `D` trong `RoomManager`; 3 test (432 asserts) trong `tests/integration/test_slice_rooms.gd` (2026-11-29)
 - [x] Quái: Weeping Statue, Coffin Crawler, Censer Bearer, Gloam Rats, Lychgate Guard — `src/enemies/{weeping_statue,coffin_crawler,censer_bearer,gloam_rat,lychgate_guard}.gd` + `data/enemies/*.tres` + `Projectile.arc_gravity`; 5 test (`test_m4_enemies.gd`) pass (2026-11-29)
-- [ ] Boss framework (arena lock, phase, stagger, HP bar, intro) + **Lychgate Sentinel** (06 §5.1)
+- [x] Boss framework (arena lock, phase, stagger, HP bar, intro) + **Lychgate Sentinel** (06 §5.1) — `src/bosses/{boss_base,lychgate_sentinel}.gd`, `src/hud/boss_hp_bar.gd`, `data/enemies/boss_lychgate_sentinel.tres`, `test_lychgate_sentinel.gd` (2/2 pass); **chờ Gate G2 chơi thử boss** (2026-11-29)
 - [ ] **Snuffer #1** (mini)
 - [ ] **Gravewarden** (06 §5.2)
 - [ ] Mưa (RainZone + mái che, Flame drain) + coffin lift

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://src/enemies/enemy_data.gd" id="1_ed"]
+
+[resource]
+script = ExtResource("1_ed")
+enemy_id = "boss_lychgate_sentinel"
+max_hp = 60
+contact_damage = 1
+attack_damage = 1
+obol_reward = 100
+move_speed = 65.0
+detect_range = 400.0
+telegraph_time = 0.6
+swoop_speed = 300.0
+stun_duration = 1.0
+body_size = Vector2(28, 40)
+knockback_resist = 1.0
+has_gravity = true
+gravity = 1100.0
+max_fall_speed = 420.0
+light_knockback_speed = 0.0
+light_knockback_time = 0.0
