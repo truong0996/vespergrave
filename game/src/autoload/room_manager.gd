@@ -147,6 +147,46 @@ func start_at_respawn(fallback_room: String = "t_soulslike") -> bool:
 	return start(fallback_room, "")
 
 
+## Fast-travels via Funeral Barge between R1 Canal Steps and Lychgate hub (04 §6).
+func travel_to_barge(target_room_id: String, instant: bool = false) -> void:
+	if transitioning or _player == null or find_room_path(target_room_id) == "":
+		return
+	if instant:
+		if _load_room(target_room_id):
+			_place_player_at_barge()
+			room_entered.emit(current_room, "")
+		return
+	Hitstop.clear()
+	transitioning = true
+	var epoch: int = _epoch
+	_player.process_mode = Node.PROCESS_MODE_DISABLED
+	await _fade(1.0, maxf(tuning.fade_out_time, 0.35))
+	if epoch != _epoch:
+		return
+	_load_room(target_room_id)
+	_place_player_at_barge()
+	_player.process_mode = Node.PROCESS_MODE_INHERIT
+	room_entered.emit(current_room, "")
+	await _fade(0.0, maxf(tuning.fade_in_time, 0.35))
+	if epoch != _epoch:
+		return
+	transitioning = false
+
+
+func _place_player_at_barge() -> void:
+	if current_room == null or _player == null:
+		return
+	for child: Node in current_room.get_children():
+		if child is FuneralBarge:
+			var barge: FuneralBarge = child as FuneralBarge
+			var pos: Vector2 = barge.get_arrival_position()
+			entry_position = pos
+			_player.teleport(pos, false)
+			_camera.follow(_player, _room_bounds())
+			return
+	_place_player("", false)
+
+
 ## Door transition (see header). Fire and forget; `room_entered` fires when the player is placed.
 func enter(room_id: String, door_id: String) -> void:
 	if transitioning or _player == null:

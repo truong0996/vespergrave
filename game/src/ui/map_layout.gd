@@ -9,7 +9,7 @@ const CELLS: Dictionary = {
 	"r0_02": {"pos": Vector2i(1, 0), "region": "r0", "links": ["L", "R"], "marks": []},
 	"r0_03": {"pos": Vector2i(2, 0), "region": "r0", "links": ["L", "R"], "marks": []},
 	"r0_04": {"pos": Vector2i(3, 0), "region": "r0", "links": ["L", "R"], "marks": ["secret"]},
-	"r0_05": {"pos": Vector2i(4, 0), "region": "r0", "links": ["L", "R", "D"], "marks": ["altar", "npc"]},
+	"r0_05": {"pos": Vector2i(4, 0), "region": "r0", "links": ["L", "R", "D"], "marks": ["altar", "npc", "barge"]},
 	"r0_06": {"pos": Vector2i(5, 0), "region": "r0", "links": ["L", "R"], "marks": []},
 	"r0_07": {"pos": Vector2i(6, 0), "region": "r0", "links": ["L", "R"], "marks": ["boss"]},
 	"r1_01": {"pos": Vector2i(7, 0), "region": "r1", "links": ["L", "R"], "marks": []},

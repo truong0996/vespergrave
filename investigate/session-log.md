@@ -231,3 +231,5 @@
 **Việc tiếp theo:** M4 Task 11 — Bản đồ (mua map R0/R1, phòng đã qua tự hiện, vị trí người chơi, pin).
 **Đã làm (M4 Task 11 — Bản đồ):** `MapLayout` (`src/ui/map_layout.gd`, 28 ô R0+R1) + `MapOverlay` (`src/ui/map_overlay.gd`, `Tab`, gắn vào `main.gd`): bản phác vs bản mua đủ vùng R0/R1, vị trí Taper luôn hiện, icon Altar/Boss/NPC/Barge/Remnant + gợi ý Grave-Seer + custom pin `[P]`, `GameState.{has_room_visited,has_pin,toggle_pin}`. `test_map.gd` **2/2 pass** (45 asserts). Quyết định **D-050**.
 **Việc tiếp theo:** M4 Task 12 — Funeral Barge (`R1 <-> hub`).
+**Đã làm (M4 Task 12 — Funeral Barge):** `FuneralBarge` (`src/world/funeral_barge.gd`), đặt `E3=funeral_barge` ở `r0_05`, `RoomManager.travel_to_barge()`, khóa bến hub tới khi thắp ở `r1_12` rồi đi nhanh 2 chiều `r1_12 <-> r0_05`. `test_funeral_barge.gd` **1/1 pass** (15 asserts), `test_slice_rooms.gd` **3/3 pass**. Quyết định **D-051**.
+**Việc tiếp theo:** M4 Task 13 — Tường giả, 2 Wax Shard, 1 Beeswax Ring.

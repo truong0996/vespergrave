@@ -51,4 +51,10 @@ UI_MAP_TITLE,CHARCOAL MAP,BẢN ĐỒ THAN
 UI_PIN,Place Pin [P],Đặt Ghim [P]
 UI_UNPIN,Remove Pin [P],Gỡ Ghim [P]
 UI_MAP_HINT,Gold: Taper | Orange: Altar | Purple: Boss | Cyan: Barge | [Tab/Esc] Close,Vàng: Taper | Cam: Bàn Thờ | Tím: Boss | Xanh: Thuyền | [Tab/Esc] Đóng
+UI_BARGE_LIGHT,[Up] Light Canal Barge,[Lên] Thắp đèn Thuyền Tang
+UI_BARGE_LOCKED,Dark Barge (Light in Canal Steps R1),Bến tối (Thắp tại Bậc Kênh R1 trước)
+UI_BARGE_SAIL_HUB,[Up] Sail to Lychgate Hub,[Lên] Đi về Cổng Lychgate
+UI_BARGE_SAIL_R1,[Up] Sail to Canal Steps (R1),[Lên] Đi tới Bậc Kênh (R1)
+BARGE_LIT_TITLE,FUNERAL BARGE LIT,THẮP ĐÈN THUYỀN TANG
+BARGE_LIT_SUB,Fast travel unlocked between Canal Steps and Lychgate,Đã mở lối đi nhanh giữa Bậc Kênh và Lychgate
 

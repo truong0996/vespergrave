@@ -67,6 +67,14 @@ static func spawn_into_room(room: Room, marker: Marker2D) -> void:
 		room.add_child(lift)
 		return
 
+	if entity_type == "funeral_barge":
+		var barge: FuneralBarge = FuneralBarge.new()
+		barge.name = marker.name
+		barge.room_id = room.room_id
+		barge.position = marker.position
+		room.add_child(barge)
+		return
+
 	if entity_type.begins_with("npc_"):
 		var npc: NpcActor = NpcActor.new()
 		npc.name = marker.name
