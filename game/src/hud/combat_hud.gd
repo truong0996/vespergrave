@@ -9,6 +9,10 @@ var _flame_cap_lock: ColorRect
 var _flame_label: Label
 var _obol_label: Label
 var _wax_segments: Array[ColorRect] = []
+var _banner_box: VBoxContainer
+var _banner_title: Label
+var _banner_sub: Label
+var _banner_timer: float = 0.0
 
 
 func _init() -> void:
@@ -20,7 +24,15 @@ func _ready() -> void:
 	EventBus.wax_changed.connect(_on_wax_changed)
 	EventBus.flame_changed.connect(_on_flame_changed)
 	EventBus.obol_changed.connect(_on_obol_changed)
+	EventBus.item_picked_up.connect(_on_item_picked_up)
 	refresh()
+
+
+func _process(delta: float) -> void:
+	if _banner_timer > 0.0:
+		_banner_timer -= delta
+		if _banner_timer <= 0.0 and _banner_box != null:
+			_banner_box.visible = false
 
 
 func refresh() -> void:
@@ -88,6 +100,29 @@ func _build_ui() -> void:
 	_obol_label.add_theme_constant_override(&"outline_size", 2)
 	vbox.add_child(_obol_label)
 
+	_banner_box = VBoxContainer.new()
+	_banner_box.visible = false
+	_banner_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_banner_box.position = Vector2(120.0, 28.0)
+	_banner_box.custom_minimum_size = Vector2(400.0, 40.0)
+	add_child(_banner_box)
+
+	_banner_title = Label.new()
+	_banner_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_banner_title.add_theme_font_size_override(&"font_size", 12)
+	_banner_title.add_theme_color_override(&"font_color", Color("#ffc857"))
+	_banner_title.add_theme_color_override(&"font_outline_color", Color.BLACK)
+	_banner_title.add_theme_constant_override(&"outline_size", 3)
+	_banner_box.add_child(_banner_title)
+
+	_banner_sub = Label.new()
+	_banner_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_banner_sub.add_theme_font_size_override(&"font_size", 8)
+	_banner_sub.add_theme_color_override(&"font_color", Color("#f2ead6"))
+	_banner_sub.add_theme_color_override(&"font_outline_color", Color.BLACK)
+	_banner_sub.add_theme_constant_override(&"outline_size", 2)
+	_banner_box.add_child(_banner_sub)
+
 
 func _on_wax_changed(current: int, max_value: int) -> void:
 	while _wax_segments.size() < max_value:
@@ -115,3 +150,12 @@ func _on_flame_changed(current: int, cap: int) -> void:
 
 func _on_obol_changed(amount: int) -> void:
 	_obol_label.text = "OBOL %d" % amount
+
+
+func _on_item_picked_up(_pickup_id: String, title: String, subtitle: String) -> void:
+	if _banner_box == null:
+		return
+	_banner_title.text = title
+	_banner_sub.text = subtitle
+	_banner_box.visible = true
+	_banner_timer = 2.6

@@ -8,9 +8,8 @@ const REMNANT_FLAME_CAP: int = 66
 
 ## Ability ids, see `Ability`. Granted by pickups, `--grant=...` and the F4 debug key.
 var abilities: PackedStringArray = PackedStringArray()
-## Unlocked spells (`spell_id -> level`). M2/M3 prototype starts with Ember Shot (`spell_shot: 1`)
-## until the R1 secret pickup gates it in M4.
-var spells: Dictionary = {"spell_shot": 1}
+## Unlocked spells (`spell_id -> level`). Unlocked via pickups (e.g. Ember Shot in r1_11).
+var spells: Dictionary = {}
 
 var wax_max: int = 5
 var wax: int = 5
@@ -86,6 +85,7 @@ func has_all_abilities() -> bool:
 func apply_grant_arg(arg: String) -> void:
 	if arg == "all":
 		grant_all_abilities()
+		grant_spell("spell_shot", 1)
 		return
 	for raw: String in arg.split(",", false):
 		var id: String = raw.strip_edges()
@@ -257,7 +257,7 @@ func reset_new_game(slot: int = 1) -> void:
 	active_slot = slot
 	abilities = PackedStringArray()
 	abilities_changed.emit()
-	spells = {"spell_shot": 1}
+	spells = {}
 	wax_max = 5
 	wax = 5
 	flame = 0

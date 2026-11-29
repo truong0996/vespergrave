@@ -28,6 +28,30 @@ static func spawn_into_room(room: Room, marker: Marker2D) -> void:
 		room.add_child(wall)
 		return
 
+	if entity_type == "gloam_veil":
+		if GameState.has_flag(pid):
+			return
+		var veil: GloamVeil = GloamVeil.new()
+		veil.name = marker.name
+		veil.persist_id = pid
+		veil.position = marker.position - Vector2(0.0, 8.0)
+		room.add_child(veil)
+		return
+
+	if entity_type.begins_with("pickup:"):
+		if GameState.has_flag(pid):
+			return
+		var item_id: String = entity_type.trim_prefix("pickup:")
+		var pickup: Pickup = Pickup.new()
+		pickup.name = marker.name
+		pickup.pickup_id = item_id
+		pickup.persist_id = pid
+		pickup.position = marker.position - Vector2(0.0, 10.0)
+		if room.room_id == "r1_07" and item_id == "dash":
+			pickup.required_flag = _resolve_gate_flag(room, "E1")
+		room.add_child(pickup)
+		return
+
 	if entity_type == "lever":
 		var lever: Lever = Lever.new()
 		lever.name = marker.name

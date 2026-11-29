@@ -74,7 +74,7 @@
 - [x] **Snuffer #1** (mini, 06 §6, 05 §5) — `src/bosses/snuffer.gd` + `data/enemies/boss_snuffer_1.tres` + `tests/unit/test_snuffer.gd` (3/3 pass); ✅ **G2 qua (2026-11-29)** (2026-11-29)
 - [x] **Gravewarden** (06 §5.2) — `src/bosses/gravewarden.gd` + `data/enemies/boss_gravewarden.tres` + `tests/unit/test_gravewarden.gd` (2/2 pass, 21 asserts); mở gate `r1_19` sang `r1_20` (2026-11-29)
 - [x] Mưa (RainZone + mái che, Flame drain) + coffin lift — `src/world/{rain_zone,coffin_lift}.gd`, tự gắn theo tag `"rain"` & `EntityFactory`, `Gravewarden` P3 phối hợp `RainZone.drain_rate = 4.0`, `tests/unit/test_rain_and_coffin_lift.gd` (2/2 pass) (2026-11-29)
-- [ ] Pickup: Flicker, Ignite (đốt Gloam Veil), Ember Shot (phòng bí mật)
+- [x] Pickup: Flicker, Ignite (đốt Gloam Veil), Ember Shot (phòng bí mật) — `src/world/{pickup,gloam_veil}.gd`, `Ability.IGNITE`, `GameState.spells` khởi tạo rỗng mở qua `r1_11`, `Flicker` rớt sau `Snuffer #1`, `CombatHud` banner, `test_pickups_and_gloam_veil.gd` (3/3 pass) (2026-11-29)
 - [ ] NPC + dialogue box (Sexton, Grout, Charcoal Scribe, Engraver); string table EN/VN
 - [ ] Shop (Sigil, bản đồ, Wax Shard)
 - [ ] Sigil: 4 cái, 3 Inch, menu khắc ở Altar
