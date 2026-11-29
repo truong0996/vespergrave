@@ -19,7 +19,7 @@ func _init() -> void:
 func setup(boss_name: String, max_hp: int, stagger_threshold: int) -> void:
 	_max_hp = maxi(max_hp, 1)
 	_stagger_max = maxi(stagger_threshold, 1)
-	_name_label.text = boss_name
+	_name_label.text = UiText.t(boss_name).to_upper() # boss_name is a strings.csv key
 	update_values(max_hp, 0)
 	visible = true
 

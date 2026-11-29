@@ -75,32 +75,41 @@ static func _apply_reward(id: String) -> Array[String]:
 	match id:
 		"dash":
 			GameState.grant_ability(Ability.DASH)
-			return ["FLICKER", "Dash across wide chasms [Z / K / Shift]"]
+			return _banner("PICKUP_DASH")
 		"ignite":
 			GameState.grant_ability(Ability.IGNITE)
-			return ["IGNITE", "Slash or cast to burn Gloam Veils"]
+			return _banner("PICKUP_IGNITE")
 		"spell_shot":
 			GameState.grant_spell("spell_shot", 1)
-			return ["EMBER SHOT", "Tap [L] + Left/Right to cast fireball (33 Flame)"]
+			return _banner("PICKUP_SPELL_SHOT")
 		"pricket":
 			GameState.pricket_level = maxi(GameState.pricket_level, 1)
 			GameState.set_flag("has_pricket", true)
-			return ["THE PRICKET", "Slash [C / J] — Deflect blows with timed strikes"]
+			return _banner("PICKUP_PRICKET")
 		"bell_shard_1":
 			GameState.set_flag("bell_shard_1", true)
-			return ["BELL SHARD I", "First shard of Vespergrave reclaimed"]
+			return _banner("PICKUP_BELL_SHARD_1")
 	if id.begins_with("wax_shard"):
-		if GameState.grant_wax_shard():
-			return ["WAX SHARD (4/4)", "+1 Max Wax!"]
-		return ["WAX SHARD (%d/4)" % (GameState.wax_shards % 4), "Collect 4 shards to increase Max Wax"]
+		var per_wax: int = maxi(GameState.progression.shards_per_wax, 1)
+		var upgraded: bool = GameState.grant_wax_shard()
+		var have: int = per_wax if upgraded else GameState.wax_shards % per_wax
+		var args: Dictionary = {"n": have, "total": per_wax}
+		var sub_key: String = "PICKUP_WAX_SHARD_FULL_SUB" if upgraded else "PICKUP_WAX_SHARD_SUB"
+		return [UiText.t("PICKUP_WAX_SHARD_TITLE", args), UiText.t(sub_key, args)]
 	if id.begins_with("beeswax_ring"):
 		GameState.grant_inch()
-		return ["BEESWAX RING", "+1 Inch capacity (%d Inches)" % GameState.inches]
+		return [UiText.t("PICKUP_BEESWAX_RING_TITLE"), UiText.t("PICKUP_BEESWAX_RING_SUB", {"n": GameState.inches})]
 	if id.begins_with("sigil_"):
 		if not GameState.sigils_owned.has(id):
 			GameState.sigils_owned.append(id)
-		return [id.to_upper().replace("_", " "), "Equip Sigils at a Votive Altar"]
-	return [id.to_upper(), "Item acquired"]
+		var sigil: SigilData = GameState.get_sigil_data(id)
+		var title: String = UiText.t(sigil.title_key) if sigil != null else id
+		return [title, UiText.t("PICKUP_SIGIL_SUB")]
+	return [id, UiText.t("PICKUP_GENERIC_SUB")]
+
+
+static func _banner(prefix: String) -> Array[String]:
+	return [UiText.t(prefix + "_TITLE"), UiText.t(prefix + "_SUB")]
 
 
 static func _color_for_pickup(id: String) -> Color:

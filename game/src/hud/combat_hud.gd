@@ -197,7 +197,7 @@ func _on_flame_changed(current: int, cap: int) -> void:
 
 
 func _on_obol_changed(amount: int) -> void:
-	_obol_label.text = "OBOL %d" % amount
+	_obol_label.text = UiText.t("HUD_OBOL", {"n": amount})
 
 
 func _on_item_picked_up(_pickup_id: String, title: String, subtitle: String) -> void:

@@ -18,7 +18,7 @@ func _ready() -> void:
 
 func _physics_process(_delta: float) -> void:
 	if _prompt != null:
-		_prompt.text = tr("UI_TALK")
+		_prompt.text = UiText.t("UI_TALK")
 	if not _player_near or get_tree().paused or not InputManager.snapshot.interact_pressed:
 		return
 	var player: Player = get_tree().get_first_node_in_group(&"player") as Player

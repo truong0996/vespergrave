@@ -51,12 +51,12 @@ func refresh() -> void:
 			var secs: int = int(info.get("play_time_sec", 0))
 			var mins: int = secs / 60
 			var rem: int = secs % 60
-			var room_str: String = str(info.get("room_id", "-"))
-			if room_str == "":
-				room_str = "start"
-			btn.text = "%s %d: %s | Obol %d | Deaths %d | %02d:%02d" % [
-				tr("UI_SLOT"), slot_num, room_str, int(info.get("obol", 0)), int(info.get("deaths", 0)), mins, rem
-			]
+			var room_id: String = str(info.get("room_id", ""))
+			var room_str: String = UiText.room_name(room_id) if room_id != "" else UiText.t("UI_ROOM_START")
+			btn.text = UiText.t("UI_SLOT_SUMMARY", {
+				"slot": tr("UI_SLOT"), "n": slot_num, "room": room_str, "obol": int(info.get("obol", 0)),
+				"deaths": int(info.get("deaths", 0)), "time": "%02d:%02d" % [mins, rem],
+			})
 			del_btn.disabled = false
 		else:
 			btn.text = "%s %d: [%s]" % [tr("UI_SLOT"), slot_num, tr("UI_EMPTY_SLOT")]
@@ -105,7 +105,7 @@ func _on_slot_pressed(slot: int) -> void:
 
 func delete_slot(slot: int) -> void:
 	SaveSystem.delete_slot(slot)
-	_status_label.text = "Deleted Slot %d" % slot
+	_status_label.text = UiText.t("UI_SLOT_DELETED", {"n": slot})
 	refresh()
 
 

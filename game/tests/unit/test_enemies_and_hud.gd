@@ -187,7 +187,7 @@ func test_combat_hud_updates_from_event_bus() -> void:
 	assert_eq(hud._wax_segments[2].color, Color("#f2ead6"))
 	assert_eq(hud._wax_segments[3].color, Color("#27243a"))
 	assert_eq(hud._flame_label.text, "66/99")
-	assert_eq(hud._obol_label.text, "OBOL 12")
+	assert_eq(hud._obol_label.text, UiText.t("HUD_OBOL", {"n": 12}))
 
 
 func test_combat_room_loads_and_spawns_all_m2_enemies() -> void:

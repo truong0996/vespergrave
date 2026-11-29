@@ -1,23 +1,23 @@
 keys,en,vi
-UI_TALK,[Up] Talk,[Lên] Nói chuyện
-UI_NEXT,[Space / C] Next,[Space / C] Tiếp
+UI_TALK,[{act:interact}] Talk,[{act:interact}] Nói chuyện
+UI_NEXT,[{act:jump} / {act:attack}] Next,[{act:jump} / {act:attack}] Tiếp
 UI_CLOSE,[Esc] Close,[Esc] Đóng
 UI_SHOP,Shop,Mua hàng
-UI_INSPECT,[Up] Inspect,[Lên] Xem
-UI_CARVE_SIGILS,[Up] Carve Sigils,[Lên] Khắc Ấn
+UI_INSPECT,[{act:interact}] Inspect,[{act:interact}] Xem
+UI_CARVE_SIGILS,[{act:interact}] Carve Sigils,[{act:interact}] Khắc Ấn
 NPC_SEXTON_NAME,The Sexton,Người Giữ Nhà Nguyện
 NPC_SEXTON_GREET_1,"A small flame wakes at last. Keep it lit, little Taper.","Ngọn lửa nhỏ cuối cùng cũng tỉnh dậy. Hãy giữ nó cháy, Taper."
-NPC_SEXTON_GREET_2,"Four Bell Shards lie scattered across Vespergrave. Start beyond the Lychgate.","Bốn Mảnh Chuông rải khắp Vespergrave. Hãy bắt đầu từ phía sau Lychgate."
-NPC_SEXTON_BELL_1,"You carry the first Bell Shard. Even the stones remember their dawn.","Ngươi đang giữ Mảnh Chuông đầu tiên. Ngay cả đá cũng nhớ về bình minh."
+NPC_SEXTON_GREET_2,Four Bell Shards lie scattered across Vespergrave. Start beyond the Lychgate.,Bốn Mảnh Chuông rải khắp Vespergrave. Hãy bắt đầu từ phía sau Lychgate.
+NPC_SEXTON_BELL_1,You carry the first Bell Shard. Even the stones remember their dawn.,Ngươi đang giữ Mảnh Chuông đầu tiên. Ngay cả đá cũng nhớ về bình minh.
 NPC_ENGRAVER_NAME,The Engraver,Thợ Khắc
-NPC_ENGRAVER_GREET_1,"Wax holds memory better than stone. Bring me Obols and I will carve Sigils for you.","Sáp giữ ký ức tốt hơn đá. Mang Obol tới đây, ta sẽ khắc Ấn lên thân ngươi."
-NPC_ENGRAVER_GREET_2,"You can only bind your carved Sigils while resting at a Votive Altar.","Chỉ khi nghỉ tại Bàn Thờ Khấn Nguyện ngươi mới thay Ấn Khắc được."
+NPC_ENGRAVER_GREET_1,Wax holds memory better than stone. Bring me Obols and I will carve Sigils for you.,"Sáp giữ ký ức tốt hơn đá. Mang Obol tới đây, ta sẽ khắc Ấn lên thân ngươi."
+NPC_ENGRAVER_GREET_2,You can only bind your carved Sigils while resting at a Votive Altar.,Chỉ khi nghỉ tại Bàn Thờ Khấn Nguyện ngươi mới thay Ấn Khắc được.
 NPC_GROUT_NAME,Grout,Grout
 NPC_GROUT_GREET_1,"Don't look at me like that. Yes, a gargoyle can be terrified of heights.","Đừng nhìn ta kiểu đó. Đúng rồi, tượng máng xối cũng biết sợ độ cao chứ bộ."
 NPC_GROUT_GREET_2,"If you like throwing fireballs, check the eastern cracked wall down in Sunken Rows III.","Nếu thích ném cầu lửa, thử đập bức tường nứt phía đông ở Hàng Mộ Trũng III xem."
 NPC_SCRIBE_NAME,Charcoal Scribe,Thầy Vẽ Than
-NPC_SCRIBE_GREET_1,"I draw maps with soot from candles that finally went out. Someone ought to remember the way.","Ta vẽ bản đồ bằng muội than từ những ngọn nến đã tắt. Phải có người nhớ lối đi chứ."
-NPC_SCRIBE_GREET_2,"Take my sketches of R0 and R1 — even a faint line saves you from dying twice.","Lấy bản phác R0 và R1 đi — vài nét than cũng cứu ngươi khỏi chết oan hai lần."
+NPC_SCRIBE_GREET_1,I draw maps with soot from candles that finally went out. Someone ought to remember the way.,Ta vẽ bản đồ bằng muội than từ những ngọn nến đã tắt. Phải có người nhớ lối đi chứ.
+NPC_SCRIBE_GREET_2,Take my sketches of R0 and R1 — even a faint line saves you from dying twice.,Lấy bản phác R0 và R1 đi — vài nét than cũng cứu ngươi khỏi chết oan hai lần.
 UI_BUY,Buy,Mua
 UI_SOLD,Sold,Đã bán
 SHOP_SEXTON_TITLE,The Sexton — Goods,Người Giữ Nhà Nguyện — Đồ bán
@@ -50,11 +50,11 @@ UI_NO_SIGILS,No Sigils carved yet.,Chưa có Ấn Khắc nào.
 UI_MAP_TITLE,CHARCOAL MAP,BẢN ĐỒ THAN
 UI_PIN,Place Pin [P],Đặt Ghim [P]
 UI_UNPIN,Remove Pin [P],Gỡ Ghim [P]
-UI_MAP_HINT,Gold: Taper | Orange: Altar | Purple: Boss | Cyan: Barge | [Tab/Esc] Close,Vàng: Taper | Cam: Bàn Thờ | Tím: Boss | Xanh: Thuyền | [Tab/Esc] Đóng
-UI_BARGE_LIGHT,[Up] Light Canal Barge,[Lên] Thắp đèn Thuyền Tang
+UI_MAP_HINT,Gold: Taper | Orange: Altar | Purple: Boss | Cyan: Barge | [{act:map}/Esc] Close,Vàng: Taper | Cam: Bàn Thờ | Tím: Boss | Xanh: Thuyền | [{act:map}/Esc] Đóng
+UI_BARGE_LIGHT,[{act:interact}] Light Canal Barge,[{act:interact}] Thắp đèn Thuyền Tang
 UI_BARGE_LOCKED,Dark Barge (Light in Canal Steps R1),Bến tối (Thắp tại Bậc Kênh R1 trước)
-UI_BARGE_SAIL_HUB,[Up] Sail to Lychgate Hub,[Lên] Đi về Cổng Lychgate
-UI_BARGE_SAIL_R1,[Up] Sail to Canal Steps (R1),[Lên] Đi tới Bậc Kênh (R1)
+UI_BARGE_SAIL_HUB,[{act:interact}] Sail to Lychgate Hub,[{act:interact}] Đi về Cổng Nghĩa Trang
+UI_BARGE_SAIL_R1,[{act:interact}] Sail to Canal Steps (R1),[{act:interact}] Đi tới Bậc Kênh (R1)
 BARGE_LIT_TITLE,FUNERAL BARGE LIT,THẮP ĐÈN THUYỀN TANG
 BARGE_LIT_SUB,Fast travel unlocked between Canal Steps and Lychgate,Đã mở lối đi nhanh giữa Bậc Kênh và Lychgate
 MENU_CONTINUE,Continue,Tiếp tục
@@ -84,4 +84,62 @@ SET_KEY_DASH,Flicker / Dash,Lướt
 SET_KEY_CAST,Cast / Remelt,Phép / Nung Sáp
 SET_KEY_INTERACT,Interact,Tương tác
 SET_KEY_MAP,Map,Bản đồ
-
+ALTAR_LIGHT,[{act:interact}] Light,[{act:interact}] Thắp
+ALTAR_REST,[{act:interact}] Rest,[{act:interact}] Nghỉ
+ALTAR_SAVED,Saved,Đã lưu
+ALTAR_SAVED_SIGILS,Saved — [{act:interact}] Sigils,Đã lưu — [{act:interact}] Ấn Khắc
+LEVER_PULL,[{act:interact}] Pull,[{act:interact}] Kéo
+HUD_OBOL,Obol {n},Obol {n}
+UI_PRICE,{n} Obol,{n} Obol
+UI_ROOM_START,Start,Khởi đầu
+UI_SLOT_SUMMARY,{slot} {n}: {room} | Obol {obol} | Deaths {deaths} | {time},{slot} {n}: {room} | Obol {obol} | Chết {deaths} | {time}
+UI_SLOT_DELETED,Deleted Slot {n},Đã xóa Ô {n}
+BOSS_LYCHGATE_SENTINEL,Lychgate Sentinel,Lính Canh Cổng
+BOSS_SNUFFER,The Snuffer,Kẻ Dập Lửa
+BOSS_GRAVEWARDEN,The Gravewarden,Kẻ Giữ Mộ
+PICKUP_DASH_TITLE,Flicker,Chớp Lửa
+PICKUP_DASH_SUB,Dash across wide chasms [{act:dash}],Lướt qua vực rộng [{act:dash}]
+PICKUP_IGNITE_TITLE,Ignite,Bùng Cháy
+PICKUP_IGNITE_SUB,Slash or cast to burn Gloam Veils,Chém hoặc phóng phép để đốt Màn Sương U
+PICKUP_SPELL_SHOT_TITLE,Ember Shot,Đốm Lửa
+PICKUP_SPELL_SHOT_SUB,Tap [{act:cast}] to cast a fireball (33 Flame),Nhấn nhanh [{act:cast}] để bắn cầu lửa (33 Lửa)
+PICKUP_PRICKET_TITLE,The Pricket,Gai Chân Nến
+PICKUP_PRICKET_SUB,Slash [{act:attack}] — strike on time to deflect blows,Chém [{act:attack}] — chém đúng lúc để đỡ đòn
+PICKUP_BELL_SHARD_1_TITLE,Bell Shard I,Mảnh Chuông I
+PICKUP_BELL_SHARD_1_SUB,First shard of Vespergrave reclaimed,Đã giành lại mảnh chuông đầu tiên của Vespergrave
+PICKUP_WAX_SHARD_TITLE,Wax Shard ({n}/{total}),Mảnh Sáp ({n}/{total})
+PICKUP_WAX_SHARD_SUB,Collect {total} shards to increase Max Wax,Gom {total} mảnh để tăng Sáp tối đa
+PICKUP_WAX_SHARD_FULL_SUB,+1 Max Wax!,+1 Sáp tối đa!
+PICKUP_BEESWAX_RING_TITLE,Beeswax Ring,Nhẫn Sáp Ong
+PICKUP_BEESWAX_RING_SUB,+1 Inch capacity ({n} Inches),+1 Tấc ({n} Tấc)
+PICKUP_SIGIL_SUB,Equip Sigils at a Votive Altar,Khắc Ấn tại Bàn Thờ Khấn Nguyện
+PICKUP_GENERIC_SUB,Item acquired,Đã nhận vật phẩm
+ROOM_R0_01,Sexton's Chapel,Nhà Nguyện Người Giữ
+ROOM_R0_02,Fallen Bridge,Cầu Sập
+ROOM_R0_03,Pricket Rack,Giá Gai Chân Nến
+ROOM_R0_04,Rooftop Gutter,Máng Xối Mái
+ROOM_R0_05,The Lychgate,Cổng Nghĩa Trang
+ROOM_R0_06,Gate Road,Đường Cổng
+ROOM_R0_07,Sentinel's Arch,Vòm Lính Canh
+ROOM_R1_01,Rain Gate,Cổng Mưa
+ROOM_R1_02,Mourner's Altar,Bàn Thờ Người Khóc
+ROOM_R1_03,Low Graves I,Mộ Thấp I
+ROOM_R1_04,Low Graves II,Mộ Thấp II
+ROOM_R1_05,Low Graves III,Mộ Thấp III
+ROOM_R1_06,Collapsed Bell-house,Lầu Chuông Sập
+ROOM_R1_07,Crow Field,Cánh Đồng Quạ
+ROOM_R1_08,Sunken Rows I,Hàng Mộ Trũng I
+ROOM_R1_09,Sunken Rows II,Hàng Mộ Trũng II
+ROOM_R1_10,Sunken Rows III,Hàng Mộ Trũng III
+ROOM_R1_11,Forgotten Crypt,Hầm Mộ Lãng Quên
+ROOM_R1_12,Canal Steps,Bậc Kênh
+ROOM_R1_13,Epitaph Market,Chợ Văn Bia
+ROOM_R1_14,High Mausoleums I,Lăng Cao I
+ROOM_R1_15,High Mausoleums II,Lăng Cao II
+ROOM_R1_16,High Mausoleums III,Lăng Cao III
+ROOM_R1_17,High Mausoleums IV,Lăng Cao IV
+ROOM_R1_18,Hilltop Altar,Bàn Thờ Đỉnh Đồi
+ROOM_R1_19,The Open Grave,Huyệt Mở
+ROOM_R1_20,Bell Shard Shrine,Miếu Mảnh Chuông
+ROOM_R1_21,Veiled Shortcut,Lối Tắt Sau Màn
+BOSS_UNKNOWN,Unknown,Vô Danh

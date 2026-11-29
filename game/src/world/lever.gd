@@ -38,7 +38,7 @@ func _build_visual() -> void:
 
 	_prompt = Label.new()
 	_prompt.position = Vector2(-16.0, -28.0)
-	_prompt.text = "[W]"
+	_prompt.text = UiText.t("LEVER_PULL")
 	_prompt.visible = false
 	_prompt.add_theme_font_size_override(&"font_size", 7)
 	add_child(_prompt)

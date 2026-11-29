@@ -123,13 +123,13 @@ func _refresh_visual() -> void:
 	if _prompt == null:
 		return
 	if _status_frames > 0 and not is_lit():
-		_prompt.text = tr("UI_BARGE_LOCKED")
+		_prompt.text = UiText.t("UI_BARGE_LOCKED")
 		_prompt.visible = true
 	elif _player_near:
 		if not is_lit():
-			_prompt.text = tr("UI_BARGE_LIGHT") if room_id == "r1_12" else tr("UI_BARGE_LOCKED")
+			_prompt.text = UiText.t("UI_BARGE_LIGHT") if room_id == "r1_12" else UiText.t("UI_BARGE_LOCKED")
 		else:
-			_prompt.text = tr("UI_BARGE_SAIL_HUB") if room_id == "r1_12" else tr("UI_BARGE_SAIL_R1")
+			_prompt.text = UiText.t("UI_BARGE_SAIL_HUB") if room_id == "r1_12" else UiText.t("UI_BARGE_SAIL_R1")
 		_prompt.visible = true
 	else:
 		_prompt.visible = false

@@ -138,10 +138,10 @@ func _refresh_visual() -> void:
 		_flame.color = Color("#ffc857") if is_lit else Color("#1a1726")
 	if _prompt != null:
 		if _status_frames > 0:
-			_prompt.text = "Saved — [Up] Sigils" if not GameState.sigils_owned.is_empty() else "Saved"
+			_prompt.text = UiText.t("ALTAR_SAVED_SIGILS") if not GameState.sigils_owned.is_empty() else UiText.t("ALTAR_SAVED")
 			_prompt.visible = true
 		elif _player_near:
-			_prompt.text = "[W/Up] Rest" if is_lit else "[W/Up] Light"
+			_prompt.text = UiText.t("ALTAR_REST") if is_lit else UiText.t("ALTAR_LIGHT")
 			_prompt.visible = true
 		else:
 			_prompt.visible = false

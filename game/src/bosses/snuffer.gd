@@ -25,7 +25,7 @@ var _staff_poly: Polygon2D
 
 
 func _ready() -> void:
-	boss_display_name = "THE SNUFFER"
+	boss_display_name = "BOSS_SNUFFER"
 	stagger_threshold = 20
 	super._ready()
 	attack_hitbox.hit_delivered.connect(_on_grab_hit)

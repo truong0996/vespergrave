@@ -34,7 +34,7 @@ var _gutterling_data: EnemyData = null
 
 
 func _ready() -> void:
-	boss_display_name = "THE GRAVEWARDEN"
+	boss_display_name = "BOSS_GRAVEWARDEN"
 	stagger_threshold = 35
 	super._ready()
 	_init_minion_data()

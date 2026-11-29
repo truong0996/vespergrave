@@ -105,7 +105,7 @@ func _refresh() -> void:
 	_page_label.text = "%d / %d" % [_index + 1, _line_keys.size()]
 	_shop_btn.visible = _has_shop
 	_shop_btn.text = tr("UI_SHOP")
-	_next_btn.text = tr("UI_NEXT") if _index + 1 < _line_keys.size() else tr("UI_CLOSE")
+	_next_btn.text = UiText.t("UI_NEXT") if _index + 1 < _line_keys.size() else tr("UI_CLOSE")
 	_next_btn.grab_focus()
 
 

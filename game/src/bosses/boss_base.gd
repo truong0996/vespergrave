@@ -11,7 +11,8 @@ signal phase_changed(new_phase: int)
 signal staggered
 signal boss_defeated(boss_id: String)
 
-@export var boss_display_name: String = "BOSS"
+## strings.csv key (BOSS_*), shown on the HP bar.
+@export var boss_display_name: String = "BOSS_UNKNOWN"
 @export var stagger_threshold: int = 20
 @export var stagger_duration: float = 1.5
 @export var intro_duration: float = 1.0

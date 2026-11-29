@@ -119,7 +119,7 @@ func _refresh() -> void:
 	if _catalog == null:
 		return
 	_title_label.text = tr(_catalog.title_key)
-	_obol_label.text = "OBOL %d" % GameState.obol
+	_obol_label.text = UiText.t("HUD_OBOL", {"n": GameState.obol})
 	for child: Node in _list_box.get_children():
 		child.queue_free()
 	for item: ShopItemData in _catalog.items:
@@ -144,7 +144,7 @@ func _refresh() -> void:
 		info_col.add_child(desc_lbl)
 
 		var price_lbl: Label = Label.new()
-		price_lbl.text = "%d O" % item.price
+		price_lbl.text = UiText.t("UI_PRICE", {"n": item.price})
 		price_lbl.add_theme_font_size_override(&"font_size", 8)
 		price_lbl.add_theme_color_override(&"font_color", Color("#ffc857"))
 		row.add_child(price_lbl)

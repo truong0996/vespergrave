@@ -19,7 +19,7 @@ var _lantern: Polygon2D
 
 
 func _ready() -> void:
-	boss_display_name = "LYCHGATE SENTINEL"
+	boss_display_name = "BOSS_LYCHGATE_SENTINEL"
 	stagger_threshold = 20
 	super._ready()
 

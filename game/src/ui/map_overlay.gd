@@ -43,10 +43,10 @@ func close() -> void:
 func refresh() -> void:
 	var current_id: String = RoomManager.current_room.room_id if RoomManager.current_room != null else ""
 	var has_pins: bool = GameState.has_flag("pins_owned")
-	_title_label.text = "%s — %s" % [tr("UI_MAP_TITLE"), current_id.to_upper() if current_id != "" else "---"]
+	_title_label.text = "%s — %s" % [tr("UI_MAP_TITLE"), UiText.room_name(current_id)]
 	_pin_btn.visible = has_pins and current_id != ""
 	_pin_btn.text = tr("UI_UNPIN") if GameState.has_pin(current_id) else tr("UI_PIN")
-	_hint_label.text = tr("UI_MAP_HINT")
+	_hint_label.text = UiText.t("UI_MAP_HINT")
 	_canvas.queue_redraw()
 
 
