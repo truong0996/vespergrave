@@ -333,7 +333,7 @@ func _setup_golden_visuals() -> void:
 		_flame_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		_flame_sprite.texture = tex_flame
 		_flame_sprite.hframes = 4
-		_flame_sprite.position = Vector2(-3.0, -2.0)
+		_flame_sprite.position = Vector2(-3.0, 0.0)
 		flame_node.add_child(_flame_sprite)
 
 

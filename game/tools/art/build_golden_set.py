@@ -111,9 +111,11 @@ def _draw_taper_base(
     hx: int = 16 + lean_x
     hy: int = 6 + head_dy
 
-    # Candle head (wax drip crown + bright top-front highlight).
-    _rect(g, hx - 3, hy + 1, hx + 3, hy + 8, "y")
-    _rect(g, hx - 2, hy, hx + 2, hy + 6, "z")
+    # Candle head (rounded wax-drip crown + bright top-front highlight).
+    _rect(g, hx - 2, hy, hx + 2, hy + 8, "y")
+    _rect(g, hx - 3, hy + 2, hx + 3, hy + 7, "y")
+    _rect(g, hx - 1, hy, hx + 2, hy + 6, "z")
+    _px(g, hx - 2, hy + 1, "z")
     _px(g, hx + 2, hy + 2, "z")
     _rect(g, hx - 3, hy + 5, hx - 2, hy + 8, "w")  # back shadow (top-front light)
     # Melted wax drips along head edge
@@ -121,6 +123,7 @@ def _draw_taper_base(
     _px(g, hx - 3, hy + 9, "w")
     _px(g, hx + 3, hy + 6, "z")
     _px(g, hx + 3, hy + 7, "y")
+    _px(g, hx + 3, hy + 8, "w")
     # Dark eye slit looking right
     _px(g, hx + 1, hy + 4, "0")
     _px(g, hx + 2, hy + 4, "0")
@@ -136,10 +139,11 @@ def _draw_taper_base(
     bx: int = 15 + lean_x
     _rect(g, bx - 4, hy + 11, bx + 3, hy + 18, "2")
     _rect(g, bx - 1, hy + 11, bx + 3, hy + 17, "5")
-    # Back cloak tail fluttering
+    # Two-tier tattered cloak hem fluttering softly behind
     tail_x: int = bx - 5 - cloak_flare
-    _line(g, bx - 4, hy + 12, tail_x, hy + 19, "2")
+    _line(g, bx - 4, hy + 12, tail_x, hy + 18, "2")
     _line(g, bx - 3, hy + 14, tail_x + 1, hy + 20, "2")
+    _line(g, bx - 2, hy + 16, tail_x + 3, hy + 21, "5")
     _px(g, tail_x, hy + 18, "5")
 
     # Lower wax stem / legs
@@ -965,25 +969,34 @@ def _build_r1_parallax(palette: Palette) -> list[Path]:
     written: list[Path] = []
     color_ids: list[str] = ["N0", "N1", "N2", "S0", "S1", "S2"]
 
-    # Layer 0: r1_bg_far (opaque night sky + misty distant lancet spires + pale moon halo)
+    # Layer 0: r1_bg_far (opaque night sky + crescent moon + misty distant lancet spires)
     far_study = Image.new("RGBA", (640, 360), (26, 26, 26, 255))
     draw = ImageDraw.Draw(far_study)
     for y in range(360):
         # Smooth top-down misty night sky gradient
-        v = int(28 + 110 * (y / 359.0) ** 1.35)
+        v = int(34 + 98 * (y / 359.0) ** 1.35)
         draw.line([(0, y), (639, y)], fill=(v, v, v, 255))
-    # Pale cold moon orb at top-right
-    draw.ellipse([470, 36, 534, 100], fill=(175, 175, 175, 255))
-    draw.ellipse([482, 46, 524, 88], fill=(220, 220, 220, 255))
-    # Seamless distant necropolis skyline (repeats cleanly every 160 px)
+    # Pale cold crescent moon at top-right (carved cleanly against sky gradient)
+    mx, my, mr = 504, 66, 26
+    far_px = far_study.load()
+    for y in range(my - mr - 2, my + mr + 3):
+        for x in range(mx - mr - 2, mx + mr + 3):
+            d_outer = math.hypot(x - mx, y - my)
+            d_cut = math.hypot(x - (mx - 10), y - (my - 5))
+            if d_outer <= mr and d_cut > mr - 3:
+                lum = 228 if d_outer <= mr - 4 else 182
+                far_px[x, y] = (lum, lum, lum, 255)
+    # Seamless distant necropolis skyline (repeats cleanly every 160 px with varied spires)
     for bx in range(0, 640, 160):
-        draw.rectangle([bx, 220, bx + 160, 360], fill=(55, 55, 55, 255))
-        draw.polygon([(bx + 18, 220), (bx + 36, 128), (bx + 54, 220)], fill=(42, 42, 42, 255))
-        draw.rectangle([bx + 76, 165, bx + 116, 360], fill=(48, 48, 48, 255))
-        draw.polygon([(bx + 76, 165), (bx + 96, 108), (bx + 116, 165)], fill=(38, 38, 38, 255))
-        # Distant ruined arch cutout
-        draw.rectangle([bx + 90, 188, bx + 102, 222], fill=(95, 95, 95, 255))
-    draw.rectangle([0, 290, 639, 360], fill=(22, 22, 22, 255))
+        draw.rectangle([bx, 224, bx + 160, 360], fill=(52, 52, 52, 255))
+        draw.polygon([(bx + 16, 224), (bx + 32, 134), (bx + 48, 224)], fill=(40, 40, 40, 255))
+        draw.rectangle([bx + 70, 174, bx + 112, 360], fill=(46, 46, 46, 255))
+        draw.polygon([(bx + 70, 174), (bx + 91, 108), (bx + 112, 174)], fill=(36, 36, 36, 255))
+        draw.rectangle([bx + 86, 194, bx + 96, 226], fill=(92, 92, 92, 255))
+        # Secondary broken bell-gable silhouette
+        draw.rectangle([bx + 128, 198, bx + 148, 360], fill=(42, 42, 42, 255))
+        draw.polygon([(bx + 128, 198), (bx + 138, 170), (bx + 148, 198)], fill=(36, 36, 36, 255))
+    draw.rectangle([0, 290, 639, 360], fill=(20, 20, 20, 255))
 
     far_mapped = apply_gradient_map(
         far_study,
@@ -992,26 +1005,44 @@ def _build_r1_parallax(palette: Palette) -> list[Path]:
         color_ids=color_ids,
         dither="bayer4",
         hatch=True,
-        hatch_max_band=1,
+        hatch_max_band=0,
         hatch_spacing=2,
     )
     far_path = GOLDEN_DIR / "r1_bg_far.png"
     far_mapped.save(far_path)
     written.append(far_path)
 
-    # Layer 1: r1_bg_mid (transparent upper sky + rhythmic 128px lancet colonnade + weeping statue silhouettes)
+    # Layer 1: r1_bg_mid (transparent upper sky + curved Gothic lancet colonnade + weeping statue silhouettes)
     mid_study = Image.new("RGBA", (640, 360), (0, 0, 0, 0))
     draw_m = ImageDraw.Draw(mid_study)
-    # 5 lancet arches across 640 px (every 8 tiles = 128 px, 11 §3)
+    mid_px = mid_study.load()
+    # 5 pointed curved lancet arches across 640 px (every 8 tiles = 128 px, 11 §3)
     for bx in range(0, 640, 128):
-        # Stone column
+        # Stone column with carved highlight & base plinth
         draw_m.rectangle([bx, 118, bx + 28, 360], fill=(64, 64, 64, 255))
         draw_m.rectangle([bx + 6, 124, bx + 18, 360], fill=(115, 115, 115, 255))
-        # Lancet arch bridge to next column
-        draw_m.polygon(
-            [(bx + 24, 150), (bx + 64, 96), (bx + 104, 150), (bx + 104, 174), (bx + 64, 126), (bx + 24, 174)],
-            fill=(78, 78, 78, 255),
-        )
+        draw_m.rectangle([bx - 2, 148, bx + 30, 155], fill=(98, 98, 98, 255))
+        # Curved Gothic pointed arch (two intersecting circular arcs spanning bx+24 .. bx+104)
+        span_half: float = 40.0
+        arch_base_y: int = 156
+        arch_apex_y: int = 96
+        arch_h: float = float(arch_base_y - arch_apex_y)
+        cx: int = bx + 64
+        for y in range(arch_apex_y, arch_base_y + 1):
+            t: float = max(0.0, min(1.0, float(arch_base_y - y) / arch_h))
+            # Concave gothic pointed curve from springline to apex
+            inner_half: float = span_half * math.sqrt(max(0.0, 1.0 - t * t))
+            outer_half: float = min(span_half + 8.0, inner_half + 14.0)
+            for side in (-1, 1):
+                x_in: int = int(round(cx + side * inner_half))
+                x_out: int = int(round(cx + side * outer_half))
+                lo, hi = min(x_in, x_out), max(x_in, x_out)
+                for px_x in range(max(0, lo), min(640, hi + 1)):
+                    is_rim = abs(px_x - x_in) <= 2
+                    val = 112 if is_rim else 76
+                    mid_px[px_x, y] = (val, val, val, 255)
+        # Subtle trefoil / lancet mullion rib in spandrel
+        draw_m.rectangle([cx - 1, arch_apex_y + 20, cx + 1, arch_base_y], fill=(60, 60, 60, 255))
         # Plinth & weeping winged statue between pillars (missing one on bx==384 to hint rhythm)
         if bx != 384:
             draw_m.rectangle([bx + 50, 260, bx + 78, 360], fill=(70, 70, 70, 255))

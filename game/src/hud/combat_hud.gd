@@ -73,11 +73,19 @@ func _build_ui() -> void:
 		vessel_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		flame_row.add_child(vessel_icon)
 
+	var bar_frame: ColorRect = ColorRect.new()
+	bar_frame.custom_minimum_size = Vector2(101.0, 8.0)
+	bar_frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	bar_frame.color = Color("#6e5634")
+	bar_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	flame_row.add_child(bar_frame)
+
 	var bar_bg: ColorRect = ColorRect.new()
-	bar_bg.custom_minimum_size = Vector2(99.0, 6.0)
+	bar_bg.position = Vector2(1.0, 1.0)
+	bar_bg.size = Vector2(99.0, 6.0)
 	bar_bg.color = Color("#1a1726")
 	bar_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	flame_row.add_child(bar_bg)
+	bar_frame.add_child(bar_bg)
 
 	_flame_fill = ColorRect.new()
 	_flame_fill.size = Vector2(0.0, 6.0)
@@ -102,6 +110,7 @@ func _build_ui() -> void:
 		bar_bg.add_child(notch)
 
 	_flame_label = Label.new()
+	_flame_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_flame_label.add_theme_font_size_override(&"font_size", 8)
 	_flame_label.add_theme_color_override(&"font_outline_color", Color.BLACK)
 	_flame_label.add_theme_constant_override(&"outline_size", 2)
