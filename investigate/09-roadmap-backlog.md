@@ -22,7 +22,7 @@
 ## M0 — Setup
 - [x] Cài Godot 4.7.2-stable (08 §1), lệnh `godot`; `godot --version` → `4.7.2.stable.official.ed1daf0bf` (2026-11-29)
 - [x] Tạo project `game/` theo cấu trúc 08 §2; project settings theo 08 §3.1 (640×360 viewport, cửa sổ 1920×1080, stretch `viewport` + `keep` + `integer`, Nearest, snap 2D, 60 ticks, physics interpolation, Compatibility) — 2026-11-29; có `src/main.tscn` placeholder
-- [ ] Input Map theo 03 §10 (keyboard + joypad)
+- [x] Input Map theo 03 §10 (keyboard + joypad) — 12 action: `move_left/right/up/down`, `jump`, `attack`, `dash`, `cast`, `grapple`, `interact`, `map`, `pause` (2026-11-29, D-023)
 - [ ] Collision layers đặt tên theo 08 §3.3
 - [ ] Autoload rỗng: `GameState`, `EventBus`, `RoomManager`, `SaveSystem`, `InputManager`, `Hitstop`, `DebugTools`
 - [ ] Cài GUT hoặc gdUnit4; 1 test mẫu chạy headless

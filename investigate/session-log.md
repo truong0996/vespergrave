@@ -85,3 +85,17 @@
 
 **Việc tiếp theo:** M0 — Input Map theo 03 §10 (keyboard + joypad).
 **Blocker:** không.
+
+## 2026-11-29 (phiên 5, tiếp) — Claude Code (claude-sonnet-5-5)
+**Mục tiêu:** M0 — Input Map theo 03 §10.
+
+**Đã làm:**
+- Thêm 12 action vào `game/project.godot` `[input]` (sinh bằng script `--script` để Godot tự serialize đúng format, 40 event, `device=-1`).
+- Phát hiện doc 03 §10 tự mâu thuẫn: phím **A** vừa là đi-trái (WASD) vừa là Remelt/Phép → chọn `cast` = L, sửa 03 §10, ghi D-023.
+- Kiểm tra bằng script giả lập input (`Input.parse_input_event`): 21/21 PASS (phím, nút pad, trigger, stick + deadzone, A không kích `cast`). `godot --headless --path game --quit` exit 0.
+- Lưu ý: Godot khi lưu project tự bỏ setting bằng mặc định (`stretch/aspect=keep`, `physics_ticks_per_second=60`) → hành vi không đổi, nhưng không còn dòng tường minh trong file.
+
+**File thay đổi:** `game/project.godot`, `investigate/03-core-mechanics.md`, `09-roadmap-backlog.md`, `decision-log.md`, `session-log.md`, `AGENTS.md`.
+**Chưa làm:** test input tự động chưa nằm trong repo (script kiểm tra chạy từ scratchpad) — sẽ chuyển thành test GUT/gdUnit4 khi cài framework. Chưa thử tay cầm thật.
+**Việc tiếp theo:** M0 — Collision layers đặt tên theo 08 §3.3.
+**Blocker:** không.

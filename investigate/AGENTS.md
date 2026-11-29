@@ -24,7 +24,7 @@ Bạn (Codex / Gemini / Claude / agent khác) đang tiếp tục một dự án 
 - Đã chốt: **Godot 4.7.x (GDScript)**, **pixel art 640×360 do AI agent vẽ**, bối cảnh **Nến Gothic (Vespergrave / Taper)**, game **12–15h**, parry bằng chém đúng lúc.
 - User đã cho phép code (phiên 5: Mẫu A "làm task tiếp theo" trong backlog).
 - **Ưu tiên tiết kiệm token** (D-020): đọc đúng phần cần, không viết lại cả file khi chỉ cần sửa vài dòng.
-- Việc tiếp theo: M0 — Input Map (03 §10), collision layers, autoload rỗng, GUT/gdUnit4, cmdline args, `game/README.md`.
+- Việc tiếp theo: M0 — collision layers (08 §3.3), autoload rỗng, GUT/gdUnit4, cmdline args, `game/README.md`.
 
 ## 4. Khi tạo art
 - **Bắt buộc** đọc `11-visual-design-language.md` và làm theo `12-ai-art-pipeline.md`. Mọi asset phải qua checklist chống AI slop (11 §11) và validator.
