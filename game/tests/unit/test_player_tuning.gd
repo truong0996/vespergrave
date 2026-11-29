@@ -20,30 +20,30 @@ func test_body_sizes() -> void:
 
 
 func test_ground_and_air_movement() -> void:
-	assert_eq(tuning.run_speed, 140.0)
+	assert_eq(tuning.run_speed, 159.0)
 	assert_eq(tuning.ground_accel, 2800.0)
 	assert_eq(tuning.ground_decel, 3500.0)
-	assert_eq(tuning.air_accel, 2000.0)
-	assert_eq(tuning.air_decel, 1500.0)
+	assert_eq(tuning.air_accel, 2600.0)
+	assert_eq(tuning.air_decel, 2600.0)
 
 
 func test_jump_parameters() -> void:
 	assert_eq(tuning.jump_height_max, 72.0)
-	assert_eq(tuning.jump_time_to_apex, 0.36)
-	assert_eq(tuning.gravity_fall_multiplier, 1.5)
-	assert_eq(tuning.max_fall_speed, 420.0)
+	assert_eq(tuning.jump_time_to_apex, 0.33)
+	assert_eq(tuning.gravity_fall_multiplier, 1.9)
+	assert_eq(tuning.max_fall_speed, 480.0)
 	assert_eq(tuning.jump_cut_multiplier, 0.4)
 	assert_eq(tuning.apex_hang_threshold, 40.0)
-	assert_eq(tuning.apex_hang_gravity_multiplier, 0.6)
+	assert_eq(tuning.apex_hang_gravity_multiplier, 0.85)
 	assert_eq(tuning.coyote_time, 0.10)
 	assert_eq(tuning.jump_buffer_time, 0.12)
 
 
 func test_derived_jump_values_match_doc() -> void:
-	# 03 §2: gravity_up ~ 1111, jump_velocity ~ -400, gravity_fall ~ 1667
-	assert_almost_eq(tuning.gravity_up(), 1111.0, 1.0)
-	assert_almost_eq(tuning.jump_velocity(), -400.0, 0.5)
-	assert_almost_eq(tuning.gravity_fall(), 1667.0, 1.5)
+	# 03 §2 (D-038): gravity_up ~ 1322.3, jump_velocity ~ -436.4, gravity_fall ~ 2512.4
+	assert_almost_eq(tuning.gravity_up(), 1322.3, 1.0)
+	assert_almost_eq(tuning.jump_velocity(), -436.4, 0.5)
+	assert_almost_eq(tuning.gravity_fall(), 2512.4, 1.5)
 
 
 func test_ability_movement_values() -> void:
@@ -53,9 +53,9 @@ func test_ability_movement_values() -> void:
 	assert_eq(tuning.smoke_flicker_iframe_time, 0.18)
 	assert_eq(tuning.smoke_flicker_cooldown, 1.2)
 	assert_eq(tuning.wall_slide_speed, 70.0)
-	assert_eq(tuning.wall_jump_velocity, Vector2(170, -360))
-	assert_eq(tuning.wall_jump_input_lock, 0.10)
-	assert_eq(tuning.double_jump_velocity, -340.0)
+	assert_eq(tuning.wall_jump_velocity, Vector2(175, -405))
+	assert_eq(tuning.wall_jump_input_lock, 0.07)
+	assert_eq(tuning.double_jump_velocity, -375.0)
 	assert_eq(tuning.glide_fall_speed, 60.0)
 	assert_eq(tuning.glide_horizontal_speed, 120.0)
 	assert_eq(tuning.swim_speed, 100.0)

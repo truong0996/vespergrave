@@ -55,7 +55,7 @@
 - [x] `enemy_base.gd` + Gutterling, Gloam Crow, Reliquary Pilgrim — `src/enemies/{enemy_base,enemy_data,enemy_factory,gutterling,gloam_crow,pilgrim}.gd` + `data/enemies/*.tres` + `ObolDrop` + `Room` tự spawn `E#` (2026-11-29)
 - [x] **Parry bằng chém đúng lúc** (03 §3.2): cờ `parryable`, cửa sổ 6 f, Perfect Parry/Clash, đánh bật đạn, lóe ấm/khói tím telegraph — Perfect Parry trên Gloam Crow swoop & `Projectile`/`ParryTotem` (phòng `t_combat`); Reliquary Pilgrim dùng khói tím không parry được (2026-11-29)
 - [x] HUD tạm: Wax + Flame + Obol — `src/hud/combat_hud.gd` nối `EventBus`, gắn trong `main.tscn`/`main.gd` (2026-11-29)
-- **Done khi:** đánh 3 quái "đã tay"; pogo liên tục trên chuỗi gai được; mọi số liệu từ `.tres`. ⏳ **Chờ Gate G2 (user chơi thử M2)** — toàn bộ 165/165 test headless pass (`t_combat` có 3 quái + `ParryTotem` + chuỗi gai pogo).
+- **Done khi:** đánh 3 quái "đã tay"; pogo liên tục trên chuỗi gai được; mọi số liệu từ `.tres`. ✅ **G2 qua (2026-11-29):** user chơi thử `t_combat`, báo combat đã tay và duyệt tuning trọng lực + wall jump (D-038). M2 xong.
 
 ## M3 — Soulslike loop
 - [ ] Votive Altar: thắp, nghỉ (hồi Wax, respawn point, save, hồi quái)

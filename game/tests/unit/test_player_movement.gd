@@ -170,10 +170,10 @@ func test_jump_cut_is_much_lower_than_full_jump() -> void:
 func test_gravity_is_reduced_near_the_apex() -> void:
 	var p: Player = Player.new()
 	p.tuning = load(Player.TUNING_PATH) as PlayerTuning
-	assert_almost_eq(p.gravity_for(-300.0), 1111.0, 1.0, "rising")
-	assert_almost_eq(p.gravity_for(300.0), 1667.0, 1.5, "falling")
-	assert_almost_eq(p.gravity_for(-20.0), 1111.0 * 0.6, 1.0, "rising near apex")
-	assert_almost_eq(p.gravity_for(20.0), 1667.0 * 0.6, 1.5, "falling near apex")
+	assert_almost_eq(p.gravity_for(-300.0), p.tuning.gravity_up(), 1.0, "rising")
+	assert_almost_eq(p.gravity_for(300.0), p.tuning.gravity_fall(), 1.5, "falling")
+	assert_almost_eq(p.gravity_for(-20.0), p.tuning.gravity_up() * p.tuning.apex_hang_gravity_multiplier, 1.0, "rising near apex")
+	assert_almost_eq(p.gravity_for(20.0), p.tuning.gravity_fall() * p.tuning.apex_hang_gravity_multiplier, 1.5, "falling near apex")
 	p.free()
 
 

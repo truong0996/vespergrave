@@ -12,23 +12,23 @@ const PATH: String = "res://data/tuning/player_tuning.tres"
 @export var hurtbox_size: Vector2 = Vector2(10.0, 22.0)
 
 @export_group("Ground & air movement (03 §2)")
-@export var run_speed: float = 140.0
+@export var run_speed: float = 159.0
 @export var ground_accel: float = 2800.0
 @export var ground_decel: float = 3500.0
-@export var air_accel: float = 2000.0
-@export var air_decel: float = 1500.0
+@export var air_accel: float = 2600.0
+@export var air_decel: float = 2600.0
 
 @export_group("Jump (03 §2)")
 ## Height reached while holding the button the whole time.
 @export var jump_height_max: float = 72.0
-@export var jump_time_to_apex: float = 0.36
-@export var gravity_fall_multiplier: float = 1.5
-@export var max_fall_speed: float = 420.0
+@export var jump_time_to_apex: float = 0.33
+@export var gravity_fall_multiplier: float = 1.9
+@export var max_fall_speed: float = 480.0
 ## Releasing jump while rising multiplies vy by this.
 @export var jump_cut_multiplier: float = 0.4
 ## While |vy| < apex_hang_threshold the gravity is multiplied by apex_hang_gravity_multiplier.
 @export var apex_hang_threshold: float = 40.0
-@export var apex_hang_gravity_multiplier: float = 0.6
+@export var apex_hang_gravity_multiplier: float = 0.85
 @export var coyote_time: float = 0.10
 @export var jump_buffer_time: float = 0.12
 
@@ -43,11 +43,11 @@ const PATH: String = "res://data/tuning/player_tuning.tres"
 
 @export_group("Hot Wax / wall (03 §2)")
 @export var wall_slide_speed: float = 70.0
-@export var wall_jump_velocity: Vector2 = Vector2(170.0, -360.0)
-@export var wall_jump_input_lock: float = 0.10
+@export var wall_jump_velocity: Vector2 = Vector2(175.0, -405.0)
+@export var wall_jump_input_lock: float = 0.07
 
 @export_group("Ash Wings (03 §2)")
-@export var double_jump_velocity: float = -340.0
+@export var double_jump_velocity: float = -375.0
 @export var glide_fall_speed: float = 60.0
 @export var glide_horizontal_speed: float = 120.0
 

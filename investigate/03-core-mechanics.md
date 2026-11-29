@@ -16,15 +16,15 @@
 ## 2. Di chuyển
 | Tham số | Giá trị | Ghi chú |
 |---|---|---|
-| `run_speed` | 140 px/s | ≈ 8.75 tile/s |
+| `run_speed` | 159 px/s | ≈ 9.94 tile/s (G2 tuning, D-038) |
 | `ground_accel` / `ground_decel` | 2800 / 3500 px/s² | gần như tức thì |
-| `air_accel` / `air_decel` | 2000 / 1500 px/s² | |
+| `air_accel` / `air_decel` | 2600 / 2600 px/s² | (G2 tuning, D-038) |
 | `jump_height_max` | 72 px (4.5 tile) | giữ nút |
-| `jump_time_to_apex` | 0.36 s | → `gravity_up` ≈ 1111 px/s², `jump_velocity` ≈ -400 px/s |
-| `gravity_fall_multiplier` | 1.5 | → `gravity_fall` ≈ 1667 px/s² |
-| `max_fall_speed` | 420 px/s | |
+| `jump_time_to_apex` | 0.33 s | → `gravity_up` ≈ 1322 px/s², `jump_velocity` ≈ -436 px/s (D-038) |
+| `gravity_fall_multiplier` | 1.9 | → `gravity_fall` ≈ 2512 px/s² (D-038) |
+| `max_fall_speed` | 480 px/s | (D-038) |
 | `jump_cut_multiplier` | 0.4 | thả nút khi đang lên → `vy *= 0.4`; nhảy ngắn ≈ 20 px |
-| `apex_hang` | \|vy\| < 40 → gravity × 0.6 | |
+| `apex_hang` | \|vy\| < 40 → gravity × 0.85 | (D-038) |
 | `coyote_time` / `jump_buffer` | 0.10 s / 0.12 s | |
 | Nhảy xa (chạy + nhảy) | ≈ 92 px ≈ 5.7 tile | → **level rule: gap tối đa 5 tile khi chưa có ability** |
 
@@ -33,8 +33,8 @@
 |---|---|
 | **Flicker** (dash) | 0.18 s, 360 px/s (≈ 65 px ≈ 4 tile), tắt gravity, cooldown 0.35 s, 1 lần/trên không (reset khi chạm đất/tường/pogo/parry). Không i-frame |
 | **Smoke Flicker** | xuyên quái & Gloam Veil mỏng, i-frame 0.18 s, cooldown 1.2 s |
-| **Hot Wax** (wall cling) | trượt tường 70 px/s; wall jump vx 170, vy -360, khóa input ngang 0.10 s |
-| **Ash Wings** | double jump `vy = -340` (≈ 52 px); glide: rơi ≤ 60 px/s, ngang 120 px/s; luồng khí đẩy lên |
+| **Hot Wax** (wall cling) | trượt tường 70 px/s; wall jump vx 175, vy -405, khóa input ngang 0.07 s (D-038) |
+| **Ash Wings** | double jump `vy = -375` (≈ 53 px); glide: rơi ≤ 60 px/s, ngang 120 px/s; luồng khí đẩy lên (D-038) |
 | **Glass Lantern** | chưa có: nước sâu = hazard (dập lửa → safe point). Có: bơi 100 px/s, lặn vô hạn |
 | **Censer Chain** | bán kính 112 px (7 tile), kéo 420 px/s; đu (swing) trên đèn chùm |
 | **Comet** | nạp 0.6 s, lao 480 px/s tới khi đụng tường/hủy; phá cửa gỗ mục |

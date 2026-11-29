@@ -200,12 +200,12 @@ func test_wall_jump_kicks_away_and_locks_horizontal_input() -> void:
 	var x_before: float = _player.position.x
 	await _frames(1) # jump pressed
 	assert_eq(_player.state_name, &"jump")
-	assert_almost_eq(_player.velocity.x, -170.0, 0.01, "wall_jump_velocity.x away from the wall")
-	assert_lt(_player.velocity.y, -340.0, "wall_jump_velocity.y -360 (minus one frame of gravity)")
+	assert_almost_eq(_player.velocity.x, -175.0, 0.01, "wall_jump_velocity.x away from the wall")
+	assert_lt(_player.velocity.y, -380.0, "wall_jump_velocity.y -405 (minus one frame of gravity)")
 	assert_eq(_player.facing, -1)
-	await _frames(4) # still inside the 0.10 s (6 frame) lock while holding towards the wall
-	assert_almost_eq(_player.velocity.x, -170.0, 0.01, "input ignored during the lock")
-	await _frames(15)
+	await _frames(2) # still inside the 0.07 s (4 frame) lock while holding towards the wall
+	assert_almost_eq(_player.velocity.x, -175.0, 0.01, "input ignored during the lock")
+	await _frames(4)
 	assert_lt(_player.position.x, x_before - 10.0, "moved away from the wall")
 
 
@@ -240,7 +240,7 @@ func test_double_jump_gives_vy_minus_340_once_per_air_period() -> void:
 	assert_eq(_entered("jump"), 1)
 	await _frames(1)
 	assert_eq(_entered("jump"), 2, "second press = double jump")
-	assert_almost_eq(_player.velocity.y, -340.0, 25.0, "double_jump_velocity (minus a frame of gravity)")
+	assert_almost_eq(_player.velocity.y, -375.0, 28.0, "double_jump_velocity (minus a frame of gravity)")
 	await _frames(8) # third press in the same air period
 	assert_eq(_entered("jump"), 2, "only one double jump")
 	await _frames(150)

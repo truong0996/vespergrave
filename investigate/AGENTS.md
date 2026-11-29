@@ -20,11 +20,11 @@ Bạn (Codex / Gemini / Claude / agent khác) đang tiếp tục một dự án 
 - Khi trả lời user: tiếng Việt, ngắn gọn, nói rõ cái gì là đề xuất và cái gì đã chốt.
 
 ## 3. Trạng thái hiện tại (cập nhật mỗi phiên)
-- Phase: **M0, M1 xong; M2 hoàn thành code, chờ Gate G2** — Godot 4.7.2 (lệnh `godot`, xem 08 §1); `game/` có Player FSM + ability di chuyển (Flicker/Hot Wax/Ash Wings) + Combat prototype (Pricket slash A/B, pogo, Parry/Clash, Hitstop, screenshake, flash trắng, hurt/i-frames, Flame, Remelt, Ember Shot, `EnemyBase` + Gutterling/Gloam Crow/Reliquary Pilgrim + `ParryTotem` test, `CombatHud`); debug F1/F2 (god mode)/F3/F4/F5 (+1000 Obol, full Flame)/F9 (chỉnh tuning runtime gồm `CombatTuning`); 6 phòng test `rooms/test/` (gồm `t_combat`); chạy `godot --path game -- --room=t_combat --grant=all` để chơi thử M2.
-- Đã chốt: **Godot 4.7.x (GDScript)**, **pixel art 640×360 do AI agent vẽ**, bối cảnh **Nến Gothic (Vespergrave / Taper)**, game **12–15h**, parry bằng chém đúng lúc, phím Z/X/C (D-034).
+- Phase: **M0, M1, M2 xong; M3 đang làm** — Godot 4.7.2 (lệnh `godot`, xem 08 §1); `game/` có Player FSM + ability di chuyển (Flicker/Hot Wax/Ash Wings) + Combat prototype (Pricket slash A/B, pogo, Parry/Clash, Hitstop, screenshake, flash trắng, hurt/i-frames, Flame, Remelt, Ember Shot, `EnemyBase` + Gutterling/Gloam Crow/Reliquary Pilgrim + `ParryTotem` test, `CombatHud`); debug F1/F2/F3/F4/F5/F9; 6 phòng test `rooms/test/` (gồm `t_combat`).
+- Đã chốt: **Godot 4.7.x (GDScript)**, **pixel art 640×360 do AI agent vẽ**, bối cảnh **Nến Gothic (Vespergrave / Taper)**, game **12–15h**, parry bằng chém đúng lúc, phím Z/X/C (D-034), tuning trọng lực/wall-jump G2 (D-038).
 - User đã cho phép code (phiên 5: Mẫu A "làm task tiếp theo" trong backlog).
 - **Ưu tiên tiết kiệm token** (D-020): đọc đúng phần cần, không viết lại cả file khi chỉ cần sửa vài dòng.
-- M2 **code & test xong** (165/165 pass), **chờ user chơi thử Gate G2**. Việc tiếp theo sau G2: **M3 — Soulslike loop** (09). Mọi test mới thêm vào `game/tests/` và phải pass trước khi commit.
+- M2 **xong** (G2 qua 2026-11-29). Đang làm **M3 — Soulslike loop** (09). Mọi test mới thêm vào `game/tests/` và phải pass trước khi commit.
 
 ## 4. Khi tạo art
 - **Bắt buộc** đọc `11-visual-design-language.md` và làm theo `12-ai-art-pipeline.md`. Mọi asset phải qua checklist chống AI slop (11 §11) và validator.
