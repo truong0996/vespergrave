@@ -23,11 +23,11 @@
 - [x] Cài Godot 4.7.2-stable (08 §1), lệnh `godot`; `godot --version` → `4.7.2.stable.official.ed1daf0bf` (2026-11-29)
 - [x] Tạo project `game/` theo cấu trúc 08 §2; project settings theo 08 §3.1 (640×360 viewport, cửa sổ 1920×1080, stretch `viewport` + `keep` + `integer`, Nearest, snap 2D, 60 ticks, physics interpolation, Compatibility) — 2026-11-29; có `src/main.tscn` placeholder
 - [x] Input Map theo 03 §10 (keyboard + joypad) — 12 action: `move_left/right/up/down`, `jump`, `attack`, `dash`, `cast`, `grapple`, `interact`, `map`, `pause` (2026-11-29, D-023)
-- [ ] Collision layers đặt tên theo 08 §3.3
-- [ ] Autoload rỗng: `GameState`, `EventBus`, `RoomManager`, `SaveSystem`, `InputManager`, `Hitstop`, `DebugTools`
+- [x] Collision layers đặt tên theo 08 §3.3 (2026-11-29; `[layer_names]` trong project.godot)
+- [x] Autoload rỗng: `GameState`, `EventBus`, `RoomManager`, `SaveSystem`, `InputManager`, `Hitstop`, `DebugTools` (2026-11-29; `src/autoload/*.gd`)
 - [ ] Cài GUT hoặc gdUnit4; 1 test mẫu chạy headless
 - [ ] Đọc `OS.get_cmdline_user_args()` khung (`--room`, `--grant`, `--god`, `--quit-after`)
-- [ ] `git init` + `.gitignore` cho Godot (`.godot/`, `*.import` giữ lại? → theo template chính thức: bỏ `.godot/`)
+- [x] `git init` + `.gitignore` cho Godot (`.godot/`, `*.translation`, export_presets.cfg) — làm ở phiên 4; `*.import` được commit theo template chính thức
 - [ ] `game/README.md`: lệnh chạy game, chạy test, chạy importer
 - **Done khi:** `godot --headless --path game --quit` không lỗi; test mẫu pass headless; mở game thấy màn hình 1920×1080 scale đúng khi đổi kích thước cửa sổ.
 
