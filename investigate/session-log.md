@@ -211,3 +211,7 @@
 **Đã làm (M4 Task 3 — Boss framework + Lychgate Sentinel):** `BossBase` (arena lock, intro, phase, stagger +25 khi Perfect Parry, weighted attack ≤2 lần liên tiếp), `BossHpBar`, `LychgateSentinel` (60 HP, stagger 20, P2 ≤50% HP, 3 đòn theo 06 §5.1, thưởng mở cổng R1 + 100 Obol); sửa `Hitbox.scan_overlaps()` kiểm tra `monitoring` tránh lỗi deferred disable. `test_lychgate_sentinel.gd` **2/2 pass**, smoke test `r0_07` (`--door=L`) sạch. Commit `M4-3`.
 **Việc tiếp theo:** **Gate G2** — user chơi thử boss Lychgate Sentinel (`godot --path game -- --room=r0_07 --door=L`), sau đó sang M4-4 (Snuffer #1).
 **Blocker:** cần user (G2).
+**G2 Lychgate Sentinel (2026-11-29):** user chơi thử `r0_07` và duyệt ("khá oke rồi") → qua Gate G2, tiếp tục M4-4.
+**Đã làm (M4 Task 4 — Snuffer #1):** `Snuffer` (`src/bosses/snuffer.gd` + `data/enemies/boss_snuffer_1.tres`, đăng ký `"boss_snuffer_1"` trong `EnemyFactory`): 48 HP, 4 đòn (`combo_3` ✔, `dash_lunge` ✔, `snuff_grab` ✖ cạn sạch Flame, `parry_stance` 0.4 s phản chém + `riposte` ✔); tắt `contact_hitbox` trong lúc ra đòn chủ động để va chạm thân không cấp i-frame chặn mất `snuff_grab`; ở lần gặp #1 tại `r1_07` rút lui ở <= 50% HP (hoặc khi Taper thua) và đặt cờ mở cửa `E1`. `test_snuffer.gd` **3/3 pass** (15 asserts), smoke test `r1_07 --door=L` sạch. Quyết định **D-043**.
+**Việc tiếp theo:** **Gate G2** — user chơi thử mini-boss Snuffer #1 (`godot --path game -- --room=r1_07 --door=L --grant=all`), sau đó sang M4-5 (`Gravewarden`).
+**Blocker:** cần user (G2).
