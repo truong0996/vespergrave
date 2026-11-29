@@ -235,3 +235,5 @@
 **Việc tiếp theo:** M4 Task 13 — Tường giả, 2 Wax Shard, 1 Beeswax Ring.
 **Đã làm (M4 Task 13 — Tường giả, Wax Shard, Beeswax Ring):** `BreakableWall` thêm gợi ý gió lùa (`_draw`) + tự vỡ dây chuyền các ô `%` kề nhau; xác nhận & test đủ 2 Wax Shard (`r0_04`, `r1_16`), 1 Beeswax Ring (`r1_09`). `test_secrets_and_upgrades.gd` **2/2 pass** (20 asserts), `test_soulslike_loop.gd` pass. Quyết định **D-052**.
 **Việc tiếp theo:** M4 Task 14 — `validate_map.gd`: không softlock, door hợp lệ.
+**Đã làm (M4 Task 14 — `validate_map.gd`):** `ValidateMap` (`src/tools/validate_map.gd`) kiểm tra 28 phòng R0+R1, door 2 chiều, `persist_id` duy nhất, không softlock trục dọc `U`, mô phỏng BFS qua Sentinel/Snuffer #1/Flicker/Gravewarden/Ignite đạt `28/28` phòng & `9/9` pickup (`errors=0`). `test_validate_map.gd` **1/1 pass**. Quyết định **D-053**.
+**Việc tiếp theo:** M4 Task 15 — Menu: pause, settings (âm lượng, rebinding, screenshake), ngôn ngữ EN/VN + `default_room = "r0_01"`.
