@@ -71,3 +71,17 @@
 **Việc tiếp theo:** M0 — tạo project `F:\temp\my-stuff\vespergrave\game\` (chờ user cho phép bắt đầu code).
 **Blocker:** không.
 
+
+## 2026-11-29 (phiên 5) — Claude Code (claude-sonnet-5-5)
+**Mục tiêu phiên:** M0 — tạo project `game/` + project settings.
+
+**Đã làm:**
+- Tạo `game/project.godot` (config_version 5, Godot 4.7, Compatibility) với settings 08 §3.1: viewport 640×360, cửa sổ 1920×1080, stretch viewport/keep/integer, Nearest, snap 2D, 60 ticks, physics interpolation.
+- Tạo cây thư mục theo 08 §2 (giữ bằng `.gitkeep`) và `game/src/main.tscn` (Node2D rỗng, main scene tạm).
+- Phát hiện dòng M0 trong 09 lỗi thời (1920×1080/Linear) → sửa theo 08 (D-022).
+- Kiểm tra: `godot --headless --path game --quit` → exit 0, không lỗi. **Chưa** kiểm tra scale cửa sổ bằng mắt (cần chạy có màn hình; thuộc "Done khi" của cả M0).
+
+**File thay đổi:** `game/**` (mới), `investigate/09-roadmap-backlog.md`, `decision-log.md`, `session-log.md`, `AGENTS.md`.
+
+**Việc tiếp theo:** M0 — Input Map theo 03 §10 (keyboard + joypad).
+**Blocker:** không.

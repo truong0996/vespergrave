@@ -20,11 +20,11 @@ Bạn (Codex / Gemini / Claude / agent khác) đang tiếp tục một dự án 
 - Khi trả lời user: tiếng Việt, ngắn gọn, nói rõ cái gì là đề xuất và cái gì đã chốt.
 
 ## 3. Trạng thái hiện tại (cập nhật mỗi phiên)
-- Phase: **Design xong phần lớn**; Godot 4.7.2 **đã cài** (lệnh `godot`, xem 08 §1); chưa có code.
+- Phase: **M0 đang làm** — Godot 4.7.2 đã cài (lệnh `godot`, xem 08 §1); `game/project.godot` + cấu trúc thư mục đã có (D-022); chưa có logic.
 - Đã chốt: **Godot 4.7.x (GDScript)**, **pixel art 640×360 do AI agent vẽ**, bối cảnh **Nến Gothic (Vespergrave / Taper)**, game **12–15h**, parry bằng chém đúng lúc.
-- User **chưa muốn code** — chỉ làm design cho tới khi user nói bắt đầu.
+- User đã cho phép code (phiên 5: Mẫu A "làm task tiếp theo" trong backlog).
 - **Ưu tiên tiết kiệm token** (D-020): đọc đúng phần cần, không viết lại cả file khi chỉ cần sửa vài dòng.
-- Việc tiếp theo: user duyệt art bible (Q22), chọn công cụ sinh ảnh (Q20); sau đó **M0** khi user cho phép code.
+- Việc tiếp theo: M0 — Input Map (03 §10), collision layers, autoload rỗng, GUT/gdUnit4, cmdline args, `game/README.md`.
 
 ## 4. Khi tạo art
 - **Bắt buộc** đọc `11-visual-design-language.md` và làm theo `12-ai-art-pipeline.md`. Mọi asset phải qua checklist chống AI slop (11 §11) và validator.
