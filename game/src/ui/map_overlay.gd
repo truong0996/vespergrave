@@ -75,11 +75,8 @@ func _on_toggle_pin() -> void:
 
 
 func _draw_map() -> void:
-	var cell_w: float = 24.0
-	var cell_h: float = 16.0
-	var gap_x: float = 28.0
-	var gap_y: float = 28.0
-	var origin: Vector2 = Vector2(20.0, 26.0)
+	var unit_scale: Vector2 = Vector2(9.2, 13.5)
+	var origin: Vector2 = Vector2(12.0, 10.0)
 	var current_id: String = RoomManager.current_room.room_id if RoomManager.current_room != null else ""
 	var remnant_room: String = str(GameState.remnant.get("room_id", ""))
 	var seer_active: bool = GameState.has_sigil("sigil_grave_seer")
@@ -88,10 +85,13 @@ func _draw_map() -> void:
 		if not MapLayout.is_room_visible(room_id):
 			continue
 		var info: Dictionary = MapLayout.get_cell(room_id)
-		var gpos: Vector2i = info["pos"] as Vector2i
+		var base_rect: Rect2 = info["rect"] as Rect2
+		var rect: Rect2 = Rect2(
+			origin + Vector2(base_rect.position.x * unit_scale.x, base_rect.position.y * unit_scale.y),
+			Vector2(maxf(base_rect.size.x * unit_scale.x, 12.0), maxf(base_rect.size.y * unit_scale.y, 12.0))
+		)
 		var visited: bool = GameState.has_room_visited(room_id)
 		var owned: bool = GameState.has_region_map(str(info["region"]))
-		var rect: Rect2 = Rect2(origin + Vector2(gpos.x * gap_x, gpos.y * gap_y), Vector2(cell_w, cell_h))
 
 		# Fill & border distinguish unowned sketch vs owned chart vs unvisited outline
 		var fill: Color
@@ -109,34 +109,46 @@ func _draw_map() -> void:
 			for d: Variant in links:
 				match str(d):
 					"L":
-						_canvas.draw_line(Vector2(rect.position.x - 4.0, rect.get_center().y), Vector2(rect.position.x, rect.get_center().y), Color("#d9d0c1"), 1.0)
+						_canvas.draw_line(Vector2(rect.position.x - 3.0, rect.get_center().y), Vector2(rect.position.x, rect.get_center().y), Color("#d9d0c1"), 1.0)
 					"R":
-						_canvas.draw_line(Vector2(rect.end.x, rect.get_center().y), Vector2(rect.end.x + 4.0, rect.get_center().y), Color("#d9d0c1"), 1.0)
+						_canvas.draw_line(Vector2(rect.end.x, rect.get_center().y), Vector2(rect.end.x + 3.0, rect.get_center().y), Color("#d9d0c1"), 1.0)
 					"U":
-						_canvas.draw_line(Vector2(rect.get_center().x, rect.position.y - 6.0), Vector2(rect.get_center().x, rect.position.y), Color("#d9d0c1"), 1.0)
+						_canvas.draw_line(Vector2(rect.get_center().x, rect.position.y - 4.0), Vector2(rect.get_center().x, rect.position.y), Color("#d9d0c1"), 1.0)
 					"D":
-						_canvas.draw_line(Vector2(rect.get_center().x, rect.end.y), Vector2(rect.get_center().x, rect.end.y + 6.0), Color("#d9d0c1"), 1.0)
+						_canvas.draw_line(Vector2(rect.get_center().x, rect.end.y), Vector2(rect.get_center().x, rect.end.y + 4.0), Color("#d9d0c1"), 1.0)
 
 		# Landmarks (Altar, Boss, NPC, Barge, Remnant, Secret via Grave-Seer, Custom Pin)
 		var c: Vector2 = rect.get_center()
 		if visited:
 			var marks: Array = info["marks"]
 			if marks.has("altar"):
-				_canvas.draw_circle(rect.position + Vector2(5.0, 5.0), 2.5, Color("#f08a2c"))
+				_canvas.draw_circle(rect.position + Vector2(4.0, 4.0), 2.2, Color("#f08a2c"))
 			if marks.has("boss"):
-				_canvas.draw_circle(rect.position + Vector2(rect.size.x - 5.0, 5.0), 2.5, Color("#9a84a0"))
+				_canvas.draw_circle(rect.position + Vector2(rect.size.x - 4.0, 4.0), 2.2, Color("#9a84a0"))
 			if marks.has("npc"):
-				_canvas.draw_circle(rect.position + Vector2(5.0, rect.size.y - 5.0), 2.0, Color("#f2ead6"))
+				_canvas.draw_circle(rect.position + Vector2(4.0, rect.size.y - 4.0), 2.0, Color("#f2ead6"))
 			if marks.has("barge"):
-				_canvas.draw_circle(rect.position + Vector2(rect.size.x - 5.0, rect.size.y - 5.0), 2.5, Color("#6fa8b8"))
+				_canvas.draw_circle(rect.position + Vector2(rect.size.x - 4.0, rect.size.y - 4.0), 2.2, Color("#6fa8b8"))
 		if seer_active and (info["marks"] as Array).has("secret"):
 			_canvas.draw_rect(Rect2(c - Vector2(3.0, -4.0), Vector2(6.0, 2.0)), Color("#c284d4"), true)
 		if room_id == remnant_room:
-			_canvas.draw_circle(c + Vector2(6.0, 0.0), 2.5, Color("#e05a2b"))
+			_canvas.draw_circle(c + Vector2(5.0, 0.0), 2.5, Color("#e05a2b"))
 		if GameState.has_pin(room_id):
-			_canvas.draw_circle(c + Vector2(-6.0, 0.0), 2.5, Color("#ffd970"))
+			_canvas.draw_circle(c + Vector2(-5.0, 0.0), 2.5, Color("#ffd970"))
 		if room_id == current_id:
-			_canvas.draw_circle(c, 3.0, Color("#ffc857"))
+			var marker_pos: Vector2 = _player_marker_pos(rect)
+			_canvas.draw_circle(marker_pos, 3.0, Color("#ffc857"))
+
+
+func _player_marker_pos(rect: Rect2) -> Vector2:
+	var room: Room = RoomManager.current_room
+	var p: Player = get_tree().get_first_node_in_group(&"player") as Player
+	if room == null or p == null or room.bounds.size.x <= 0.0 or room.bounds.size.y <= 0.0:
+		return rect.get_center()
+	var rel: Vector2 = (p.global_position - room.to_global(room.bounds.position)) / room.bounds.size
+	var nx: float = clampf(rel.x, 0.1, 0.9)
+	var ny: float = clampf(rel.y, 0.12, 0.88)
+	return Vector2(rect.position.x + rect.size.x * nx, rect.position.y + rect.size.y * ny)
 
 
 func _build_ui() -> void:

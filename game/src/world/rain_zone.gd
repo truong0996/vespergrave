@@ -21,10 +21,11 @@ func _ready() -> void:
 func _init_drops() -> void:
 	_drops.clear()
 	_drop_speeds.clear()
-	var count: int = clampi(int(area_bounds.size.x / 18.0), 20, 72)
+	var view: Rect2 = _visible_rain_rect()
+	var count: int = 64
 	for i: int in count:
-		var x: float = area_bounds.position.x + fmod(float(i) * 37.3 + 11.0, maxf(area_bounds.size.x, 16.0))
-		var y: float = area_bounds.position.y + fmod(float(i) * 59.7 + 7.0, maxf(area_bounds.size.y, 16.0))
+		var x: float = view.position.x + fmod(float(i) * 37.3 + 11.0, maxf(view.size.x, 16.0))
+		var y: float = view.position.y + fmod(float(i) * 59.7 + 7.0, maxf(view.size.y, 16.0))
 		_drops.append(Vector2(x, y))
 		_drop_speeds.append(240.0 + float(i % 4) * 35.0)
 
@@ -47,21 +48,33 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
-	var top_y: float = area_bounds.position.y
-	var bot_y: float = area_bounds.end.y
-	var left_x: float = area_bounds.position.x
-	var right_x: float = area_bounds.end.x
+	var view: Rect2 = _visible_rain_rect()
+	var top_y: float = view.position.y
+	var bot_y: float = view.end.y
+	var left_x: float = view.position.x
+	var right_x: float = view.end.x
+	var span_x: float = maxf(right_x - left_x, 16.0)
+	var span_y: float = maxf(bot_y - top_y, 16.0)
 	for i: int in _drops.size():
 		var pos: Vector2 = _drops[i]
 		pos.x -= 28.0 * delta
 		pos.y += _drop_speeds[i] * delta
-		if pos.y > bot_y:
-			pos.y = top_y + fmod(pos.y - bot_y, 16.0)
-			pos.x = fmod(pos.x - left_x + 48.0, maxf(right_x - left_x, 16.0)) + left_x
-		if pos.x < left_x:
-			pos.x = right_x - 2.0
+		if not view.has_point(pos):
+			pos.x = left_x + fposmod(pos.x - left_x, span_x)
+			pos.y = top_y + fposmod(pos.y - top_y, span_y)
 		_drops[i] = pos
 	queue_redraw()
+
+
+func _visible_rain_rect() -> Rect2:
+	var cam: Camera2D = get_tree().get_first_node_in_group(&"camera_rig") as Camera2D
+	if cam != null:
+		var center_local: Vector2 = to_local(cam.get_screen_center_position())
+		var cam_rect: Rect2 = Rect2(center_local - Vector2(340.0, 200.0), Vector2(680.0, 400.0))
+		var clipped: Rect2 = cam_rect.intersection(area_bounds)
+		if clipped.size.x >= 16.0 and clipped.size.y >= 16.0:
+			return clipped
+	return area_bounds
 
 
 func _draw() -> void:
@@ -78,9 +91,9 @@ func _room_top_global() -> float:
 
 
 ## Shared roof detection: downward ray starting 20 px below the outer room ceiling
-## detects both solid overhangs (#) and one-way shelter roofs (m/=) on LAYER_WORLD.
+## detects both solid overhangs (#) and one-way shelter roofs (m/=) on LAYER_WORLD at any room height.
 static func is_point_sheltered(world_2d: World2D, world_pos: Vector2, room_top_y: float) -> bool:
-	var ray_top: Vector2 = Vector2(world_pos.x, maxf(world_pos.y - 160.0, room_top_y + 20.0))
+	var ray_top: Vector2 = Vector2(world_pos.x, room_top_y + 20.0)
 	var ray_bottom: Vector2 = Vector2(world_pos.x, world_pos.y - 8.0)
 	if ray_bottom.y <= ray_top.y:
 		return false

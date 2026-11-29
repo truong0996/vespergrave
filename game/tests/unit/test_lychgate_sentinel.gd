@@ -81,12 +81,13 @@ func test_sentinel_stagger_parry_phase2_shockwaves_and_defeat_opens_gate() -> vo
 	assert_false((waves[0] as Projectile).parryable, "shockwaves are unparryable")
 
 	# Defeat Sentinel -> opens exit gate, drops 100 Obol total, sets persist_id flag
+	var pid: String = boss.persist_id
 	boss.hurtbox.receive_hit(null, DamageInfo.create(40, _player, Vector2.RIGHT))
 	await _frames(6)
 	assert_false(is_instance_valid(boss), "Sentinel freed after defeat")
 	gate_count = RoomManager.current_room.get_children().filter(func(n: Node) -> bool: return n is Gate).size()
 	assert_eq(gate_count, 0, "exit gate opens when Sentinel dies")
-	assert_true(GameState.has_flag("r0_07/boss_lychgate_sentinel_24_20"))
+	assert_true(GameState.has_flag(pid))
 	var obol_sum: int = 0
 	for c: Node in RoomManager.current_room.get_children():
 		if c is ObolDrop:

@@ -60,9 +60,12 @@ static func spawn_into_room(room: Room, marker: Marker2D) -> void:
 		room.add_child(lever)
 		return
 
-	if entity_type == "coffin_lift":
+	if entity_type == "coffin_lift" or entity_type.begins_with("coffin_lift:"):
 		var lift: CoffinLift = CoffinLift.new()
 		lift.name = marker.name
+		if entity_type.begins_with("coffin_lift:"):
+			var tiles: float = maxf(float(entity_type.trim_prefix("coffin_lift:")), 2.0)
+			lift.travel_height = tiles * 16.0
 		lift.position = marker.position - Vector2(0.0, 6.0)
 		room.add_child(lift)
 		return

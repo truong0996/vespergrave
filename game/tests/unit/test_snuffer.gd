@@ -77,12 +77,13 @@ func test_snuffer_grab_drains_all_flame_and_retreat_at_half_hp_opens_gate() -> v
 	assert_lt(GameState.wax, GameState.wax_max, "snuff_grab deals Wax damage")
 
 	# Reducing Snuffer #1 to <= 50% HP causes retreat and opens exit gate
+	var pid: String = snuffer.persist_id
 	snuffer.hurtbox.receive_hit(null, DamageInfo.create(24, _player, Vector2.RIGHT))
 	await _frames(4)
 	assert_false(is_instance_valid(snuffer), "Snuffer #1 retreats at <= 50% HP")
 	var gate_count: int = RoomManager.current_room.get_children().filter(func(n: Node) -> bool: return n is Gate).size()
 	assert_eq(gate_count, 0, "exit gate opens when Snuffer #1 retreats")
-	assert_true(GameState.has_flag("r1_07/boss_snuffer_1_22_20"))
+	assert_true(GameState.has_flag(pid))
 
 
 func test_snuffer_1_marks_resolved_when_player_dies() -> void:
@@ -90,5 +91,6 @@ func test_snuffer_1_marks_resolved_when_player_dies() -> void:
 	await _frames(4)
 	var snuffer: Snuffer = get_tree().get_first_node_in_group(&"bosses") as Snuffer
 	assert_not_null(snuffer, "Snuffer #1 spawns before resolution")
+	var pid: String = snuffer.persist_id
 	EventBus.player_died.emit()
-	assert_true(GameState.has_flag("r1_07/boss_snuffer_1_22_20"), "losing to Snuffer #1 still resolves encounter")
+	assert_true(GameState.has_flag(pid), "losing to Snuffer #1 still resolves encounter")

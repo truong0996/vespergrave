@@ -118,7 +118,7 @@ func _parse_grid(raw_rows: PackedStringArray) -> void:
 		var x: int = 0
 		while x < src.length():
 			var c: String = src[x]
-			if (c == "E" or c == "S") and x + 1 < src.length() and src[x + 1] >= "1" and src[x + 1] <= "9":
+			if x + 1 < src.length() and _is_token(src.substr(x, 2)):
 				var token: String = src.substr(x, 2)
 				tokens.append({"token": token, "type": str(entities.get(token, "")), "x": x, "y": y})
 				out += ".."
@@ -187,4 +187,7 @@ static func _split_words(value: String) -> PackedStringArray:
 
 
 static func _is_token(s: String) -> bool:
-	return s.length() == 2 and (s[0] == "E" or s[0] == "S") and s[1] >= "1" and s[1] <= "9"
+	if s.length() != 2 or (s[0] != "E" and s[0] != "S"):
+		return false
+	var d: String = s[1]
+	return (d >= "0" and d <= "9") or (d >= "a" and d <= "z")

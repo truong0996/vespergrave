@@ -22,10 +22,17 @@ func before_all() -> void:
 
 func test_all_28_rooms_parse_and_have_valid_headers() -> void:
 	assert_eq(_ids.size(), 28)
+	var total_w: int = 0
+	var mega_rooms: int = 0
 	for id: String in _ids:
 		var ascii: AsciiRoom = _asciis[id]
 		assert_eq(ascii.errors, PackedStringArray(), id)
 		assert_eq(ascii.room_id, id)
+		total_w += ascii.width
+		if ascii.width >= 120:
+			mega_rooms += 1
+	assert_gte(float(total_w) / 28.0, 90.0, "slice rooms average >= 90 tiles wide (multi-screen)")
+	assert_gte(mega_rooms, 12, "at least 12 exploration rooms are >= 120 tiles wide (3+ screens)")
 
 
 func test_door_graph_is_reciprocal_and_reaches_all_28_rooms() -> void:

@@ -41,17 +41,27 @@ func test_rain_drains_flame_outdoors_and_stops_under_shelter() -> void:
 	assert_not_null(rain, "RainZone spawns automatically in rooms tagged 'rain'")
 	assert_eq(rain.drain_rate, 2.0)
 
-	# Standing outdoors on left entrance (x=80, y=320) -> drains ~2 Flame/s
+	# Standing outdoors at left entrance -> drains ~2 Flame/s
 	GameState.set_flame(40)
-	_player.global_position = RoomManager.current_room.to_global(Vector2(80.0, 320.0))
+	_player.global_position = RoomManager.current_room.to_global(RoomManager.current_room.get_door("L").spawn_position)
 	await _frames(68)
 	assert_false(rain.player_sheltered, "open sky area is not sheltered")
 	assert_lt(GameState.flame, 40, "rain drains Flame outdoors")
 	assert_gt(GameState.flame, 35, "normal rain rate is ~2 Flame/s")
 
-	# Moving under `mmmmmm` roof at cols 9..14 (x=192, y=320) -> sheltered, stops drain
+	# Moving under a ground-level `m` roof shelter tile -> sheltered, stops drain
+	var tiles: TileMapLayer = RoomManager.current_room.get_node("Generated/Tiles") as TileMapLayer
+	var best_cell: Vector2i = Vector2i(-1, -1)
+	for cell: Vector2i in tiles.get_used_cells():
+		if tiles.get_cell_atlas_coords(cell).x == GrayboxTileSet.COVER:
+			var left_c: bool = tiles.get_cell_atlas_coords(cell + Vector2i(-1, 0)).x == GrayboxTileSet.COVER
+			var right_c: bool = tiles.get_cell_atlas_coords(cell + Vector2i(1, 0)).x == GrayboxTileSet.COVER
+			if left_c and right_c and cell.y > best_cell.y:
+				best_cell = cell
+	assert_ne(best_cell.x, -1, "r1_01 has ground-level shelter roof tiles")
+	var roof_world: Vector2 = RoomManager.current_room.to_global(Vector2((float(best_cell.x) + 0.5) * 16.0, float(best_cell.y + 3) * 16.0))
 	var sheltered_flame: int = GameState.flame
-	_player.global_position = RoomManager.current_room.to_global(Vector2(192.0, 320.0))
+	_player.global_position = roof_world
 	await _frames(65)
 	assert_true(rain.player_sheltered, "roof tile above Taper grants rain shelter")
 	assert_eq(GameState.flame, sheltered_flame, "Flame stops draining under shelter")

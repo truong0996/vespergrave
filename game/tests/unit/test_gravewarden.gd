@@ -91,8 +91,8 @@ func test_gravewarden_p3_open_graves_rain_and_defeat_opens_gate() -> void:
 	var gutterlings: Array = RoomManager.current_room.get_children().filter(func(n: Node) -> bool: return n is Gutterling)
 	assert_eq(gutterlings.size(), 3, "Open the Graves spawns 3 Gutterlings")
 
-	# Move player out in the open (center high up or left open floor x=60) -> heavy rain drains Flame
-	_player.global_position = RoomManager.current_room.to_global(Vector2(60.0, 320.0))
+	# Move player out in the open (left door arrival has open sky) -> heavy rain drains Flame
+	_player.global_position = RoomManager.current_room.to_global(RoomManager.current_room.get_door("L").spawn_position)
 	var flame_before: int = GameState.flame
 	await _frames(35)
 	assert_lt(GameState.flame, flame_before, "P3 heavy rain drains Flame outside shelter")

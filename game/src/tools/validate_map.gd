@@ -95,15 +95,25 @@ static func _check_scenes_and_persist_ids(asciis: Dictionary, errors: PackedStri
 				if td != null and td.get_collision_polygons_count(0) > 0 and not td.is_collision_polygon_one_way(0, 0):
 					errors.append("%s door %s arrival is embedded in solid wall" % [room_id, door.door_id])
 			if door.door_id == "U":
-				var has_climb: bool = ascii.entities.values().has("coffin_lift")
-				if not has_climb:
-					for y: int in ascii.height:
-						for x: int in ascii.width:
-							if ascii.cell(x, y) in ["=", "m"]:
-								has_climb = true
-								break
-				if not has_climb:
-					errors.append("%s has upward door 'U' but no climbable platforms or lift (potential softlock)" % room_id)
+				var has_climb: bool = false
+				for val: Variant in ascii.entities.values():
+					var eval_str: String = str(val)
+					if eval_str == "coffin_lift" or eval_str.begins_with("coffin_lift:"):
+						has_climb = true
+						break
+				var u_cells: Array[Vector2i] = ascii.door_cells("U")
+				var u_min_x: int = maxi(u_cells[0].x - 5, 1)
+				var u_max_x: int = mini(u_cells[-1].x + 5, ascii.width - 2)
+				var has_upper_step: bool = false
+				for y: int in range(1, mini(6, ascii.height)):
+					for x: int in range(u_min_x, u_max_x + 1):
+						if ascii.cell(x, y) in ["=", "m", "#"]:
+							has_upper_step = true
+							break
+				if not has_climb and not has_upper_step:
+					errors.append("%s has upward door 'U' without climbable platforms or lift nearby" % room_id)
+				elif not has_upper_step:
+					errors.append("%s has upward door 'U' without landing step within 5 rows below opening" % room_id)
 		room.free()
 
 

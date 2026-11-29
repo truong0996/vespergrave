@@ -96,6 +96,7 @@ graph LR
 1 cơ chế đặc trưng (dạy → thử thách → kết hợp); 6–10 loại quái (3–4 mới); 1 NPC/sự kiện; 1 dịch vụ; 1 boss/mini-boss; 1 ability/phép; 3–6 bí mật lớn; 2–4 Altar; nhạc riêng.
 
 ## 5. Vertical slice — R0 + R1 (~28 phòng) `[ĐỀ XUẤT]`
+> Quy mô phòng sau nâng cấp M4-16 (D-055): phòng khám phá chính rộng `116–160` cột × `34–54` hàng (`2.9–4.0` màn hình ngang × `1.5–2.4` màn hình cao), trung bình `112.4` tile ngang (`14` mega-room `>= 120` cột); phòng nghỉ/Altar/Shrine `56–84` cột. Sinh từ `game/tools/build_slice_rooms.py`.
 Ký hiệu: `[A]` Altar, `[B]` boss, `[M]` mini-boss, `[N]` NPC, `[$]` shop, `[★]` bí mật, `[F]` Funeral Barge.
 
 **R0 — Lychgate & Vesper Steps (7 phòng)**

@@ -36,10 +36,15 @@ func _frames(n: int) -> void:
 func test_map_layout_covers_all_28_rooms_uniquely() -> void:
 	assert_eq(MapLayout.CELLS.size(), 28, "MapLayout covers all 28 R0+R1 rooms")
 	var seen_pos: Dictionary = {}
+	var rects: Array[Rect2] = []
 	for room_id: String in MapLayout.CELLS.keys():
 		var pos: Vector2i = MapLayout.CELLS[room_id]["pos"] as Vector2i
 		assert_false(seen_pos.has(pos), "duplicate map grid pos for %s" % room_id)
 		seen_pos[pos] = room_id
+		var rect: Rect2 = MapLayout.CELLS[room_id]["rect"] as Rect2
+		for other: Rect2 in rects:
+			assert_false(rect.intersects(other), "proportional map rect overlaps for %s" % room_id)
+		rects.append(rect)
 
 
 func test_map_visited_auto_reveals_bought_regions_and_pins() -> void:
