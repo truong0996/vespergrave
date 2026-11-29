@@ -47,6 +47,8 @@ python3 game/tools/art/validate_art.py <out.pxt> <out.png> --require-source
 
 - **`.pxt` -> PNG strip / 3x3 tiling check:**
   ```bash
+  python3 game/tools/art/build_assets.py          # render every game/assets/_src/**/*.pxt -> PNG (validates first)
+  python3 game/tools/art/build_assets.py --check  # fail if any PNG is stale vs its .pxt
   python3 game/tools/art/pxt2png.py <asset.pxt> -o <asset.png>
   python3 game/tools/art/pxt2png.py <tile.pxt> --tiling --scale 2 -o <tile_3x3.png>
   ```
@@ -60,7 +62,7 @@ python3 game/tools/art/validate_art.py <out.pxt> <out.png> --require-source
   ```
 - **Validate all assets against Vesper 32 & 12 §5:**
   ```bash
-  python3 game/tools/art/validate_art.py game/assets/_golden --require-source
+  python3 game/tools/art/validate_art.py game/assets/_golden   # --require-source is on by default
   ```
 - **Build 1x / 4x + silhouette contact sheet:**
   ```bash

@@ -200,9 +200,13 @@ def convert_png_to_pxt(
             mapped_ids[y][x] = cid
             counts[cid] += 1
 
-    # Enforce per-asset max color count without dithering.
-    if len(counts) > color_limit:
-        kept: list[dict] = _select_limited_palette(counts, color_limit, palette, candidates)
+    # Enforce per-asset max color count without dithering. When --outline will add N0 afterwards,
+    # reserve a slot for it so the final sprite still respects the limit.
+    effective_limit: int = color_limit
+    if outline and palette.outline_id not in counts:
+        effective_limit = max(color_limit - 1, 1)
+    if len(counts) > effective_limit:
+        kept: list[dict] = _select_limited_palette(counts, effective_limit, palette, candidates)
         remap_cache: dict[tuple[int, int, int], dict] = {}
         for y in range(total_h):
             for x in range(total_w):

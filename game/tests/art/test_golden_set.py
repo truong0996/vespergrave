@@ -71,12 +71,43 @@ class TestGoldenSet(unittest.TestCase):
             )
             self.assertTrue(res.passed, f"{filename}: {res.errors}")
 
-    def test_r1_parallax_horizontal_seamless_and_distinct_silhouettes(self) -> None:
-        # Seamless wrap check on far sky/ground edges (x=0 vs x=639 should share height band continuity).
+    def test_pngs_are_rendered_from_current_pxt_sources(self) -> None:
+        # 12 §1.2: `.pxt` is the source of truth; PNGs must be reproducible from it.
+        from build_assets import build
+
+        self.assertEqual(build(check_only=True), [])
+
+    def test_png_validation_uses_source_metadata_without_cli_tags(self) -> None:
+        # Faction/outline rules must apply to PNGs even when no --tags are passed (12 §5).
+        res = validate_path(GOLDEN_DIR / "gutterling_walk.png", self.palette)
+        self.assertTrue(res.passed, res.errors)
+        self.assertEqual(res.asset_type, "enemy")
+        res_bg = validate_path(GOLDEN_DIR / "r1_bg_far.png", self.palette)
+        self.assertEqual(res_bg.asset_type, "parallax_layer")
+
+    def test_r1_parallax_layers_tile_horizontally_without_a_seam(self) -> None:
+        # The wrap seam (x=639 -> x=0) must be no harsher than the layer's own column changes.
         for bg_name in ("r1_bg_far.png", "r1_bg_mid.png", "r1_bg_near.png"):
-            with Image.open(GOLDEN_DIR / bg_name) as img:
-                self.assertEqual(img.size, (640, 360))
-        # Taper vs Gutterling vs Lychgate Guard must have strictly distinct sizes/proportions.
+            with Image.open(GOLDEN_DIR / bg_name) as raw:
+                img = raw.convert("RGBA")
+            w, h = img.size
+            px = img.load()
+
+            def col_diff(a: int, b: int) -> int:
+                return sum(px[a, y] != px[b, y] for y in range(h))
+
+            internal_max = max(col_diff(x, x + 1) for x in range(w - 1))
+            self.assertLessEqual(col_diff(w - 1, 0), internal_max, f"{bg_name}: visible wrap seam")
+
+    def test_legacy_bootstrap_refuses_to_overwrite_hand_edited_sources(self) -> None:
+        sys.path.insert(0, str(TOOLS_DIR / "legacy"))
+        import bootstrap_golden_set as boot
+
+        with self.assertRaises(boot.SourceOverwriteError):
+            boot.bootstrap_sprites(force=False)
+
+    def test_character_silhouettes_have_distinct_heights(self) -> None:
+        # Taper vs Gutterling vs Lychgate Guard read apart by size class (11 §3).
         with Image.open(GOLDEN_DIR / "taper_idle.png") as t_img, \
              Image.open(GOLDEN_DIR / "gutterling_walk.png") as g_img, \
              Image.open(GOLDEN_DIR / "lychgate_guard.png") as l_img:

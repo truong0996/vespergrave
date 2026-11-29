@@ -1,4 +1,13 @@
-"""Build the M5 Golden Set (.pxt sources, quantized PNGs, R1 parallax layers, and prompt records)."""
+"""LEGACY one-shot bootstrap for the M5 Golden Set (frozen after Gate G3, D-062).
+
+The sprites/tiles/icons were first drawn here with Python primitives, then written out as `.pxt`.
+Since G3 the `.pxt` files in `game/assets/_src/golden/` are the hand-editable source of truth
+(12 §1.2) and PNGs are rendered by `tools/art/build_assets.py`. This script therefore:
+  * `--parallax`          regenerates only the R1 procedural value-study backgrounds (12 §4 allows
+                          block-built value studies for backgrounds) + their prompt records;
+  * `--bootstrap-sprites` re-draws sprites from code and REFUSES to overwrite existing `.pxt`
+                          unless `--force` is given (that would discard hand edits).
+"""
 
 from __future__ import annotations
 
@@ -8,12 +17,12 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from gradient_map import apply_gradient_map  # noqa: E402
 from palette_lib import Palette, PxtAsset, write_pxt  # noqa: E402
-from pxt2png import render_pxt_strip, render_tiling_grid  # noqa: E402
+from pxt2png import render_pxt_strip  # noqa: E402
 
-ASSETS_ROOT: Path = Path(__file__).resolve().parents[2] / "assets"
+ASSETS_ROOT: Path = Path(__file__).resolve().parents[3] / "assets"
 SRC_DIR: Path = ASSETS_ROOT / "_src" / "golden"
 GOLDEN_DIR: Path = ASSETS_ROOT / "_golden"
 PROMPTS_DIR: Path = ASSETS_ROOT / "_prompts"
@@ -1022,6 +1031,8 @@ def _build_r1_parallax(palette: Palette) -> list[Path]:
         draw_m.rectangle([bx, 118, bx + 28, 360], fill=(64, 64, 64, 255))
         draw_m.rectangle([bx + 6, 124, bx + 18, 360], fill=(115, 115, 115, 255))
         draw_m.rectangle([bx - 2, 148, bx + 30, 155], fill=(98, 98, 98, 255))
+        if bx == 0:  # wrap the plinth's left lip so the layer tiles seamlessly
+            draw_m.rectangle([638, 148, 639, 155], fill=(98, 98, 98, 255))
         # Curved Gothic pointed arch (two intersecting circular arcs spanning bx+24 .. bx+104)
         span_half: float = 40.0
         arch_base_y: int = 156
@@ -1127,13 +1138,13 @@ def _write_parallax_prompts() -> None:
                     "- **Shape Motif (11 §3):** lancet arches & cemetery silhouettes",
                     "- **Flame Faction Rule (11 §2):** unlit / cold stone & night ramps (N0-N2, S0-S2, <=6 colors)",
                     "- **Golden Reference:** establishing M5 golden set",
-                    "- **Approved By:** pending G3",
+                    "- **Approved By:** User 2026-11-29 (Gate G3, D-061)",
                     "",
                     "## Description",
                     f"{desc}",
                     "",
                     "## Generator",
-                    "Generated deterministically by `game/tools/art/build_golden_set.py`.",
+                    "Generated deterministically by `game/tools/art/legacy/bootstrap_golden_set.py --parallax`.",
                     "",
                 ]
             ),
@@ -1141,41 +1152,58 @@ def _write_parallax_prompts() -> None:
         )
 
 
-def build_all() -> list[Path]:
+class SourceOverwriteError(RuntimeError):
+    """Raised when bootstrapping would overwrite hand-edited `.pxt` sources."""
+
+
+def build_parallax() -> list[Path]:
+    """Regenerate the procedural R1 parallax value studies and their prompt records."""
     palette = Palette()
+    GOLDEN_DIR.mkdir(parents=True, exist_ok=True)
+    written: list[Path] = _build_r1_parallax(palette)
+    _write_parallax_prompts()
+    return written
+
+
+def bootstrap_sprites(force: bool = False) -> list[Path]:
+    """Re-draw sprite `.pxt` sources from code. Refuses if sources exist unless `force`."""
+    palette = Palette()
+    existing: list[Path] = sorted(SRC_DIR.glob("*.pxt")) if SRC_DIR.exists() else []
+    if existing and not force:
+        raise SourceOverwriteError(
+            f"{len(existing)} .pxt sources already exist in {SRC_DIR}; they are the source of truth. "
+            "Edit them by hand and run tools/art/build_assets.py (or pass --force to discard edits)."
+        )
     SRC_DIR.mkdir(parents=True, exist_ok=True)
     GOLDEN_DIR.mkdir(parents=True, exist_ok=True)
-
     assets: list[PxtAsset] = (
         build_taper_assets()
         + build_enemy_assets()
         + build_tileset_assets()
         + build_prop_hud_font_icon_assets()
     )
-
     written: list[Path] = []
     for asset in assets:
-        pxt_path = SRC_DIR / f"{asset.name}.pxt"
-        write_pxt(asset, pxt_path)
+        write_pxt(asset, SRC_DIR / f"{asset.name}.pxt")
         png_path = GOLDEN_DIR / f"{asset.name}.png"
-        strip = render_pxt_strip(asset, palette, scale=1)
-        strip.save(png_path)
+        render_pxt_strip(asset, palette, scale=1).save(png_path)
         written.append(png_path)
-
-    # Verify 3x3 tiling of main stone floor tile renders cleanly without errors.
-    _ = render_tiling_grid(
-        render_pxt_strip(
-            next(a for a in assets if a.name == "r1_tile_stone"), palette, scale=1
-        ).crop((32, 0, 48, 16)),
-        repeats=3,
-        scale=1,
-    )
-
-    written.extend(_build_r1_parallax(palette))
-    _write_parallax_prompts()
     return written
 
 
 if __name__ == "__main__":
-    files = build_all()
-    print(f"Built {len(files)} Golden Set PNGs in {GOLDEN_DIR} and .pxt sources in {SRC_DIR}")
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--parallax", action="store_true", help="Regenerate R1 parallax value studies")
+    parser.add_argument("--bootstrap-sprites", action="store_true", help="Re-draw sprite .pxt from code")
+    parser.add_argument("--force", action="store_true", help="Allow overwriting existing .pxt sources")
+    args = parser.parse_args()
+    if not (args.parallax or args.bootstrap_sprites):
+        parser.error("nothing to do: pass --parallax and/or --bootstrap-sprites")
+    out: list[Path] = []
+    if args.bootstrap_sprites:
+        out += bootstrap_sprites(force=args.force)
+    if args.parallax:
+        out += build_parallax()
+    print(f"Wrote {len(out)} files")

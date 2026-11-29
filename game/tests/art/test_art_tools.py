@@ -144,6 +144,20 @@ class TestArtTools(unittest.TestCase):
             with Image.open(out_png) as img_a, Image.open(rt_png) as img_b:
                 self.assertEqual(list(img_a.getdata()), list(img_b.getdata()))
 
+    def test_png2pxt_outline_stays_within_color_limit(self) -> None:
+        from png2pxt import convert_png_to_pxt
+
+        # 8 distinct non-outline palette colors in an opaque block surrounded by transparency.
+        colors = [c for c in self.palette.colors if c["id"] != self.palette.outline_id][:8]
+        img = Image.new("RGBA", (12, 12), (0, 0, 0, 0))
+        for i, c in enumerate(colors):
+            img.putpixel((2 + i, 6), (*c["rgb"], 255))
+            img.putpixel((2 + i, 5), (*c["rgb"], 255))
+        asset = convert_png_to_pxt(img, self.palette, name="limit_probe", tags=["character"], max_colors=8, outline=True)
+        used = {ch for frame in asset.frames for row in frame for ch in row if ch != self.palette.transparent_symbol}
+        self.assertLessEqual(len(used), 8, "N0 outline must count toward the color limit")
+        self.assertIn(self.palette.outline_symbol, used)
+
     def test_validate_art_passes_valid_and_catches_all_violations(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             tmp_dir = Path(tmp)
@@ -355,7 +369,7 @@ class TestArtTools(unittest.TestCase):
             )
             self.assertEqual(proc.returncode, 0, proc.stderr)
 
-            res = validate_path(out_path, self.palette, asset_type="parallax_layer")
+            res = validate_path(out_path, self.palette, asset_type="parallax_layer", require_source=False)  # temp file, no record
             self.assertTrue(res.passed, res.errors)
             self.assertLessEqual(res.color_count, 6)
 

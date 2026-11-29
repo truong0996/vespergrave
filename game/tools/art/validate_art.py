@@ -29,17 +29,45 @@ class ValidationResult:
     errors: list[str] = field(default_factory=list)
 
 
-def _has_source_record(png_path: Path, assets_root: Path) -> bool:
-    stem: str = png_path.stem
-    if png_path.with_suffix(".pxt").exists():
-        return True
+SKIP_DIR_NAMES: frozenset[str] = frozenset({"screenshots", "__pycache__"})
+PROMPT_TAGS_RE: re.Pattern[str] = re.compile(r"\*\*Type / Tags:\*\*\s*(.+)")
+PROMPT_SIZE_RE: re.Pattern[str] = re.compile(r"\*\*Target Size:\*\*\s*(\d+)x(\d+)")
+
+
+def _find_source_pxt(png_path: Path, assets_root: Path) -> Path | None:
+    sibling: Path = png_path.with_suffix(".pxt")
+    if sibling.exists():
+        return sibling
     src_dir: Path = assets_root / "_src"
-    if src_dir.exists() and any(src_dir.rglob(f"{stem}.pxt")):
-        return True
-    prompt_file: Path = assets_root / "_prompts" / f"{stem}.md"
-    if prompt_file.exists():
-        return True
-    return False
+    if src_dir.exists():
+        for candidate in sorted(src_dir.rglob(f"{png_path.stem}.pxt")):
+            return candidate
+    return None
+
+
+def _find_prompt_record(png_path: Path, assets_root: Path) -> Path | None:
+    prompt_file: Path = assets_root / "_prompts" / f"{png_path.stem}.md"
+    return prompt_file if prompt_file.exists() else None
+
+
+def _has_source_record(png_path: Path, assets_root: Path) -> bool:
+    return _find_source_pxt(png_path, assets_root) is not None or _find_prompt_record(
+        png_path, assets_root
+    ) is not None
+
+
+def _prompt_metadata(prompt: Path) -> tuple[list[str], tuple[int, int] | None]:
+    """Tags and declared size from a `_prompts/<asset>.md` record (12 §6)."""
+    text: str = prompt.read_text(encoding="utf-8")
+    tags: list[str] = []
+    m = PROMPT_TAGS_RE.search(text)
+    if m:
+        tags = [t.strip(" `") for t in re.split(r"[,/]", m.group(1)) if t.strip(" `")]
+    size: tuple[int, int] | None = None
+    sm = PROMPT_SIZE_RE.search(text)
+    if sm:
+        size = (int(sm.group(1)), int(sm.group(2)))
+    return tags, size
 
 
 def _check_pxt(
@@ -149,7 +177,25 @@ def _check_png(
             f"Missing source .pxt or _prompts/{path.stem}.md for '{path.name}'"
         )
 
+    # Metadata comes from the source record so faction/outline rules apply to PNGs too (12 §5).
     tags: list[str] = list(override_tags or [])
+    expected_size: tuple[int, int] | None = None
+    source_type: str | None = None
+    source_pxt: Path | None = _find_source_pxt(path, assets_root)
+    prompt: Path | None = _find_prompt_record(path, assets_root)
+    if source_pxt is not None:
+        try:
+            src_asset: PxtAsset = parse_pxt(source_pxt, palette)
+            if not override_tags:
+                tags = list(src_asset.tags)
+            source_type = src_asset.asset_type
+            expected_size = (src_asset.width * len(src_asset.frames), src_asset.height)
+        except Exception as exc:  # reported, not fatal for the PNG checks
+            errors.append(f"Source {source_pxt.name} does not parse: {exc}")
+    elif prompt is not None:
+        prompt_tags, expected_size = _prompt_metadata(prompt)
+        if not override_tags:
+            tags = prompt_tags
     if not override_type and not tags:
         # Infer sensible defaults from folder name when validating loose directories.
         parent_name: str = path.parent.name.lower()
@@ -160,7 +206,7 @@ def _check_png(
         elif "font" in parent_name:
             tags.append("font")
 
-    asset_type: str = palette.infer_asset_type(tags, override_type)
+    asset_type: str = palette.infer_asset_type(tags, override_type or source_type)
     max_colors: int = palette.limit_for(tags, asset_type)
     forbidden_ramps: set[str] = palette.forbidden_ramps(tags)
     allowed_outline_ids: set[str] = palette.selective_outline_ids()
@@ -171,6 +217,12 @@ def _check_png(
     with Image.open(path) as raw_img:
         rgba: Image.Image = raw_img.convert("RGBA")
         w, h = rgba.size
+        if expected_size is not None and (w, h) != expected_size and (
+            w % expected_size[0] != 0 or h % expected_size[1] != 0 or w // expected_size[0] != h // expected_size[1]
+        ):
+            errors.append(
+                f"Size {w}x{h} does not match declared {expected_size[0]}x{expected_size[1]} (or an integer scale of it)"
+            )
         if asset_type == "tile" or "tile" in {t.lower() for t in tags}:
             if w < 16 or h < 16 or w % 16 != 0 or h % 16 != 0:
                 errors.append(
@@ -253,7 +305,7 @@ def validate_path(
     *,
     asset_type: str | None = None,
     tags: list[str] | None = None,
-    require_source: bool = False,
+    require_source: bool = True,
 ) -> ValidationResult:
     """Validate a single .pxt or .png file."""
     pal: Palette = palette if palette is not None else Palette()
@@ -283,6 +335,8 @@ def _iter_targets(inputs: list[str]) -> list[Path]:
             for child in sorted(p.rglob("*")):
                 if not child.is_file():
                     continue
+                if SKIP_DIR_NAMES & {part.lower() for part in child.relative_to(p).parts[:-1]}:
+                    continue  # runtime screenshots are not assets
                 if child.suffix.lower() not in (".pxt", ".png"):
                     continue
                 if child.name.startswith("contact_sheet"):
@@ -302,8 +356,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--require-source",
         action=argparse.BooleanOptionalAction,
-        default=False,
-        help="Require .pxt or _prompts/<stem>.md next to PNGs",
+        default=True,
+        help="Require a .pxt or _prompts/<stem>.md source record for PNGs (12 §5; default on)",
     )
     parser.add_argument("--json", action="store_true", help="Emit JSON report")
     args = parser.parse_args(argv)

@@ -7,10 +7,10 @@
 - **Shape Motif (11 §3):** lancet arches & cemetery silhouettes
 - **Flame Faction Rule (11 §2):** unlit / cold stone & night ramps (N0-N2, S0-S2, <=6 colors)
 - **Golden Reference:** establishing M5 golden set
-- **Approved By:** pending G3
+- **Approved By:** User 2026-11-29 (Gate G3, D-061)
 
 ## Description
 Foreground iron picket fence, tilted headstones, and dead cypress trunks (transparent upper, seamless)
 
 ## Generator
-Generated deterministically by `game/tools/art/build_golden_set.py`.
+Generated deterministically by `game/tools/art/legacy/bootstrap_golden_set.py --parallax`.
