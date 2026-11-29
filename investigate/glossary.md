@@ -27,6 +27,7 @@
 | the Vigil | Lễ Canh Thức | — | Tín ngưỡng hư cấu của thành phố |
 | the Gloam | Sương U | `gloam` | Nỗi đau không được buông bỏ → nguồn quái |
 | Gloam Veil | Màn Sương U | `gloam_veil` | Chặn đường, đốt bằng Ignite |
+| Hatch | Cửa Sập | `hatch` | Cửa ngang trên cửa U/D, mở bằng cần gạt từ một phía (shortcut 1 chiều) |
 | Iron Ring / Chandelier | Vòng Sắt / Đèn Chùm | `grapple_point` | Điểm móc Censer Chain |
 | Safe point | — | `safe_point` | Điểm hồi về khi dính hazard |
 | Perfect Parry | Đỡ Hoàn Hảo | `parry_perfect` | Chém trúng đòn `parryable` trong 6 f đầu |

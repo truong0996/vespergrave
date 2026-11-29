@@ -12,6 +12,10 @@ Physics reachability rules:
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1] / "rooms" / "ascii"
+# r1_02 D <-> r1_12 U is a one-way shortcut (D-066): hatches in both rooms, lever in r1_12.
+# Persist id follows RoomBuilder marker names: "<room>/<type>_<x>_<y>".
+CANAL_HATCH_LEVER = ("E5", 9, 3)
+CANAL_HATCH_FLAG = f"r1_12/lever_{CANAL_HATCH_LEVER[1]}_{CANAL_HATCH_LEVER[2]}"
 
 
 class RoomCanvas:
@@ -375,6 +379,8 @@ def build_r1() -> list[RoomCanvas]:
     r.put_sconce(29, fy)
     r.put_token("S1", "safe_point", 9, fy)
     r.door_d(46)
+    # One-way: the floor hatch over D only opens from the canal side (lever in r1_12), D-066.
+    r.put_token("E1", f"hatch:{CANAL_HATCH_FLAG}", 46, r.h - 2)
     r.put_token("S2", "safe_point", 55, fy)
     rooms.append(r)
 
@@ -632,6 +638,9 @@ def build_r1() -> list[RoomCanvas]:
     fy = r.floor_y
     r.door_r(fy)
     r.door_u(12, fy)
+    # Hatch under U=r1_02:D + its lever on the first climbing ledge (D-066).
+    r.put_token("E4", f"hatch:{CANAL_HATCH_FLAG}", 12, 1)
+    r.put_token(CANAL_HATCH_LEVER[0], "lever", CANAL_HATCH_LEVER[1], CANAL_HATCH_LEVER[2])
     # Upper & middle brick canal stone tiers spiraling down from U=r1_02:D
     r.fill_rect(26, 12, 86, 13, "#")
     r.platform(18, 25, 16)

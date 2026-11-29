@@ -132,9 +132,10 @@ const SEQUENCE_RULES: Array[Dictionary] = [
 	{"item": "pickup:dash", "requires": "boss:boss_snuffer_1"},
 	{"item": "pickup:ignite", "requires": "boss:boss_gravewarden"},
 	{"item": "pickup:bell_shard_1", "requires": "boss:boss_gravewarden"},
-	# Known open issue (09 M5.5, waiting on a G1 decision): r1_02 D drops into the canal
-	# r1_12 -> r1_13 -> climbs to r1_09, skipping Snuffer #1 and the dash gap. Reported as a warning.
-	{"item": "room:r1_09", "requires": "ability:dash", "pending": "G1: canal route bypasses Flicker"},
+	# The canal r1_02 D -> r1_12 -> r1_13 -> r1_09 would skip Snuffer #1 + the dash gap: r1_02's floor
+	# hatch only opens from the canal side (lever in r1_12), D-066.
+	{"item": "room:r1_09", "requires": "ability:dash"},
+	{"item": "room:r1_12", "requires": "ability:dash"},
 ]
 const REQUIRED_PICKUPS: PackedStringArray = [
 	"pricket", "wax_shard_1", "dash", "beeswax_ring_1", "spell_shot", "wax_shard_2",
@@ -166,7 +167,7 @@ static func _simulate_progression(asciis: Dictionary, errors: PackedStringArray,
 ## referenced boss/lever is resolved. The fill is optimistic about jump height (see ABILITY_GAPS).
 ## `withheld` keys (e.g. "boss:boss_gravewarden", "ability:dash") are never granted.
 static func simulate(asciis: Dictionary, withheld: PackedStringArray = PackedStringArray()) -> Dictionary:
-	var reached: Dictionary = {} ## "room:<id>" / "pickup:<id>" / "boss:<type>" / "ability:<id>" / "lever:<room>:<tok>"
+	var reached: Dictionary = {} ## "room:<id>" / "pickup:<id>" / "boss:<type>" / "ability:<id>" / "flag:<persist_id>"
 	var entries: Dictionary = {"r0_01": {"spawn": true}}
 	reached["room:r0_01"] = true
 	var changed: bool = true
@@ -190,7 +191,7 @@ static func simulate(asciis: Dictionary, withheld: PackedStringArray = PackedStr
 				if etype.begins_with("boss_"):
 					keys.append("boss:%s" % etype)
 				elif etype == "lever":
-					keys.append("lever:%s:%s" % [room_id, tok["token"]])
+					keys.append("flag:" + marker_flag(room_id, tok))
 				elif etype.begins_with("pickup:"):
 					# A pickup in a boss arena is only spawned/claimable once that boss is resolved.
 					if room_boss_flag != "" and not reached.has(room_boss_flag):
@@ -240,6 +241,11 @@ static func simulate(asciis: Dictionary, withheld: PackedStringArray = PackedStr
 	return {"rooms": rooms, "pickups": pickups, "abilities": abilities, "reached": reached}
 
 
+## Persist id of a token's spawned entity (RoomBuilder names markers `<type>_<x>_<y>`).
+static func marker_flag(room_id: String, tok: Dictionary) -> String:
+	return "%s/%s_%d_%d" % [room_id, tok["type"], int(tok["x"]), int(tok["y"])]
+
+
 static func _token_reached(tok: Dictionary, reach: Dictionary) -> bool:
 	var x: int = int(tok["x"])
 	var y: int = int(tok["y"])
@@ -250,20 +256,26 @@ static func _flood_room(ascii: AsciiRoom, entry_doors: Dictionary, reached: Dict
 	var blocked: Dictionary = {}
 	for tok: Dictionary in ascii.tokens:
 		var etype: String = str(tok["type"])
-		if not etype.begins_with("gate:"):
+		var is_hatch: bool = etype.begins_with("hatch:")
+		if not etype.begins_with("gate:") and not is_hatch:
 			continue
-		var ref: String = etype.trim_prefix("gate:")
-		var open_key: String = ""
+		var ref: String = etype.get_slice(":", 1)
+		var open_key: String = "flag:" + ref if ref.contains("/") else ""
 		for other: Dictionary in ascii.tokens:
 			if str(other["token"]) == ref:
 				var otype: String = str(other["type"])
-				open_key = "boss:%s" % otype if otype.begins_with("boss_") else "lever:%s:%s" % [ascii.room_id, ref]
+				open_key = "boss:%s" % otype if otype.begins_with("boss_") else "flag:" + marker_flag(ascii.room_id, other)
 		if open_key != "" and reached.has(open_key):
 			continue
-		# Gate body: the token's two cells and the row above (Gate is 16x32, EntityFactory).
-		for dx: int in [0, 1]:
-			for dy: int in [0, -1]:
-				blocked[Vector2i(int(tok["x"]) + dx, int(tok["y"]) + dy)] = true
+		# Body as spawned by EntityFactory: Gate 16x32 = token cells + row above; hatch 64x16 = 4 cells.
+		var body: Array[Vector2i] = []
+		if is_hatch:
+			for dx: int in 4:
+				body.append(Vector2i(dx, 0))
+		else:
+			body.assign([Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(1, -1)])
+		for off: Vector2i in body:
+			blocked[Vector2i(int(tok["x"]), int(tok["y"])) + off] = true
 	var has_ignite: bool = reached.has("ability:ignite")
 	var queue: Array[Vector2i] = []
 	var seen: Dictionary = {}

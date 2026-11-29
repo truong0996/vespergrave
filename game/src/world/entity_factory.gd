@@ -1,6 +1,6 @@
 class_name EntityFactory
 extends RefCounted
-## Spawns room entities (Altar, BreakableWall, Lever, Gate, Remnant, Enemies) from ASCII Room markers.
+## Spawns room entities (Altar, BreakableWall, Lever, Gate, Hatch, Remnant, Enemies) from ASCII Room markers.
 ## Loaded dynamically by Room._spawn_entities() so `ascii_room_importer.gd` stays autoload-free.
 
 
@@ -91,6 +91,19 @@ static func spawn_into_room(room: Room, marker: Marker2D) -> void:
 		npc.npc_id = entity_type
 		npc.position = marker.position
 		room.add_child(npc)
+		return
+
+	if entity_type.begins_with("hatch:"):
+		# Horizontal one-way trapdoor over a 4-wide U/D door; the token sits on its left 2 cells.
+		var hatch_flag: String = _resolve_gate_flag(room, entity_type.trim_prefix("hatch:"))
+		if GameState.has_flag(hatch_flag):
+			return
+		var hatch: Gate = Gate.new()
+		hatch.name = marker.name
+		hatch.required_flag = hatch_flag
+		hatch.size = Vector2(64.0, 16.0)
+		hatch.position = marker.position + Vector2(24.0, -8.0)
+		room.add_child(hatch)
 		return
 
 	if entity_type.begins_with("gate:"):

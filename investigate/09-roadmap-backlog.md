@@ -101,7 +101,7 @@
 - [x] `.pxt` là nguồn sự thật, `build_assets.py`, `validate_art.py` lấy metadata từ nguồn (D-062) (M5.5-3)
 - [x] Số tuning còn hardcode trong AI quái/boss, parry, projectile, Obol, Sigil → `.tres` (D-063) (M5.5-4)
 - [x] `ValidateMap` flood fill + sequence rules (D-065); `R1GoldenArt` ẩn graybox bằng `visible`, vẽ tile sau entity, tileset hiển thị không có physics
-- [ ] **G1 — chờ user:** đường tắt kênh `r1_02 D → r1_12 → r1_13 → r1_09` bỏ qua Snuffer #1 + khe dash (chặn, bắt dash, hay chấp nhận là shortcut)
+- [x] **G1:** đường tắt kênh `r1_02 D → r1_12 → r1_13 → r1_09` bỏ qua Snuffer #1 + khe dash → khóa 1 chiều bằng cửa sập + cần gạt trong `r1_12` (D-066)
 - [ ] **G1 — chờ user:** bản đồ R1 không vẽ phẳng được (vòng dưới `r1_14→r1_21` chạy về phía đông nhưng `r1_21 U` nối `r0_05 D` ở phía tây) — lật vòng dưới trong `build_slice_rooms.py` hoặc map dạng sơ đồ có đường nối
 
 ## M6 — Slice art & audio

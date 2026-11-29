@@ -24,7 +24,15 @@ func test_withholding_a_gate_key_blocks_what_it_guards() -> void:
 	assert_false((no_warden["pickups"] as Array).has("ignite"), "Ignite is behind the Gravewarden")
 
 
-func test_known_sequence_break_is_reported_as_warning() -> void:
+func test_canal_is_a_one_way_shortcut_after_dash() -> void:
+	# D-066: r1_02's floor hatch only opens from the canal, so the canal cannot skip Snuffer #1 + the dash gap.
+	var asciis: Dictionary = {}
+	for region: String in ["r0", "r1"]:
+		for f: String in AsciiRoomImporter.list_ascii_files("res://rooms/ascii/%s" % region):
+			var a: AsciiRoom = AsciiRoom.parse(FileAccess.get_file_as_string(f))
+			asciis[a.room_id] = a
+	var no_dash: Dictionary = ValidateMap.simulate(asciis, PackedStringArray(["ability:dash"]))
+	assert_false((no_dash["rooms"] as Array).has("r1_12"))
+	assert_false((no_dash["rooms"] as Array).has("r1_09"))
 	var report: Dictionary = ValidateMap.validate_all()
-	var joined: String = "\n".join(report["warnings"] as PackedStringArray)
-	assert_string_contains(joined, "room:r1_09", true)
+	assert_eq((report["warnings"] as PackedStringArray).size(), 0, "\n".join(report["warnings"] as PackedStringArray))

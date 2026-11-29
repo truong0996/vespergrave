@@ -160,3 +160,21 @@ func test_menus_focus_a_button_for_keyboard_navigation() -> void:
 	await get_tree().process_frame
 	assert_not_null(get_viewport().gui_get_focus_owner(), "pause menu grabs focus")
 	pause.close()
+
+
+func test_canal_hatch_blocks_r1_02_floor_until_the_lever_in_r1_12_is_pulled() -> void:
+	assert_true(RoomManager.start("r1_02", "L"))
+	await _frames(2)
+	var hatches: Array[Gate] = []
+	for g: Node in RoomManager.current_room.find_children("*", "Gate", true, false):
+		if (g as Gate).size == Vector2(64.0, 16.0):
+			hatches.append(g as Gate)
+	assert_eq(hatches.size(), 1, "D-066: hatch over r1_02 D")
+	var hatch: Gate = hatches[0]
+	assert_true(hatch.required_flag.begins_with("r1_12/lever_"), hatch.required_flag)
+	var door: Door = RoomManager.current_room.get_door("D")
+	assert_not_null(door)
+	assert_almost_eq(hatch.global_position.x, door.global_position.x, 1.0, "hatch is centred over the D door")
+	GameState.set_flag(hatch.required_flag, true)
+	await _frames(1)
+	assert_false(is_instance_valid(hatch), "pulling the canal lever opens it")
