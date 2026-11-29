@@ -71,8 +71,8 @@
 - [x] 28 phòng R0+R1 (05 §5) bằng ASCII — `rooms/ascii/{r0,r1}/*.txt` → `rooms/{r0,r1}/*.tscn` (`r0_01..07`, `r1_01..21`); sửa `_door_arrival("U"/"D")` trong `RoomBuilder` + hop lên khi qua cửa `D` trong `RoomManager`; 3 test (432 asserts) trong `tests/integration/test_slice_rooms.gd` (2026-11-29)
 - [x] Quái: Weeping Statue, Coffin Crawler, Censer Bearer, Gloam Rats, Lychgate Guard — `src/enemies/{weeping_statue,coffin_crawler,censer_bearer,gloam_rat,lychgate_guard}.gd` + `data/enemies/*.tres` + `Projectile.arc_gravity`; 5 test (`test_m4_enemies.gd`) pass (2026-11-29)
 - [x] Boss framework (arena lock, phase, stagger, HP bar, intro) + **Lychgate Sentinel** (06 §5.1) — `src/bosses/{boss_base,lychgate_sentinel}.gd`, `src/hud/boss_hp_bar.gd`, `data/enemies/boss_lychgate_sentinel.tres`, `test_lychgate_sentinel.gd` (2/2 pass); ✅ **G2 qua (2026-11-29)** (2026-11-29)
-- [x] **Snuffer #1** (mini, 06 §6, 05 §5) — `src/bosses/snuffer.gd` + `data/enemies/boss_snuffer_1.tres` + `tests/unit/test_snuffer.gd` (3/3 pass); đang chờ **G2** playtest `r1_07` (2026-11-29)
-- [ ] **Gravewarden** (06 §5.2)
+- [x] **Snuffer #1** (mini, 06 §6, 05 §5) — `src/bosses/snuffer.gd` + `data/enemies/boss_snuffer_1.tres` + `tests/unit/test_snuffer.gd` (3/3 pass); ✅ **G2 qua (2026-11-29)** (2026-11-29)
+- [x] **Gravewarden** (06 §5.2) — `src/bosses/gravewarden.gd` + `data/enemies/boss_gravewarden.tres` + `tests/unit/test_gravewarden.gd` (2/2 pass, 21 asserts); mở gate `r1_19` sang `r1_20` (2026-11-29)
 - [ ] Mưa (RainZone + mái che, Flame drain) + coffin lift
 - [ ] Pickup: Flicker, Ignite (đốt Gloam Veil), Ember Shot (phòng bí mật)
 - [ ] NPC + dialogue box (Sexton, Grout, Charcoal Scribe, Engraver); string table EN/VN

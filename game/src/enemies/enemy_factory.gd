@@ -33,6 +33,8 @@ static func create(enemy_id: String, persist_id: String = "") -> EnemyBase:
 			enemy = LychgateSentinel.new()
 		"boss_snuffer_1":
 			enemy = Snuffer.new()
+		"boss_gravewarden":
+			enemy = Gravewarden.new()
 		_:
 			return null
 	var data_path: String = "%s/%s.tres" % [DATA_DIR, base_id]
