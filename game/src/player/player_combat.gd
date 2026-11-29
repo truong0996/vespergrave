@@ -210,17 +210,19 @@ func _resolve_slash_dir(snap: InputSnapshot) -> Vector2:
 func _configure_slash_geometry() -> void:
 	var shape_node: CollisionShape2D = slash_hitbox.get_node("CollisionShape2D") as CollisionShape2D
 	var rect: RectangleShape2D = shape_node.shape as RectangleShape2D
+	var reach_mult: float = 1.25 if GameState.has_sigil("sigil_long_spike") else 1.0 # Long Spike (+25% reach, 04 §3)
+	var offset_mult: float = 1.125 if GameState.has_sigil("sigil_long_spike") else 1.0
 	var size: Vector2
 	var offset: Vector2
 	if slash_dir == Vector2.UP:
-		size = tuning.slash_vert_size
-		offset = Vector2(0.0, tuning.slash_up_offset)
+		size = Vector2(tuning.slash_vert_size.x, tuning.slash_vert_size.y * reach_mult)
+		offset = Vector2(0.0, tuning.slash_up_offset * offset_mult)
 	elif slash_dir == Vector2.DOWN:
-		size = tuning.slash_vert_size
-		offset = Vector2(0.0, tuning.slash_down_offset)
+		size = Vector2(tuning.slash_vert_size.x, tuning.slash_vert_size.y * reach_mult)
+		offset = Vector2(0.0, tuning.slash_down_offset * offset_mult)
 	else:
-		size = tuning.slash_horiz_size
-		offset = Vector2(slash_dir.x * tuning.slash_horiz_offset, 0.0)
+		size = Vector2(tuning.slash_horiz_size.x * reach_mult, tuning.slash_horiz_size.y)
+		offset = Vector2(slash_dir.x * tuning.slash_horiz_offset * offset_mult, 0.0)
 	rect.size = size
 	slash_hitbox.position = offset
 	if slash_visual != null:
@@ -317,7 +319,8 @@ func _handle_enemy_hurtbox_overlap(target_hurtbox: Hurtbox) -> void:
 			return
 	if target_hurtbox.receive_hit(slash_hitbox, _slash_info):
 		if target_hurtbox.grants_flame:
-			GameState.add_flame(tuning.flame_hit_gain)
+			var flame_gain: int = tuning.flame_hit_gain + (4 if GameState.has_sigil("sigil_kindling") else 0) # Kindling +4/hit (04 §3)
+			GameState.add_flame(flame_gain)
 		Hitstop.freeze_combat(tuning.hit_enemy_hitstop, player, [target_hurtbox.owner_entity])
 		if slash_dir == Vector2.DOWN and not _pogo_done:
 			_trigger_pogo()

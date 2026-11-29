@@ -51,11 +51,20 @@ func _physics_process(_delta: float) -> void:
 		_status_frames -= 1
 		if _status_frames == 0:
 			_refresh_visual()
-	if not _player_near or not InputManager.snapshot.interact_pressed:
+	if not _player_near or get_tree().paused or not InputManager.snapshot.interact_pressed:
 		return
 	var player: Player = get_tree().get_first_node_in_group(&"player") as Player
 	if player != null and player.is_on_floor() and player.state_name in [&"idle", &"run"]:
-		interact(player)
+		if _status_frames > 0:
+			open_sigil_menu()
+		else:
+			interact(player)
+
+
+func open_sigil_menu() -> SigilMenu:
+	var menu: SigilMenu = SigilMenu.get_or_create(self)
+	menu.open_menu()
+	return menu
 
 
 func _build_visual() -> void:
@@ -116,10 +125,10 @@ func _refresh_visual() -> void:
 		_flame.color = Color("#ffc857") if is_lit else Color("#1a1726")
 	if _prompt != null:
 		if _status_frames > 0:
-			_prompt.text = "Saved"
+			_prompt.text = "Saved — [Up] Sigils" if not GameState.sigils_owned.is_empty() else "Saved"
 			_prompt.visible = true
 		elif _player_near:
-			_prompt.text = "[W] Rest" if is_lit else "[W] Light"
+			_prompt.text = "[W/Up] Rest" if is_lit else "[W/Up] Light"
 			_prompt.visible = true
 		else:
 			_prompt.visible = false

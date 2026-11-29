@@ -9,7 +9,8 @@ var _target_frames: int = 51
 
 func enter(_previous: StringName) -> void:
 	var ct: CombatTuning = player.combat_tuning
-	_target_frames = maxi(roundi(ct.remelt_hold_time * Engine.physics_ticks_per_second), 1)
+	var speed_scale: float = 0.65 if GameState.has_sigil("sigil_quick_melt") else 1.0 # Quick Melt 35% faster (04 §3)
+	_target_frames = maxi(roundi(ct.remelt_hold_time * speed_scale * Engine.physics_ticks_per_second), 1)
 	elapsed_frames = maxi(player.combat.pending_remelt_frames, 1)
 	player.combat.pending_remelt_frames = 0
 	player.velocity.x = 0.0

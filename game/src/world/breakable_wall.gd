@@ -9,6 +9,19 @@ extends StaticBody2D
 
 var _hurtbox: Hurtbox
 var _health: Health
+var _hint_timer: float = 0.0
+
+
+func _process(delta: float) -> void:
+	if not GameState.has_sigil("sigil_grave_seer"):
+		return
+	var p: Player = get_tree().get_first_node_in_group(&"player") as Player
+	if p == null or global_position.distance_to(p.global_position) > 96.0:
+		return
+	_hint_timer -= delta
+	if _hint_timer <= 0.0:
+		_hint_timer = 1.2
+		CameraRig.shake_current(get_tree(), 1.0, 0.12) # Subtle Grave-Seer rumble near hidden walls (04 §3)
 
 
 func _ready() -> void:

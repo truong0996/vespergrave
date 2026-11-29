@@ -41,4 +41,10 @@ ITEM_MAP_R1_NAME,Map: Weeping Necropolis (R1),Bản Đồ: Nghĩa Địa Khóc (
 ITEM_MAP_R1_DESC,Full charcoal sketch of Weeping Necropolis.,Bản vẽ than vùng Nghĩa Địa Khóc.
 ITEM_MAP_PINS_NAME,Graphite Pins,Ghim Than Chì
 ITEM_MAP_PINS_DESC,Place custom markers anywhere on the map.,Đặt ghim đánh dấu tùy ý trên bản đồ.
+UI_SIGIL_MENU,Altar — Carve Sigils,Bàn Thờ — Khắc Ấn
+UI_INCHES,Inches,Tấc
+UI_INCH_UNIT,Inch,Tấc
+UI_EQUIP,Carve,Khắc
+UI_UNEQUIP,Remove,Gỡ
+UI_NO_SIGILS,No Sigils carved yet.,Chưa có Ấn Khắc nào.
 

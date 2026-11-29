@@ -227,3 +227,5 @@
 **Việc tiếp theo:** M4 Task 9 — Shop (`Sigil`, bản đồ, `Wax Shard`).
 **Đã làm (M4 Task 9 — Shop):** `ShopItemData`, `ShopCatalog` (`data/shops/npc_{sexton,engraver,scribe}.tres`), `ShopMenu` (`src/ui/shop_menu.gd`) nối trực tiếp từ `DialogueBox`; bổ sung `GameState.{spend_obol,grant_wax_shard,has_region_map,grant_region_map}`, string EN/VN cho 8 món shop. `test_shop.gd` **1/1 pass** (31 asserts). Quyết định **D-048**.
 **Việc tiếp theo:** M4 Task 10 — Sigil: 4 cái, 3 Inch, menu khắc ở Altar.
+**Đã làm (M4 Task 10 — Sigils & Altar Menu):** `SigilData` + 4 `.tres` (`sigil_{kindling,quick_melt,long_spike,grave_seer}`), quản lý Inch (tối đa `GameState.inches`, không overcharm), `SigilMenu` (`src/ui/sigil_menu.gd`) gắn vào `VotiveAltar`, hiệu ứng gameplay đầy đủ (`+4 Flame`, Remelt `0.65×`, Slash `1.25×`, Grave-Seer rung nhẹ gần `BreakableWall`). `test_sigils.gd` **2/2 pass** (20 asserts). Quyết định **D-049**.
+**Việc tiếp theo:** M4 Task 11 — Bản đồ (mua map R0/R1, phòng đã qua tự hiện, vị trí người chơi, pin).

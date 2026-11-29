@@ -106,6 +106,56 @@ func grant_spell(id: String, level: int = 1) -> void:
 	spells[id] = maxi(get_spell_level(id), level)
 
 
+func has_sigil(id: String) -> bool:
+	return sigils_equipped.has(id)
+
+
+func get_sigil_data(id: String) -> SigilData:
+	var path: String = "res://data/sigils/%s.tres" % id
+	if ResourceLoader.exists(path):
+		return load(path) as SigilData
+	return null
+
+
+func sigil_inch_cost(id: String) -> int:
+	var sd: SigilData = get_sigil_data(id)
+	return sd.inch_cost if sd != null else 1
+
+
+func used_inches() -> int:
+	var total: int = 0
+	for id: String in sigils_equipped:
+		total += sigil_inch_cost(id)
+	return total
+
+
+func can_equip_sigil(id: String) -> bool:
+	if not sigils_owned.has(id) or sigils_equipped.has(id):
+		return false
+	return used_inches() + sigil_inch_cost(id) <= inches # No overcharm (04 §3)
+
+
+func equip_sigil(id: String) -> bool:
+	if not can_equip_sigil(id):
+		return false
+	sigils_equipped.append(id)
+	return true
+
+
+func unequip_sigil(id: String) -> bool:
+	var idx: int = sigils_equipped.find(id)
+	if idx < 0:
+		return false
+	sigils_equipped.remove_at(idx)
+	return true
+
+
+func toggle_sigil(id: String) -> bool:
+	if sigils_equipped.has(id):
+		return unequip_sigil(id)
+	return equip_sigil(id)
+
+
 func effective_flame_cap() -> int:
 	if not remnant.is_empty():
 		return REMNANT_FLAME_CAP

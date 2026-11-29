@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="SigilData" format=3]
+
+[ext_resource type="Script" path="res://src/progression/sigil_data.gd" id="1_sd"]
+
+[resource]
+script = ExtResource("1_sd")
+sigil_id = "sigil_long_spike"
+title_key = "ITEM_SIGIL_LONG_SPIKE_NAME"
+desc_key = "ITEM_SIGIL_LONG_SPIKE_DESC"
+inch_cost = 2
+tint = Color(0.658824, 0.517647, 0.290196, 1)

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="SigilData" format=3]
+
+[ext_resource type="Script" path="res://src/progression/sigil_data.gd" id="1_sd"]
+
+[resource]
+script = ExtResource("1_sd")
+sigil_id = "sigil_quick_melt"
+title_key = "ITEM_SIGIL_QUICK_MELT_NAME"
+desc_key = "ITEM_SIGIL_QUICK_MELT_DESC"
+inch_cost = 2
+tint = Color(0.94902, 0.917647, 0.839216, 1)
