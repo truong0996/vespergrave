@@ -1,2 +1,262 @@
 extends Node
-## Loads/unloads room scenes, handles doors and fades (08 §3.4). Empty skeleton (M0).
+## Loads/unloads room scenes, handles doors, fades and hazard respawn (08 §3.4).
+## `setup()` is called once by the scene that owns the Player and the CameraRig (Main, or a test).
+## Rooms are looked up by id in res://rooms/<region>/<room_id>.tscn (written by the ASCII importer).
+##
+## Door transition (03 §9): player frozen -> fade out -> swap room -> player placed at the target door's
+## `spawn_position` with the SAME velocity -> player released -> fade in.
+## Hazard (03 §4): fade out -> nearest SAFE POINT touched in this room, else the room's entry point -> fade in.
+## (Damage is added with the health system in M2.)
+
+signal room_entered(room: Room, door_id: String)
+signal player_respawned(position: Vector2)
+signal safe_point_touched(position: Vector2)
+signal _fade_finished
+
+const ROOMS_ROOT: String = "res://rooms"
+## Folders under ROOMS_ROOT that hold sources, not scenes.
+const SKIPPED_DIRS: PackedStringArray = ["ascii"]
+
+var tuning: RoomTuning
+var current_room: Room = null
+## True while a door transition or a respawn is running (doors and hazards are ignored meanwhile).
+var transitioning: bool = false
+## Where the player entered the current room (door arrival or `P`); the fallback respawn point.
+var entry_position: Vector2 = Vector2.ZERO
+## Safe points touched in the current room (global positions); reset on every room load.
+var touched_safe_points: Array[Vector2] = []
+var fade_alpha: float:
+	get:
+		return _fade_rect.color.a
+
+var _world: Node = null
+var _player: Player = null
+var _camera: CameraRig = null
+var _fade_rect: ColorRect
+var _fading: bool = false
+var _fade_to: float = 0.0
+var _fade_rate: float = 0.0 ## alpha per second
+## Bumped by teardown(): transitions that were running at that moment stop at their next await.
+var _epoch: int = 0
+var _paths: Dictionary[String, String] = {}
+
+
+func _ready() -> void:
+	tuning = load(RoomTuning.PATH) as RoomTuning
+	var layer: CanvasLayer = CanvasLayer.new()
+	layer.layer = 100
+	add_child(layer)
+	_fade_rect = ColorRect.new()
+	_fade_rect.color = Color(0.0, 0.0, 0.0, 0.0)
+	_fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fade_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(_fade_rect)
+	set_physics_process(false)
+
+
+func setup(world: Node, player: Player, camera: CameraRig) -> void:
+	_world = world
+	_player = player
+	_camera = camera
+	if _player.get_parent() == null:
+		_world.add_child(_player)
+	set_physics_process(true)
+
+
+## Frees the current room and forgets the world (used by tests and when returning to a menu).
+func teardown() -> void:
+	if current_room != null:
+		if current_room.get_parent() != null:
+			current_room.get_parent().remove_child(current_room)
+		current_room.free()
+		current_room = null
+	if _player != null:
+		_player.process_mode = Node.PROCESS_MODE_INHERIT
+	_world = null
+	_player = null
+	_camera = null
+	transitioning = false
+	touched_safe_points.clear()
+	_epoch += 1
+	_fading = false
+	_fade_rect.color.a = 0.0
+	_fade_finished.emit() # let any running transition resume and notice the new epoch
+	set_physics_process(false)
+
+
+## Scene path of a room id, or "" when no such room exists.
+func find_room_path(room_id: String) -> String:
+	if _paths.is_empty():
+		_scan_rooms()
+	return _paths.get(room_id, "")
+
+
+func rescan_rooms() -> void:
+	_paths.clear()
+
+
+## Loads a room without fading and puts the player at door `door_id` or, when empty, at the room's `P` spawn.
+func start(room_id: String, door_id: String = "") -> bool:
+	if _player == null or not _load_room(room_id):
+		return false
+	_place_player(door_id, false)
+	return true
+
+
+## Door transition (see header). Fire and forget; `room_entered` fires when the player is placed.
+func enter(room_id: String, door_id: String) -> void:
+	if transitioning or _player == null:
+		return
+	if find_room_path(room_id) == "":
+		push_error("RoomManager.enter: unknown room '%s'" % room_id)
+		return
+	transitioning = true
+	var epoch: int = _epoch
+	_player.process_mode = Node.PROCESS_MODE_DISABLED
+	await _fade(1.0, tuning.fade_out_time)
+	if epoch != _epoch:
+		return
+	_load_room(room_id)
+	_place_player(door_id, true)
+	_player.process_mode = Node.PROCESS_MODE_INHERIT
+	room_entered.emit(current_room, door_id)
+	await _fade(0.0, tuning.fade_in_time)
+	if epoch == _epoch:
+		transitioning = false
+
+
+## Hazard respawn (see header).
+func respawn_player() -> void:
+	if transitioning or _player == null or current_room == null:
+		return
+	transitioning = true
+	var epoch: int = _epoch
+	_player.process_mode = Node.PROCESS_MODE_DISABLED
+	await _fade(1.0, tuning.hazard_fade_out_time)
+	if epoch != _epoch:
+		return
+	var target: Vector2 = respawn_position(_player.global_position)
+	_player.teleport(target, false)
+	_camera.follow(_player, _room_bounds())
+	await get_tree().create_timer(tuning.hazard_hold_time, true, true).timeout
+	if epoch != _epoch:
+		return
+	_player.process_mode = Node.PROCESS_MODE_INHERIT
+	player_respawned.emit(target)
+	await _fade(0.0, tuning.hazard_fade_in_time)
+	if epoch == _epoch:
+		transitioning = false
+
+
+## Nearest touched safe point to `from`, else the room entry point.
+func respawn_position(from: Vector2) -> Vector2:
+	var best: Vector2 = entry_position
+	var best_dist: float = INF
+	for p: Vector2 in touched_safe_points:
+		var d: float = from.distance_squared_to(p)
+		if d < best_dist:
+			best_dist = d
+			best = p
+	return best
+
+
+func _physics_process(delta: float) -> void:
+	_advance_fade(delta)
+	if transitioning or current_room == null or _player == null:
+		return
+	var radius_sq: float = tuning.safe_point_touch_radius * tuning.safe_point_touch_radius
+	for node: Node in get_tree().get_nodes_in_group(&"safe_point"):
+		var safe: SafePoint = node as SafePoint
+		if safe == null or not current_room.is_ancestor_of(safe):
+			continue
+		var p: Vector2 = safe.global_position
+		if _player.global_position.distance_squared_to(p) <= radius_sq and not touched_safe_points.has(p):
+			touched_safe_points.append(p)
+			safe_point_touched.emit(p)
+
+
+func _load_room(room_id: String) -> bool:
+	var path: String = find_room_path(room_id)
+	var scene: PackedScene = load(path) as PackedScene if path != "" else null
+	if scene == null:
+		push_error("RoomManager: cannot load room '%s'" % room_id)
+		return false
+	if current_room != null:
+		_world.remove_child(current_room) # leave the tree now so the old tiles cannot collide with the new room
+		current_room.queue_free()
+	current_room = scene.instantiate() as Room
+	_world.add_child(current_room)
+	_world.move_child(current_room, 0) # below the player and the camera
+	touched_safe_points.clear()
+	for door: Door in current_room.get_doors():
+		door.player_entered.connect(_on_door_entered)
+	for hazard: Hazard in current_room.get_hazards():
+		hazard.player_touched.connect(_on_hazard_touched)
+	return true
+
+
+func _place_player(door_id: String, keep_velocity: bool) -> void:
+	var door: Door = current_room.get_door(door_id) if door_id != "" else null
+	var position: Vector2
+	var face: int = 0
+	if door != null:
+		position = current_room.to_global(door.spawn_position)
+		face = 1 if door.door_id == "L" else (-1 if door.door_id == "R" else 0)
+	else:
+		var spawn: Vector2 = current_room.get_player_spawn()
+		if spawn == Vector2.INF:
+			push_warning("RoomManager: room '%s' has no P spawn; using its centre" % current_room.room_id)
+			spawn = current_room.bounds.get_center()
+		position = current_room.to_global(spawn)
+	entry_position = position
+	_player.teleport(position, keep_velocity, face)
+	_camera.follow(_player, _room_bounds())
+
+
+func _room_bounds() -> Rect2:
+	return Rect2(current_room.to_global(current_room.bounds.position), current_room.bounds.size)
+
+
+func _on_door_entered(door: Door) -> void:
+	enter(door.target_room_id, door.target_door_id)
+
+
+func _on_hazard_touched(_hazard: Hazard) -> void:
+	respawn_player()
+
+
+## Moves the black overlay to `to_alpha` in `time` seconds (physics time) and returns when it got there.
+func _fade(to_alpha: float, time: float) -> void:
+	if time <= 0.0:
+		_fade_rect.color.a = to_alpha
+		return
+	_fade_to = to_alpha
+	_fade_rate = absf(to_alpha - _fade_rect.color.a) / time
+	_fading = true
+	await _fade_finished
+
+
+func _advance_fade(delta: float) -> void:
+	if not _fading:
+		return
+	_fade_rect.color.a = move_toward(_fade_rect.color.a, _fade_to, _fade_rate * delta)
+	if is_equal_approx(_fade_rect.color.a, _fade_to):
+		_fade_rect.color.a = _fade_to
+		_fading = false
+		_fade_finished.emit()
+
+
+func _scan_rooms() -> void:
+	var root: DirAccess = DirAccess.open(ROOMS_ROOT)
+	if root == null:
+		return
+	for region: String in root.get_directories():
+		if SKIPPED_DIRS.has(region):
+			continue
+		var dir: DirAccess = DirAccess.open("%s/%s" % [ROOMS_ROOT, region])
+		if dir == null:
+			continue
+		for file: String in dir.get_files():
+			var scene_file: String = file.trim_suffix(".remap") # exported builds list "x.tscn.remap"
+			if scene_file.ends_with(".tscn"):
+				_paths[scene_file.get_basename()] = "%s/%s/%s" % [ROOMS_ROOT, region, scene_file]

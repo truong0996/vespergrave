@@ -39,6 +39,7 @@ func _ready() -> void:
 	if tuning == null:
 		tuning = load(TUNING_PATH) as PlayerTuning
 	_apply_body_size()
+	add_to_group(&"player")
 	_states = {
 		&"idle": PlayerStateIdle.new(self),
 		&"run": PlayerStateRun.new(self),
@@ -145,6 +146,26 @@ func integrate(delta: float) -> void:
 	move_and_slide()
 	if not is_on_floor() and not is_on_ceiling():
 		velocity.y = new_vy
+
+
+## Moves the player instantly (room entry, respawn). `keep_velocity` = true keeps velocity and state (door
+## transition, 03 §9); false stops all motion and restarts the FSM in `fall` with fresh timers and air charges.
+## `face` = +1/-1 sets the facing, 0 leaves it.
+func teleport(to: Vector2, keep_velocity: bool, face: int = 0) -> void:
+	global_position = to
+	if face != 0:
+		facing = face
+	if keep_velocity:
+		return
+	velocity = Vector2.ZERO
+	coyote_frames_left = 0
+	jump_buffer_frames_left = 0
+	input_lock_frames = 0
+	dash_cooldown_frames = 0
+	air_dash_used = false
+	air_jump_used = false
+	wall_side = 0
+	_enter_state(&"fall")
 
 
 func _enter_state(next: StringName) -> void:

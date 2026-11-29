@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="RoomTuning" format=3]
+
+[ext_resource type="Script" path="res://src/world/room_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+fade_out_time = 0.125
+fade_in_time = 0.125
+hazard_fade_out_time = 0.2
+hazard_hold_time = 0.1
+hazard_fade_in_time = 0.2
+safe_point_touch_radius = 24.0

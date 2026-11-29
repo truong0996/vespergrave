@@ -1,0 +1,22 @@
+class_name RoomTuning
+extends Resource
+## Room transition / respawn numbers (03 §9 "Chuyển phòng: fade đen 0.25 s, giữ vận tốc"; 03 §4 hazard -> safe point).
+## Source of truth at runtime: data/tuning/room_tuning.tres.
+
+const PATH: String = "res://data/tuning/room_tuning.tres"
+
+@export_group("Door transition")
+## Fade to black before the old room is replaced (seconds). Out + in = 0.25 s total (03 §9).
+@export var fade_out_time: float = 0.125
+## Fade back in once the player stands at the target door.
+@export var fade_in_time: float = 0.125
+
+@export_group("Hazard respawn")
+@export var hazard_fade_out_time: float = 0.2
+## Black screen time before the player reappears.
+@export var hazard_hold_time: float = 0.1
+@export var hazard_fade_in_time: float = 0.2
+
+@export_group("Safe points")
+## A safe point counts as touched when the player's origin is within this distance (px).
+@export var safe_point_touch_radius: float = 24.0

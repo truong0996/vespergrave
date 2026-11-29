@@ -29,6 +29,16 @@ func get_doors() -> Array[Door]:
 	return out
 
 
+func get_hazards() -> Array[Hazard]:
+	var out: Array[Hazard] = []
+	var holder: Node = get_node_or_null("Generated/Hazards")
+	if holder != null:
+		for child: Node in holder.get_children():
+			if child is Hazard:
+				out.append(child as Hazard)
+	return out
+
+
 ## Where the player starts in a test room (`P` in the ASCII), or Vector2.INF when the room has none.
 func get_player_spawn() -> Vector2:
 	var marker: Marker2D = get_node_or_null("Generated/Markers/PlayerSpawn") as Marker2D

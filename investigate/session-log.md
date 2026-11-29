@@ -156,3 +156,10 @@
 **Chưa làm / lưu ý:** hazard chưa có hành vi (respawn), phòng chưa chơi được vì chưa có RoomManager (task kế). Ledge trước hố 7/9 chỉ 5 tile — run-up đủ để qua gap 5/7(dash) nhưng chưa thử gap 9 với all abilities.
 **Việc tiếp theo:** chuyển phòng qua cửa cạnh (RoomManager, fade, giữ vận tốc) + hazard respawn + `--room=`.
 **Blocker:** không.
+
+## 2026-11-29 (phiên 6, tiếp 4) — Claude Code (claude-sonnet-5-5)
+**Đã làm (M1):** `RoomManager` (chuyển phòng qua cửa L/R/U/D: freeze → fade → đặt player ở cửa đích, giữ velocity → fade), hazard respawn, `RoomTuning` (+`.tres`), `Door`/`Hazard` signals, `Room.get_hazards`, `Player.teleport` + group `player`, `main.gd` (`--room=`, `--door=`). 13 test mới (`test_room_manager.gd`) → tổng **129/129 pass**; chạy thử `main.tscn` headless sạch, không warning.
+**Phát hiện khi test:** coroutine của test trước chạy tiếp sau `teardown` → thêm `_epoch`; Tween không hủy được sạch → fade tự chạy trong `_physics_process`; `CameraRig` phải set `process_callback` trong `_init` (nếu không engine warn khi physics interpolation bật).
+**Chưa làm / lưu ý:** chưa chơi bằng mắt (cần user ở G2); chưa có damage khi chạm hazard (M2); cửa U/D đã có logic nhưng 5 phòng test chỉ có L/R; chưa có preload phòng kề (`load_threaded_request`) — phòng nhỏ nên chưa cần.
+**Việc tiếp theo:** debug F1/F3/F9, rồi dừng chờ G2.
+**Blocker:** không.

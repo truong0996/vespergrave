@@ -21,6 +21,10 @@ var _look_hold_frames: int = 0
 var _look_dir: int = 0 ## -1 up, +1 down, 0 none; only active once the hold time passed
 
 
+func _init() -> void:
+	process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS # moved in _physics_process; set before entering the tree or the engine warns
+
+
 func _ready() -> void:
 	if tuning == null:
 		tuning = load(TUNING_PATH) as CameraTuning
