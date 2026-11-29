@@ -35,6 +35,7 @@ var track_play_time: bool = false
 
 
 func _ready() -> void:
+	SettingsConfig.load_and_apply()
 	if OS.is_debug_build() and not DebugTools.grant.is_empty():
 		apply_grant_arg(DebugTools.grant)
 

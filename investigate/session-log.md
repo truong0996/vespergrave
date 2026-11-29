@@ -237,3 +237,6 @@
 **Việc tiếp theo:** M4 Task 14 — `validate_map.gd`: không softlock, door hợp lệ.
 **Đã làm (M4 Task 14 — `validate_map.gd`):** `ValidateMap` (`src/tools/validate_map.gd`) kiểm tra 28 phòng R0+R1, door 2 chiều, `persist_id` duy nhất, không softlock trục dọc `U`, mô phỏng BFS qua Sentinel/Snuffer #1/Flicker/Gravewarden/Ignite đạt `28/28` phòng & `9/9` pickup (`errors=0`). `test_validate_map.gd` **1/1 pass**. Quyết định **D-053**.
 **Việc tiếp theo:** M4 Task 15 — Menu: pause, settings (âm lượng, rebinding, screenshake), ngôn ngữ EN/VN + `default_room = "r0_01"`.
+**Đã làm (M4 Task 15 — Menus & Settings + Hoàn tất M4 code):** `SettingsConfig` (`src/autoload/settings_config.gd`, lưu `user://settings.cfg`), `SettingsMenu` (`src/menus/settings_menu.gd` âm lượng/screenshake/EN-VI/key rebinding), dịch `PauseMenu` + `TitleMenu` theo `tr(...)`, đổi `Main.default_room = "r0_01"`. `test_settings_and_menus.gd` **2/2 pass**, toàn bộ suite GUT **33/33 scripts, 208/208 tests, 2578 asserts pass**. Quyết định **D-054**.
+**Việc tiếp theo:** **Gate G4 (M4)** — user chơi thử toàn bộ vertical slice (`godot --path game`) và test riêng Gravewarden/Ignite/Barge nếu muốn, rồi mới sang **M5 — Art bible & golden set** (và Gate G3 duyệt golden set/asset).
+**Blocker:** cần user (G4).

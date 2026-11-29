@@ -57,4 +57,31 @@ UI_BARGE_SAIL_HUB,[Up] Sail to Lychgate Hub,[Lên] Đi về Cổng Lychgate
 UI_BARGE_SAIL_R1,[Up] Sail to Canal Steps (R1),[Lên] Đi tới Bậc Kênh (R1)
 BARGE_LIT_TITLE,FUNERAL BARGE LIT,THẮP ĐÈN THUYỀN TANG
 BARGE_LIT_SUB,Fast travel unlocked between Canal Steps and Lychgate,Đã mở lối đi nhanh giữa Bậc Kênh và Lychgate
+MENU_CONTINUE,Continue,Tiếp tục
+MENU_NO_SAVE,Continue (No Save),Tiếp tục (Chưa có lưu)
+MENU_NEW_GAME,New Game,Chơi mới
+MENU_SETTINGS,Settings,Cài đặt
+MENU_PAUSED,PAUSED,TẠM DỪNG
+MENU_RESUME,Resume,Tiếp tục chơi
+MENU_SAVE_TITLE,Save & Title,Lưu & Về màn hình chính
+MENU_QUIT,Quit Game,Thoát game
+UI_SLOT,Slot,Ô
+UI_EMPTY_SLOT,Empty - New Game,Trống - Chơi mới
+UI_DELETE,Del,Xóa
+UI_ON,ON,BẬT
+UI_OFF,OFF,TẮT
+UI_BACK,Back,Quay lại
+SET_MASTER_VOL,Master Volume,Âm lượng chính
+SET_MUSIC_VOL,Music Volume,Âm lượng nhạc
+SET_SFX_VOL,SFX Volume,Hiệu ứng âm thanh
+SET_SHAKE,Screenshake,Rung màn hình
+SET_LANGUAGE,Language,Ngôn ngữ
+SET_RESET_KEYS,Reset Defaults,Mặc định phím
+SET_PRESS_KEY,Press key...,Nhấn phím...
+SET_KEY_JUMP,Jump,Nhảy
+SET_KEY_ATTACK,Slash / Parry,Chém / Đỡ đòn
+SET_KEY_DASH,Flicker / Dash,Lướt
+SET_KEY_CAST,Cast / Remelt,Phép / Nung Sáp
+SET_KEY_INTERACT,Interact,Tương tác
+SET_KEY_MAP,Map,Bản đồ
 

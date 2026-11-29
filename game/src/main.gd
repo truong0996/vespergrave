@@ -5,7 +5,7 @@ extends Node2D
 const PLAYER_SCENE: PackedScene = preload("res://src/player/player.tscn")
 
 ## Room entered on New Game or fallback when no `--room=` is given.
-@export var default_room: String = "t_soulslike"
+@export var default_room: String = "r0_01"
 
 var _player: Player = null
 var _camera: CameraRig = null

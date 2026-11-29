@@ -1,10 +1,15 @@
 class_name PauseMenu
 extends CanvasLayer
-## Lightweight M3 pause menu (Esc): Resume, Save & Quit to Title, Quit Game.
+## Pause menu (Esc): Resume, Settings (audio/keys/shake/EN-VN), Save & Title, Quit Game.
 
 signal return_to_title_requested
 
 var _panel: PanelContainer
+var _title_label: Label
+var _resume_btn: Button
+var _settings_btn: Button
+var _title_btn: Button
+var _quit_btn: Button
 
 
 func _init() -> void:
@@ -16,8 +21,11 @@ func _init() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause") and not event.is_echo():
+		var settings: SettingsMenu = get_tree().get_first_node_in_group(&"settings_menu") as SettingsMenu
+		if settings != null and settings.visible:
+			return # Let SettingsMenu handle Esc first
 		if not visible and get_tree().paused:
-			return # another modal (F3/F9) owns the pause
+			return # Another modal (F3/F9/Dialogue/Shop/Map) owns the pause
 		toggle()
 		get_viewport().set_input_as_handled()
 
@@ -32,11 +40,28 @@ func toggle() -> void:
 func open() -> void:
 	visible = true
 	get_tree().paused = true
+	refresh()
 
 
 func close() -> void:
 	visible = false
 	get_tree().paused = false
+
+
+func refresh() -> void:
+	_title_label.text = tr("MENU_PAUSED")
+	_resume_btn.text = tr("MENU_RESUME")
+	_settings_btn.text = tr("MENU_SETTINGS")
+	_title_btn.text = tr("MENU_SAVE_TITLE")
+	_quit_btn.text = tr("MENU_QUIT")
+
+
+func open_settings() -> SettingsMenu:
+	var menu: SettingsMenu = SettingsMenu.get_or_create(self)
+	if not menu.closed.is_connected(refresh):
+		menu.closed.connect(refresh)
+	menu.open_menu()
+	return menu
 
 
 func _on_save_and_title() -> void:
@@ -59,30 +84,32 @@ func _build_ui() -> void:
 	center.add_child(_panel)
 
 	var vbox: VBoxContainer = VBoxContainer.new()
-	vbox.custom_minimum_size = Vector2(160.0, 0.0)
+	vbox.custom_minimum_size = Vector2(180.0, 0.0)
 	vbox.add_theme_constant_override(&"separation", 5)
 	_panel.add_child(vbox)
 
-	var title: Label = Label.new()
-	title.text = "PAUSED"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override(&"font_size", 11)
-	vbox.add_child(title)
+	_title_label = Label.new()
+	_title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_title_label.add_theme_font_size_override(&"font_size", 11)
+	vbox.add_child(_title_label)
 
-	var resume_btn: Button = Button.new()
-	resume_btn.text = "Resume"
-	resume_btn.add_theme_font_size_override(&"font_size", 9)
-	resume_btn.pressed.connect(close)
-	vbox.add_child(resume_btn)
+	_resume_btn = Button.new()
+	_resume_btn.add_theme_font_size_override(&"font_size", 9)
+	_resume_btn.pressed.connect(close)
+	vbox.add_child(_resume_btn)
 
-	var title_btn: Button = Button.new()
-	title_btn.text = "Save & Title"
-	title_btn.add_theme_font_size_override(&"font_size", 9)
-	title_btn.pressed.connect(_on_save_and_title)
-	vbox.add_child(title_btn)
+	_settings_btn = Button.new()
+	_settings_btn.add_theme_font_size_override(&"font_size", 9)
+	_settings_btn.pressed.connect(open_settings)
+	vbox.add_child(_settings_btn)
 
-	var quit_btn: Button = Button.new()
-	quit_btn.text = "Quit Game"
-	quit_btn.add_theme_font_size_override(&"font_size", 9)
-	quit_btn.pressed.connect(func() -> void: get_tree().quit())
-	vbox.add_child(quit_btn)
+	_title_btn = Button.new()
+	_title_btn.add_theme_font_size_override(&"font_size", 9)
+	_title_btn.pressed.connect(_on_save_and_title)
+	vbox.add_child(_title_btn)
+
+	_quit_btn = Button.new()
+	_quit_btn.add_theme_font_size_override(&"font_size", 9)
+	_quit_btn.pressed.connect(func() -> void: get_tree().quit())
+	vbox.add_child(_quit_btn)
+	refresh()

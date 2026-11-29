@@ -6,6 +6,8 @@ signal start_requested(slot: int, is_new: bool)
 
 var _panel: VBoxContainer
 var _continue_btn: Button
+var _new_btn: Button
+var _settings_btn: Button
 var _slot_buttons: Array[Button] = []
 var _delete_buttons: Array[Button] = []
 var _status_label: Label
@@ -24,13 +26,18 @@ func _ready() -> void:
 func refresh() -> void:
 	var recent: int = SaveSystem.most_recent_slot()
 	_continue_btn.disabled = (recent == 0)
-	_continue_btn.text = "Continue (Slot %d)" % recent if recent > 0 else "Continue (No Save)"
+	_continue_btn.text = "%s (%d)" % [tr("MENU_CONTINUE"), recent] if recent > 0 else tr("MENU_NO_SAVE")
+	if _new_btn != null:
+		_new_btn.text = tr("MENU_NEW_GAME")
+	if _settings_btn != null:
+		_settings_btn.text = tr("MENU_SETTINGS")
 	var slots: Array[Dictionary] = SaveSystem.list_slots()
 	for i: int in slots.size():
 		var info: Dictionary = slots[i]
 		var slot_num: int = int(info["slot"])
 		var btn: Button = _slot_buttons[i]
 		var del_btn: Button = _delete_buttons[i]
+		del_btn.text = tr("UI_DELETE")
 		if bool(info.get("exists", false)):
 			var secs: int = int(info.get("play_time_sec", 0))
 			var mins: int = secs / 60
@@ -38,12 +45,12 @@ func refresh() -> void:
 			var room_str: String = str(info.get("room_id", "-"))
 			if room_str == "":
 				room_str = "start"
-			btn.text = "Slot %d: %s | Obol %d | Deaths %d | %02d:%02d" % [
-				slot_num, room_str, int(info.get("obol", 0)), int(info.get("deaths", 0)), mins, rem
+			btn.text = "%s %d: %s | Obol %d | Deaths %d | %02d:%02d" % [
+				tr("UI_SLOT"), slot_num, room_str, int(info.get("obol", 0)), int(info.get("deaths", 0)), mins, rem
 			]
 			del_btn.disabled = false
 		else:
-			btn.text = "Slot %d: [Empty - New Game]" % slot_num
+			btn.text = "%s %d: [%s]" % [tr("UI_SLOT"), slot_num, tr("UI_EMPTY_SLOT")]
 			del_btn.disabled = true
 
 
@@ -97,6 +104,14 @@ func _on_delete_pressed(slot: int) -> void:
 	delete_slot(slot)
 
 
+func open_settings() -> SettingsMenu:
+	var menu: SettingsMenu = SettingsMenu.get_or_create(self)
+	if not menu.closed.is_connected(refresh):
+		menu.closed.connect(refresh)
+	menu.open_menu()
+	return menu
+
+
 func _build_ui() -> void:
 	var bg: ColorRect = ColorRect.new()
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -120,16 +135,16 @@ func _build_ui() -> void:
 	_panel.add_child(title)
 
 	_continue_btn = Button.new()
-	_continue_btn.text = "Continue"
+	_continue_btn.text = tr("MENU_CONTINUE")
 	_continue_btn.add_theme_font_size_override(&"font_size", 10)
 	_continue_btn.pressed.connect(continue_game)
 	_panel.add_child(_continue_btn)
 
-	var new_btn: Button = Button.new()
-	new_btn.text = "New Game (First Empty Slot)"
-	new_btn.add_theme_font_size_override(&"font_size", 10)
-	new_btn.pressed.connect(_on_new_game_pressed)
-	_panel.add_child(new_btn)
+	_new_btn = Button.new()
+	_new_btn.text = tr("MENU_NEW_GAME")
+	_new_btn.add_theme_font_size_override(&"font_size", 10)
+	_new_btn.pressed.connect(_on_new_game_pressed)
+	_panel.add_child(_new_btn)
 
 	for s: int in range(1, SaveSystem.SLOT_COUNT + 1):
 		var row: HBoxContainer = HBoxContainer.new()
@@ -144,11 +159,17 @@ func _build_ui() -> void:
 		_slot_buttons.append(slot_btn)
 
 		var del_btn: Button = Button.new()
-		del_btn.text = "Del"
+		del_btn.text = tr("UI_DELETE")
 		del_btn.add_theme_font_size_override(&"font_size", 9)
 		del_btn.pressed.connect(_on_delete_pressed.bind(s))
 		row.add_child(del_btn)
 		_delete_buttons.append(del_btn)
+
+	_settings_btn = Button.new()
+	_settings_btn.text = tr("MENU_SETTINGS")
+	_settings_btn.add_theme_font_size_override(&"font_size", 9)
+	_settings_btn.pressed.connect(open_settings)
+	_panel.add_child(_settings_btn)
 
 	_status_label = Label.new()
 	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

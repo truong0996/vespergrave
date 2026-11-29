@@ -20,11 +20,11 @@ Bạn (Codex / Gemini / Claude / agent khác) đang tiếp tục một dự án 
 - Khi trả lời user: tiếng Việt, ngắn gọn, nói rõ cái gì là đề xuất và cái gì đã chốt.
 
 ## 3. Trạng thái hiện tại (cập nhật mỗi phiên)
-- Phase: **M0, M1, M2, M3 xong; M4 đang làm** — Godot 4.7.2 (lệnh `godot`, xem 08 §1); `game/` có Player FSM + ability di chuyển + Combat prototype + Soulslike loop (`VotiveAltar`, `GutteredRemnant`, `SaveSystem` 3 slot, `TitleMenu`/`PauseMenu`, `BreakableWall`/`Lever`/`Gate`/`unique_*` persistence, `ObolDrop` hút về player, tụt one-way `↓+Nhảy` D-041); debug F1/F2/F3/F4/F5/F7/F9; 8 phòng test `rooms/test/`.
+- Phase: **M0–M3 xong; M4 (Vertical slice graybox) hoàn thành phần code/test (15/15 task), đang chờ Gate G4** — Godot 4.7.2 (lệnh `godot`, xem 08 §1); `game/` có đầy đủ 28 phòng R0+R1 (`r0_01` là start mặc định), 5 quái + 3 boss (`LychgateSentinel`, `Snuffer #1`, `Gravewarden`), `RainZone` + `CoffinLift`, `Flicker` / `Ignite` (+ `GloamVeil`) / `Ember Shot`, 4 NPC (`strings.csv` EN/VN) + `DialogueBox` + `ShopMenu`, 4 Sigil + `SigilMenu` tại Altar, `MapOverlay` (sketch/full/pin), `FuneralBarge`, `validate_map.gd`, `TitleMenu`/`PauseMenu`/`SettingsMenu`; toàn suite **33/33 script, 208/208 test, 2578 asserts pass**.
 - Đã chốt: **Godot 4.7.x (GDScript)**, **pixel art 640×360 do AI agent vẽ**, bối cảnh **Nến Gothic (Vespergrave / Taper)**, game **12–15h**, parry bằng chém đúng lúc, phím Z/X/C (D-034), tuning trọng lực/wall-jump G2 (D-038), tụt one-way `↓+Nhảy` (D-041).
 - User đã cho phép code (phiên 5: Mẫu A "làm task tiếp theo" trong backlog) và yêu cầu commit theo từng task trong M4.
 - **Ưu tiên tiết kiệm token** (D-020): đọc đúng phần cần, không viết lại cả file khi chỉ cần sửa vài dòng.
-- M3 **xong** (G4 qua 2026-11-29). Đang làm **M4 — Vertical slice (graybox)** (09). Mọi test mới thêm vào `game/tests/` và phải pass trước khi commit.
+- M3 **xong** (G4 qua 2026-11-29). M4 code xong toàn bộ → sau khi user qua **Gate G4**, bước tiếp theo là **M5 — Art bible & golden set** (09). Mọi test mới thêm vào `game/tests/` và phải pass trước khi commit.
 
 ## 4. Khi tạo art
 - **Bắt buộc** đọc `11-visual-design-language.md` và làm theo `12-ai-art-pipeline.md`. Mọi asset phải qua checklist chống AI slop (11 §11) và validator.

@@ -82,8 +82,8 @@
 - [x] Funeral Barge (R1 ↔ hub) — `src/world/funeral_barge.gd`, thêm bến `r0_05` (`E3`), `RoomManager.travel_to_barge()` (khóa bến hub tới khi thắp đèn tại `r1_12`), `tests/unit/test_funeral_barge.gd` (1/1 pass, 15 asserts) (2026-11-29)
 - [x] Tường giả, 2 Wax Shard, 1 Beeswax Ring — `BreakableWall` bổ sung gợi ý gió lùa (`_draw`) + vỡ dây chuyền ô `%` chồng nhau, `wax_shard_{1,2}` (`r0_04`, `r1_16`), `beeswax_ring_1` (`r1_09`), `tests/unit/test_secrets_and_upgrades.gd` (2/2 pass, 20 asserts) (2026-11-29)
 - [x] `validate_map.gd`: không softlock, door hợp lệ — `src/tools/validate_map.gd` (`godot -s` + `test_validate_map.gd` pass: 28 phòng R0+R1, 9 pickup, `persist_id` duy nhất, trục dọc leo được, 0 lỗi) (2026-11-29)
-- [ ] Menu: pause, settings (âm lượng, rebinding, screenshake), ngôn ngữ EN/VN
-- **Done khi:** người chơi mới chơi hết slice trong 30–45 phút không cần hướng dẫn ngoài; không bug chặn tiến trình.
+- [x] Menu: pause, settings (âm lượng, rebinding, screenshake), ngôn ngữ EN/VN — `SettingsConfig` (`user://settings.cfg`), `SettingsMenu` (Master/Music/SFX, Shake, EN/VI, rebind + reset mặc định), dịch `TitleMenu`/`PauseMenu`, `Main.default_room = "r0_01"`, `tests/unit/test_settings_and_menus.gd` (2/2 pass, 19 asserts); toàn suite GUT **33/33 script, 208/208 test, 2578 asserts pass** (2026-11-29)
+- **Done khi:** người chơi mới chơi hết slice trong 30–45 phút không cần hướng dẫn ngoài; không bug chặn tiến trình. **Đang chờ Gate G4 — user chơi thử toàn bộ vertical slice R0+R1 rồi qua M5.**
 
 ## M5 — Art bible & golden set
 - [ ] `game/assets/palette/vesper32.json` (+ `.gpl`, `.hex`) theo 11 §4 và bảng ký hiệu 12 §3
