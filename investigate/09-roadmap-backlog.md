@@ -92,8 +92,8 @@
 - [x] Chọn công cụ sinh ảnh (Q20); tạo `_prompts/_style_preamble.md` — theo Q20/D-021 hybrid ưu tiên miễn phí (`.pxt` + `image-generator`/procedural + `tools/art/`), thêm `game/assets/CREDITS.md` (2026-11-29, D-058)
 - [x] Golden set (12 §2): Taper idle/run/attack, Gutterling, Lychgate Guard, tileset R1, 1 phòng R1 đầy đủ, HUD, 10 glyph font, 4 icon — 19 `.pxt` (`_src/golden/`), 22 PNG + `contact_sheet_golden.png` (`_golden/`), 3 lớp parallax R1 qua `gradient_map.py` (`_prompts/r1_bg_*.md`); `validate_art.py` 19/19 & `test_golden_set.py` pass (8/8 suite) (2026-11-29, D-059)
 - [x] Đưa golden set vào game, chụp màn hình bằng `--screenshot` — `DebugTools` hỗ trợ `--screenshot=<path>` (`test_screenshot_hook.gd` 2/2 pass); gắn sprite Golden Set cho `Player`, `Gutterling`, `LychgateGuard`, `VotiveAltar`, `Sconce`, `CombatHud`, `R1GoldenArt` (`ParallaxBackground` 3 lớp + `R1VisualTiles` 28 tile + mưa Vesper 32); chụp 3 ảnh `assets/_golden/screenshots/*.png`; toàn suite GUT **35/35 script, 214/214 test, 3924 asserts pass** & art **8/8 pass** (2026-11-29, D-060)
-- [ ] User duyệt → lưu `investigate/golden-set.png`, chỉnh 11 nếu cần (decision-log)
-- **Done khi:** user duyệt golden set; mọi asset golden pass `validate_art.py`.
+- [x] User duyệt → lưu `investigate/golden-set.png`, chỉnh 11 nếu cần (decision-log) — ✅ **G3 qua (2026-11-29):** user duyệt ("khá ổn rồi"), lưu `investigate/golden-set.png`, chốt D-056..D-061
+- **Done khi:** user duyệt golden set; mọi asset golden pass `validate_art.py`. ✅ **G3 qua (2026-11-29):** user duyệt Golden Set; toàn bộ asset pass `validate_art.py` (`19/19` & `8/8` suite). **M5 xong.**
 
 ## M6 — Slice art & audio
 - [ ] Taper đủ animation (07 §3)

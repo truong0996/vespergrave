@@ -292,3 +292,6 @@
 **Việc tiếp theo:** **Gate G3 (M5 Task 6)** — user duyệt bộ Golden Set (`contact_sheet_golden.png` + screenshots), lưu `investigate/golden-set.png` sau khi chốt và chuyển sang M6.
 **Blocker:** cần user (Gate G3).
 - **Polish `M5-5b` (2026-11-29):** Thu gọn thanh Flame HUD về đúng `6 px` (bọc viền bronze `#6e5634` `101×8` căn giữa cạnh bình chuông), hạ `_flame_sprite` của Taper khớp đầu bấc, bo mềm đỉnh giọt sáp Taper + tà áo liệm, đổi `r1_bg_far` sang trăng lưỡi liềm (hatch chỉ ở bóng sâu) và `r1_bg_mid` sang vòm nhọn Gothic cong kèm chấn song. Chạy lại `validate_art.py` (19/19), `test_art_tools` + `test_golden_set` (8/8), 4 file GUT liên quan (`test_enemies_and_hud` 7/7, `test_player_movement` 16/16, `test_screenshot_hook` 2/2, `test_rain_and_coffin_lift` 2/2), và chụp lại 3 screenshot.
+- **Kết thúc M5 / Gate G3 qua (2026-11-29):** user duyệt Golden Set ("khá ổn rồi. end session đi"). Đã lưu `investigate/golden-set.png`, cập nhật `game/assets/CREDITS.md` (`User 2026-11-29`), chốt `D-056`/`D-058`/`D-059`/`D-060`/`D-061`, đánh `[x]` M5-6 và đóng M5 trong `09-roadmap-backlog.md` & `AGENTS.md`.
+**Việc tiếp theo (phiên sau):** **M6 Task 1** — Taper đủ animation (`07 §3`) dựa trên `investigate/golden-set.png`.
+**Blocker:** không.
