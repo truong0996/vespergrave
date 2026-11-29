@@ -103,7 +103,7 @@ func test_room_transition_releases_hitstop_so_player_is_not_left_disabled() -> v
 
 
 func test_gravewarden_death_restores_normal_rain() -> void:
-	assert_true(RoomManager.start("r1_19", "L"))
+	assert_true(RoomManager.start("r1_19", "R"))
 	await _frames(4)
 	var boss: Gravewarden = get_tree().get_first_node_in_group(&"bosses") as Gravewarden
 	assert_not_null(boss)

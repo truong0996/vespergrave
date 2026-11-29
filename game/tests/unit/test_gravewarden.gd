@@ -35,7 +35,7 @@ func _frames(n: int) -> void:
 
 
 func test_gravewarden_phases_and_attacks() -> void:
-	assert_true(RoomManager.start("r1_19", "L"))
+	assert_true(RoomManager.start("r1_19", "R"))
 	await _frames(4)
 	var boss: Gravewarden = get_tree().get_first_node_in_group(&"bosses") as Gravewarden
 	assert_not_null(boss, "Gravewarden spawns in r1_19")
@@ -74,7 +74,7 @@ func test_gravewarden_phases_and_attacks() -> void:
 
 
 func test_gravewarden_p3_open_graves_rain_and_defeat_opens_gate() -> void:
-	assert_true(RoomManager.start("r1_19", "L"))
+	assert_true(RoomManager.start("r1_19", "R"))
 	await _frames(4)
 	var boss: Gravewarden = get_tree().get_first_node_in_group(&"bosses") as Gravewarden
 	boss.intro_frames = 0

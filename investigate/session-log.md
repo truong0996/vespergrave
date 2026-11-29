@@ -307,4 +307,5 @@
 - Docs: D-062..D-065, sửa dòng trống làm vỡ bảng decision-log, glossary `Coffin Lift`, mục M5.5 + backlog trong 09.
 **Kiểm tra:** GUT **38/38 scripts, 237/237 tests, 4971 asserts pass** (25 orphan `obol_drop` có từ trước); `validate_map` `rooms=28 reachable=28 pickups=9 errors=0` + 1 warning đã biết.
 **Việc tiếp theo:** user quyết 2 điểm G1 (đường tắt kênh `r1_02→r1_12→r1_13→r1_09`; bản đồ R1 không vẽ phẳng được), rồi **M6 Task 1** — Taper đủ animation (07 §3), sửa trực tiếp trên `.pxt`.
-**Blocker:** 2 quyết định G1 ở trên (không chặn M6 Task 1).
+**Blocker:** không (2 điểm G1 đã đóng, xem dòng bổ sung bên dưới).
+- **Bổ sung cùng phiên (sau khi user quyết 2 điểm G1):** `M5.5-7` khóa 1 chiều kênh `r1_02 D ↔ r1_12 U` (cửa sập + cần gạt trong `r1_12`, D-066); `M5.5-8` lật vòng dưới `r1_14→r1_21` về phía tây + `MapLayout.TUNNELS` (D-067). GUT **38/38 scripts, 239/239 tests pass**; `validate_map` `errors=0`, không còn warning. Cả 2 điểm G1 đã đóng.

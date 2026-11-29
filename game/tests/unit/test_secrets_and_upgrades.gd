@@ -71,7 +71,7 @@ func test_two_wax_shards_and_beeswax_ring_pickups_upgrade_capacity() -> void:
 	ws1.collect()
 	assert_eq(GameState.wax_shards, 1)
 
-	assert_true(RoomManager.start("r1_16", "L"))
+	assert_true(RoomManager.start("r1_16", "R"))
 	await _frames(4)
 	var ws2: Pickup = null
 	for n: Node in RoomManager.current_room.get_children():

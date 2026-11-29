@@ -904,8 +904,44 @@ def build_r1() -> list[RoomCanvas]:
     return rooms
 
 
+# The lower loop runs WEST from under r1_10 back toward the hub (r1_21 U = r0_05 D), so its rooms are
+# authored east-facing below and mirrored here: L<->R doors swap, tokens keep their reading order.
+# The room comments above describe the pre-mirror layout ("west" there means east in game). D-067.
+LOWER_LOOP_MIRRORED = {f"r1_{n}" for n in range(14, 22)}
+
+
+def mirror_room(rc: RoomCanvas) -> None:
+    tokens = []
+    for y, row in enumerate(rc.grid):
+        x = 0
+        while x < rc.w - 1:
+            pair = row[x] + row[x + 1]
+            if pair in rc.entities:
+                tokens.append((pair, x, y))
+                x += 2
+            else:
+                x += 1
+    swap = {"L": "R", "R": "L"}
+    rc.grid = [[swap.get(c, c) for c in reversed(row)] for row in rc.grid]
+    for pair, x, y in tokens:
+        nx = rc.w - 2 - x
+        rc.grid[y][nx] = pair[0]
+        rc.grid[y][nx + 1] = pair[1]
+    parts = []
+    for part in rc.doors.split():
+        own, target = part.split("=")
+        troom, tdoor = target.split(":")
+        if troom in LOWER_LOOP_MIRRORED:
+            tdoor = swap.get(tdoor, tdoor)
+        parts.append(f"{swap.get(own, own)}={troom}:{tdoor}")
+    rc.doors = "  ".join(parts)
+
+
 def main() -> None:
     all_rooms = build_r0() + build_r1()
+    for rc in all_rooms:
+        if rc.room_id in LOWER_LOOP_MIRRORED:
+            mirror_room(rc)
     assert len(all_rooms) == 28, f"Expected 28 rooms, got {len(all_rooms)}"
     total_w = 0
     mega_count = 0

@@ -81,6 +81,15 @@ func _draw_map() -> void:
 	var remnant_room: String = str(GameState.remnant.get("room_id", ""))
 	var seer_active: bool = GameState.has_sigil("sigil_grave_seer")
 
+	for tunnel: Dictionary in MapLayout.TUNNELS:
+		if not MapLayout.is_tunnel_visible(tunnel):
+			continue
+		var pts: Array = tunnel["points"]
+		for i: int in range(pts.size() - 1):
+			var a: Vector2 = origin + (pts[i] as Vector2) * unit_scale
+			var b: Vector2 = origin + (pts[i + 1] as Vector2) * unit_scale
+			_canvas.draw_dashed_line(a, b, Color("#a89f91"), 1.0, 3.0)
+
 	for room_id: String in MapLayout.CELLS.keys():
 		if not MapLayout.is_room_visible(room_id):
 			continue

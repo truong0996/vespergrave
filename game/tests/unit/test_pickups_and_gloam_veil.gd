@@ -88,7 +88,7 @@ func test_ember_shot_gated_behind_r1_11_secret_pickup() -> void:
 
 
 func test_ignite_pickup_enables_burning_gloam_veils_persistently() -> void:
-	assert_true(RoomManager.start("r1_20", "L"))
+	assert_true(RoomManager.start("r1_20", "R"))
 	await _frames(4)
 	var veils: Array = RoomManager.current_room.get_children().filter(func(n: Node) -> bool: return n is GloamVeil)
 	assert_eq(veils.size(), 2, "r1_20 has 2 stacked GloamVeil blocks")
@@ -117,7 +117,7 @@ func test_ignite_pickup_enables_burning_gloam_veils_persistently() -> void:
 	var veils_after: Array = RoomManager.current_room.get_children().filter(func(n: Node) -> bool: return n is GloamVeil)
 	assert_eq(veils_after.size(), 0, "Ignite slash burns connected GloamVeil column")
 
-	assert_true(RoomManager.start("r1_20", "L"))
+	assert_true(RoomManager.start("r1_20", "R"))
 	await _frames(4)
 	var veils_reloaded: Array = RoomManager.current_room.get_children().filter(func(n: Node) -> bool: return n is GloamVeil)
 	assert_eq(veils_reloaded.size(), 0, "burned GloamVeils stay gone across reloads")
