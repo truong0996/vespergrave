@@ -137,3 +137,8 @@
 **Chưa làm / lưu ý:** chưa chơi bằng mắt (chưa có phòng/camera → xem ở G2); luồng khí cho glide chờ world object; wall cling chưa có "wall coyote" (nhảy trễ sau khi rời tường) — thêm nếu playtest thấy khó.
 **Việc tiếp theo:** `CameraRig`.
 **Blocker:** không.
+
+## 2026-11-29 (phiên 6, tiếp) — Claude Code (claude-sonnet-5-5)
+**Đã làm (M1):** `CameraRig` + `CameraTuning` (+`.tres`), 13 test (follow 12%, look-ahead đổi theo hướng, deadzone 32, clamp phòng, phòng nhỏ → căn giữa, khóa arena, look up/down 0.5 s, snap pixel). Tổng **76/76 pass**. Quyết định D-029 (deadzone hiểu là tổng cao 32 px).
+**Chưa làm / lưu ý:** camera chưa gắn vào scene (chờ phòng test/RoomManager); chưa nhìn bằng mắt. Physics interpolation + snap-2D của project quyết định độ mượt khi render >60 Hz — kiểm khi chơi thử (G2).
+**Việc tiếp theo:** `ascii_room_importer.gd`.

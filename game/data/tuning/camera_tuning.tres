@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CameraTuning" format=3]
+
+[ext_resource type="Script" path="res://src/world/camera_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+follow_lerp = 0.12
+look_ahead = 48.0
+deadzone_height = 32.0
+look_hold_time = 0.5
+look_pan = 64.0
