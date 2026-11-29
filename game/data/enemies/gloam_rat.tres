@@ -21,3 +21,10 @@ gravity = 1100.0
 max_fall_speed = 360.0
 light_knockback_speed = 140.0
 light_knockback_time = 0.1
+ledge_probe_margin = 3.0
+ai = Dictionary[StringName, float]({
+&"facing_deadzone": 4.0,
+&"hop_velocity": -180.0,
+&"swarm_size": 4.0,
+&"swarm_spacing": 14.0
+})

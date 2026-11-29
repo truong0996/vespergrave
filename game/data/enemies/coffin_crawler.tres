@@ -21,3 +21,9 @@ gravity = 1100.0
 max_fall_speed = 360.0
 light_knockback_speed = 110.0
 light_knockback_time = 0.08
+ledge_probe_margin = 4.0
+ai = Dictionary[StringName, float]({
+&"detect_vertical_range": 32.0,
+&"charge_time": 0.75,
+&"charge_cooldown": 0.8
+})

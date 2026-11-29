@@ -9,3 +9,7 @@ title_key = "ITEM_SIGIL_LONG_SPIKE_NAME"
 desc_key = "ITEM_SIGIL_LONG_SPIKE_DESC"
 inch_cost = 2
 tint = Color(0.658824, 0.517647, 0.290196, 1)
+flame_per_hit_bonus = 0
+remelt_time_mult = 1.0
+slash_reach_mult = 1.25
+slash_offset_mult = 1.125

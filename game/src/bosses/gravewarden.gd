@@ -8,6 +8,12 @@ extends BossBase
 ##  3. Murder of Crows (P1+): 0.6s telegraph -> summons 3 crows (5 in P2+) spaced over 1.2s punish window; 1-hit (+Flame).
 ##  4. Dig Under (P2+): 0.7s underground mound under player -> unparryable upward 64px shovel erupt; punish 0.9s.
 ##  5. Open the Graves (P3 once): 1.0s ground slam -> 3 Gutterlings in waves + heavy rain (-4 Flame/s outdoors) + 2s Gloam puddles.
+## All numbers live in boss_gravewarden.tres `ai`; keys grouped per move: sweep_*, toss_*/tomb_*/arc_*,
+## crow*, dig_*, open_graves_*, heavy_rain_drain, puddle_*, gutterling_*, plus idle/weight/phase keys.
+## Summoned crows use data/enemies/gloam_crow_summon.tres.
+
+const CROW_SUMMON_DATA_PATH: String = "res://data/enemies/gloam_crow_summon.tres"
+const GUTTERLING_DATA_PATH: String = "res://data/enemies/gutterling.tres"
 
 enum State { IDLE, TELEGRAPH, ACTIVE, CHANNEL_CROWS, DIG_MOUND, OPEN_GRAVES, PUNISH }
 
@@ -25,8 +31,8 @@ var _crow_timer_frames: int = 0
 var _dig_target_pos: Vector2 = Vector2.ZERO
 var _mound_visual: Polygon2D = null
 var _rain_accum: float = 0.0
-var _puddle_cooldown: float = 2.8
-var _wave_cooldown: float = 10.0
+var _puddle_cooldown: float = 0.0 ## set when Open the Graves starts
+var _wave_cooldown: float = 0.0
 var _summons: Array[Node] = []
 var _puddles: Array[Hitbox] = []
 var _crow_data: EnemyData = null
@@ -35,7 +41,6 @@ var _gutterling_data: EnemyData = null
 
 func _ready() -> void:
 	boss_display_name = "BOSS_GRAVEWARDEN"
-	stagger_threshold = 35
 	super._ready()
 	_init_minion_data()
 
@@ -46,19 +51,8 @@ func _exit_tree() -> void:
 
 
 func _init_minion_data() -> void:
-	_crow_data = EnemyData.new()
-	_crow_data.enemy_id = "grave_crow"
-	_crow_data.max_hp = 1
-	_crow_data.contact_damage = 1
-	_crow_data.attack_damage = 1
-	_crow_data.obol_reward = 0
-	_crow_data.move_speed = 90.0
-	_crow_data.detect_range = 900.0
-	_crow_data.telegraph_time = 0.25
-	_crow_data.swoop_speed = 235.0
-	_crow_data.body_size = Vector2(14, 12)
-	_crow_data.has_gravity = false
-	_gutterling_data = ResourceLoader.load("res://data/enemies/gutterling.tres") as EnemyData
+	_crow_data = ResourceLoader.load(CROW_SUMMON_DATA_PATH) as EnemyData
+	_gutterling_data = ResourceLoader.load(GUTTERLING_DATA_PATH) as EnemyData
 
 
 func _build_visuals() -> void:
@@ -89,9 +83,9 @@ func _build_visuals() -> void:
 
 
 func desired_phase_for_ratio(hp_ratio: float) -> int:
-	if hp_ratio < 0.25:
+	if hp_ratio < data.ai_value(&"phase3_hp_ratio"):
 		return 3
-	if hp_ratio <= 0.60:
+	if hp_ratio <= data.ai_value(&"phase2_hp_ratio"):
 		return 2
 	return 1
 
@@ -118,7 +112,7 @@ func on_stagger_recovered() -> void:
 	if _pending_open_graves and not _did_open_graves:
 		_start_open_the_graves()
 		return
-	_enter_idle(16)
+	_enter_idle(roundi(data.ai_value(&"idle_after_stagger_frames")))
 
 
 func ai_step(delta: float) -> void:
@@ -141,7 +135,7 @@ func ai_step(delta: float) -> void:
 			move_and_slide()
 			_state_frames -= 1
 			var parry_hint: bool = current_attack in [&"shovel_sweep", &"grave_toss"]
-			if parry_hint and _state_frames <= 6:
+			if parry_hint and in_telegraph_flash(_state_frames):
 				show_telegraph(true, true, Vector2(facing * 18.0, 0.0))
 			if _state_frames <= 0:
 				_begin_active(p)
@@ -156,9 +150,9 @@ func ai_step(delta: float) -> void:
 			if _crow_queue > 0 and _crow_timer_frames <= 0:
 				_spawn_single_crow(p)
 				_crow_queue -= 1
-				_crow_timer_frames = roundi(0.4 * Engine.physics_ticks_per_second) # 06 §5.2: one crow every 0.4 s
+				_crow_timer_frames = data.ai_frames(&"crow_interval") # 06 §5.2: one crow every 0.4 s
 			if _state_frames <= 0:
-				_enter_idle(14)
+				_enter_idle(roundi(data.ai_value(&"idle_after_attack_frames")))
 		State.DIG_MOUND:
 			velocity = Vector2.ZERO
 			_state_frames -= 1
@@ -177,7 +171,7 @@ func ai_step(delta: float) -> void:
 			move_and_slide()
 			_state_frames -= 1
 			if _state_frames <= 0:
-				_enter_idle(14)
+				_enter_idle(roundi(data.ai_value(&"idle_after_attack_frames")))
 
 
 func _enter_idle(frames: int) -> void:
@@ -187,39 +181,40 @@ func _enter_idle(frames: int) -> void:
 
 func _choose_next_attack(p: Player) -> void:
 	if p != null:
-		var dx: float = p.global_position.x - global_position.x
-		if absf(dx) > 6.0:
-			facing = 1 if dx > 0.0 else -1
-	var dist: float = absf(p.global_position.x - global_position.x) if p != null else 120.0
+		face_toward_x(p.global_position.x, data.ai_value(&"facing_deadzone"))
+	var dist: float = absf(p.global_position.x - global_position.x) if p != null else data.ai_value(&"default_player_dist")
 	var weights: Dictionary = {
-		&"shovel_sweep": 3.0 if dist < 110.0 else 1.2,
-		&"grave_toss": 2.4 if dist >= 80.0 else 1.4,
-		&"murder_of_crows": 1.6,
+		&"shovel_sweep": data.ai_value(&"sweep_weight_near") if dist < data.ai_value(&"sweep_near_range") else data.ai_value(&"sweep_weight_far"),
+		&"grave_toss": _far_weight(dist, "toss"),
+		&"murder_of_crows": data.ai_value(&"crows_weight"),
 	}
 	if phase >= 2:
-		weights[&"dig_under"] = 2.2 if dist >= 96.0 else 1.3
+		weights[&"dig_under"] = _far_weight(dist, "dig")
 	current_attack = pick_weighted_attack(weights)
 	start_attack(current_attack, p)
+
+
+## `<move>_weight_far` when dist >= `<move>_far_range`, else `<move>_weight_near`.
+func _far_weight(dist: float, move: String) -> float:
+	var far: bool = dist >= data.ai_value(StringName(move + "_far_range"))
+	return data.ai_value(StringName(move + ("_weight_far" if far else "_weight_near")))
 
 
 ## Public helper so both AI selection and deterministic tests can trigger any move.
 func start_attack(attack_id: StringName, p: Player = null) -> void:
 	current_attack = attack_id
-	var ticks: int = Engine.physics_ticks_per_second
 	if p != null:
-		var dx: float = p.global_position.x - global_position.x
-		if absf(dx) > 6.0:
-			facing = 1 if dx > 0.0 else -1
+		face_toward_x(p.global_position.x, data.ai_value(&"facing_deadzone"))
 	match attack_id:
 		&"shovel_sweep":
 			ai_state = State.TELEGRAPH
-			_state_frames = roundi(0.55 * ticks)
+			_state_frames = data.ai_frames(&"sweep_telegraph")
 		&"grave_toss":
 			ai_state = State.TELEGRAPH
-			_state_frames = roundi(0.50 * ticks)
+			_state_frames = data.ai_frames(&"toss_telegraph")
 		&"murder_of_crows":
 			ai_state = State.TELEGRAPH
-			_state_frames = roundi(0.60 * ticks)
+			_state_frames = data.ai_frames(&"crows_telegraph")
 			show_telegraph(false, true, Vector2(-facing * 12.0, 4.0))
 		&"dig_under":
 			_begin_dig_under(p)
@@ -229,23 +224,22 @@ func start_attack(attack_id: StringName, p: Player = null) -> void:
 
 func _begin_active(p: Player) -> void:
 	show_telegraph(true, false)
-	var ticks: int = Engine.physics_ticks_per_second
 	match current_attack:
 		&"shovel_sweep":
 			ai_state = State.ACTIVE
 			contact_hitbox.deactivate()
-			_state_frames = roundi(0.16 * ticks)
-			_activate_box(Vector2(96.0, 24.0), Vector2(facing * 48.0, 6.0), true)
-			velocity.x = facing * 65.0
+			_state_frames = data.ai_frames(&"sweep_active_time")
+			_activate_box(data.ai_vec(&"sweep_hitbox_size"), _facing_offset(&"sweep_hitbox_offset"), true)
+			velocity.x = facing * data.ai_value(&"sweep_step_speed")
 		&"grave_toss":
 			_fire_grave_toss(p)
 			ai_state = State.PUNISH
-			_state_frames = roundi(0.5 * ticks)
+			_state_frames = data.ai_frames(&"toss_punish")
 		&"murder_of_crows":
 			ai_state = State.CHANNEL_CROWS
-			_crow_queue = 5 if phase >= 2 else 3
-			_crow_timer_frames = 1
-			_state_frames = roundi(1.2 * ticks)
+			_crow_queue = roundi(data.ai_value(&"crows_count_p2") if phase >= 2 else data.ai_value(&"crows_count_p1"))
+			_crow_timer_frames = 1 # first crow on the next frame
+			_state_frames = data.ai_frames(&"crows_channel_time")
 
 
 func _step_active(delta: float) -> void:
@@ -260,9 +254,14 @@ func _step_active(delta: float) -> void:
 		attack_hitbox.deactivate()
 		_refresh_contact_hitbox()
 		velocity.x = 0.0
-		var punish_sec: float = 0.9 if current_attack == &"dig_under" else 0.7
 		ai_state = State.PUNISH
-		_state_frames = roundi(punish_sec * Engine.physics_ticks_per_second)
+		_state_frames = data.ai_frames(&"dig_punish") if current_attack == &"dig_under" else data.ai_frames(&"sweep_punish")
+
+
+## ai Vector2 offset `<key>_x/_y` with x mirrored by facing.
+func _facing_offset(key: StringName) -> Vector2:
+	var off: Vector2 = data.ai_vec(key)
+	return Vector2(facing * off.x, off.y)
 
 
 func _activate_box(size: Vector2, offset: Vector2, parryable_flag: bool) -> void:
@@ -277,31 +276,33 @@ func _fire_grave_toss(p: Player) -> void:
 	var container: Node = get_parent()
 	if container == null:
 		return
-	var target_x: float = p.global_position.x if p != null else global_position.x + facing * 140.0
-	_spawn_arc_projectile(container, target_x, -210.0, true, Vector2(10.0, 10.0))
+	var target_x: float = p.global_position.x if p != null else global_position.x + facing * data.ai_value(&"toss_default_target_x")
+	var clod_size: Vector2 = data.ai_vec(&"toss_size")
+	_spawn_arc_projectile(container, target_x, data.ai_value(&"toss_up_velocity"), true, clod_size)
 	if phase >= 2:
-		_spawn_arc_projectile(container, target_x + facing * 42.0, -240.0, true, Vector2(10.0, 10.0))
-		_spawn_arc_projectile(container, target_x - facing * 24.0, -270.0, false, Vector2(16.0, 20.0))
+		_spawn_arc_projectile(container, target_x + facing * data.ai_value(&"toss2_target_offset_x"), data.ai_value(&"toss2_up_velocity"), true, clod_size)
+		_spawn_arc_projectile(container, target_x + facing * data.ai_value(&"tomb_target_offset_x"), data.ai_value(&"tomb_up_velocity"), false, data.ai_vec(&"tomb_size"))
 
 
 func _spawn_arc_projectile(container: Node, target_x: float, up_vel: float, parryable_flag: bool, size: Vector2) -> void:
 	var proj: Projectile = Projectile.new()
 	container.add_child(proj)
-	var grav: float = 460.0
-	var flight_t: float = maxf(2.0 * absf(up_vel) / grav, 0.45)
-	var vx: float = clampf((target_x - global_position.x) / flight_t, -260.0, 260.0)
-	if absf(vx) < 55.0:
-		vx = facing * 90.0
+	var grav: float = data.ai_value(&"arc_gravity")
+	var max_vx: float = data.ai_value(&"arc_max_speed_x")
+	var flight_t: float = maxf(2.0 * absf(up_vel) / grav, data.ai_value(&"arc_min_flight_time"))
+	var vx: float = clampf((target_x - global_position.x) / flight_t, -max_vx, max_vx)
+	if absf(vx) < data.ai_value(&"arc_min_speed_x"):
+		vx = facing * data.ai_value(&"arc_fallback_speed_x")
 	proj.arc_gravity = grav
 	proj.launch(
-		global_position + Vector2(facing * 14.0, -8.0),
+		global_position + _facing_offset(&"arc_spawn_offset"),
 		Vector2(vx, up_vel),
 		data.attack_damage,
 		self,
 		false,
 		parryable_flag,
 		0,
-		2.5,
+		data.ai_value(&"arc_lifetime"),
 		size
 	)
 	_summons.append(proj)
@@ -313,12 +314,14 @@ func _spawn_single_crow(p: Player) -> void:
 		return
 	var crow: GloamCrow = GloamCrow.new()
 	crow.data = _crow_data
-	var offset_x: float = randf_range(-44.0, 44.0)
-	var spawn_pos: Vector2 = global_position + Vector2(offset_x, -52.0)
+	var spread: float = data.ai_value(&"crow_spawn_spread_x")
+	var offset_x: float = randf_range(-spread, spread)
+	var spawn_pos: Vector2 = global_position + Vector2(offset_x, data.ai_value(&"crow_spawn_offset_y"))
 	var room: Room = container as Room
 	if room != null:
-		spawn_pos.x = clampf(spawn_pos.x, room.bounds.position.x + 36.0, room.bounds.end.x - 36.0)
-		spawn_pos.y = maxf(spawn_pos.y, room.bounds.position.y + 36.0)
+		var margin: float = data.ai_value(&"arena_edge_margin")
+		spawn_pos.x = clampf(spawn_pos.x, room.bounds.position.x + margin, room.bounds.end.x - margin)
+		spawn_pos.y = maxf(spawn_pos.y, room.bounds.position.y + margin)
 	crow.position = container.to_local(spawn_pos)
 	container.add_child(crow)
 	_summons.append(crow)
@@ -329,7 +332,7 @@ func _spawn_single_crow(p: Player) -> void:
 func _begin_dig_under(p: Player) -> void:
 	ai_state = State.DIG_MOUND
 	current_attack = &"dig_under"
-	_state_frames = roundi(0.7 * Engine.physics_ticks_per_second)
+	_state_frames = data.ai_frames(&"dig_time")
 	contact_hitbox.deactivate()
 	hurtbox.set_deferred(&"monitorable", false)
 	visual.visible = false
@@ -338,7 +341,8 @@ func _begin_dig_under(p: Player) -> void:
 		var room: Room = get_parent() as Room
 		var tx: float = p.global_position.x
 		if room != null:
-			tx = clampf(tx, room.bounds.position.x + 32.0, room.bounds.end.x - 32.0)
+			var dig_margin: float = data.ai_value(&"dig_edge_margin")
+			tx = clampf(tx, room.bounds.position.x + dig_margin, room.bounds.end.x - dig_margin)
 		_dig_target_pos = Vector2(tx, global_position.y)
 	_spawn_dig_mound(_dig_target_pos)
 
@@ -362,10 +366,10 @@ func _emerge_from_dig() -> void:
 	global_position = _dig_target_pos
 	_restore_from_underground()
 	ai_state = State.ACTIVE
-	_state_frames = roundi(0.18 * Engine.physics_ticks_per_second)
+	_state_frames = data.ai_frames(&"dig_erupt_time")
 	# Unparryable upward shovel burst, 4 tiles tall (64 px)
-	_activate_box(Vector2(36.0, 64.0), Vector2(0.0, -10.0), false)
-	CameraRig.shake_current(get_tree(), 3.0, 0.12)
+	_activate_box(data.ai_vec(&"dig_hitbox_size"), _facing_offset(&"dig_hitbox_offset"), false)
+	CameraRig.shake_current(get_tree(), data.ai_value(&"dig_shake_intensity"), data.ai_value(&"dig_shake_duration"))
 
 
 func _restore_from_underground() -> void:
@@ -384,7 +388,7 @@ func _start_open_the_graves() -> void:
 	_refresh_contact_hitbox()
 	current_attack = &"open_the_graves"
 	ai_state = State.OPEN_GRAVES
-	_state_frames = roundi(1.0 * Engine.physics_ticks_per_second)
+	_state_frames = data.ai_frames(&"open_graves_time")
 	show_telegraph(false, true, Vector2(0.0, 8.0))
 
 
@@ -394,14 +398,14 @@ func _execute_open_the_graves() -> void:
 	show_telegraph(true, false)
 	heavy_rain_active = true
 	_rain_accum = 0.0
-	_puddle_cooldown = 1.5
-	_wave_cooldown = 10.0
+	_puddle_cooldown = data.ai_value(&"puddle_first_delay")
+	_wave_cooldown = data.ai_value(&"gutterling_wave_interval")
 	var rain_zone: RainZone = _find_rain_zone()
 	if rain_zone != null:
-		rain_zone.drain_rate = 4.0
+		rain_zone.drain_rate = data.ai_value(&"heavy_rain_drain")
 	_spawn_grave_gutterlings()
-	CameraRig.shake_current(get_tree(), 4.0, 0.25)
-	_enter_idle(18)
+	CameraRig.shake_current(get_tree(), data.ai_value(&"open_graves_shake_intensity"), data.ai_value(&"open_graves_shake_duration"))
+	_enter_idle(roundi(data.ai_value(&"idle_after_open_graves_frames")))
 
 
 func _find_rain_zone() -> RainZone:
@@ -419,20 +423,24 @@ func _spawn_grave_gutterlings() -> void:
 	if container == null or _gutterling_data == null:
 		return
 	var room: Room = container as Room
-	var offsets: Array[float] = [-140.0, 0.0, 140.0]
+	var wave_count: int = roundi(data.ai_value(&"gutterling_wave_count"))
+	var spacing: float = data.ai_value(&"gutterling_wave_spacing")
+	var max_alive: int = roundi(data.ai_value(&"gutterling_max_alive"))
+	var margin: float = data.ai_value(&"arena_edge_margin")
 	var alive: int = 0
 	for s: Node in _summons:
 		if is_instance_valid(s) and s is Gutterling:
 			alive += 1
-	for off: float in offsets:
-		if alive >= 3:
+	for i: int in wave_count:
+		if alive >= max_alive:
 			break
+		var off: float = (float(i) - float(wave_count - 1) * 0.5) * spacing # centred row
 		var g: Gutterling = Gutterling.new()
 		g.data = _gutterling_data
 		var gx: float = global_position.x + off
 		if room != null:
-			gx = clampf(gx, room.bounds.position.x + 36.0, room.bounds.end.x - 36.0)
-		g.position = container.to_local(Vector2(gx, global_position.y + 8.0))
+			gx = clampf(gx, room.bounds.position.x + margin, room.bounds.end.x - margin)
+		g.position = container.to_local(Vector2(gx, global_position.y + data.ai_value(&"gutterling_spawn_offset_y")))
 		container.add_child(g)
 		_summons.append(g)
 		alive += 1
@@ -453,10 +461,11 @@ func _step_p3_hazards(delta: float) -> void:
 
 	var p: Player = _find_player()
 	var rain_zone: RainZone = _find_rain_zone()
+	var heavy_drain: float = data.ai_value(&"heavy_rain_drain")
 	if rain_zone != null:
-		rain_zone.drain_rate = 4.0
+		rain_zone.drain_rate = heavy_drain
 	elif p != null and not _is_player_sheltered(p):
-		_rain_accum += 4.0 * delta # Fallback if tested without RainZone (06 §5.2)
+		_rain_accum += heavy_drain * delta # Fallback if tested without RainZone (06 §5.2)
 		if _rain_accum >= 1.0:
 			var whole: int = int(_rain_accum)
 			_rain_accum -= float(whole)
@@ -466,18 +475,18 @@ func _step_p3_hazards(delta: float) -> void:
 
 	_puddle_cooldown -= delta
 	if _puddle_cooldown <= 0.0:
-		_puddle_cooldown = 3.2
+		_puddle_cooldown = data.ai_value(&"puddle_interval")
 		_spawn_gloam_puddle()
 
 	_wave_cooldown -= delta
 	if _wave_cooldown <= 0.0:
-		_wave_cooldown = 10.0
+		_wave_cooldown = data.ai_value(&"gutterling_wave_interval")
 		_spawn_grave_gutterlings()
 
 
 func _is_player_sheltered(p: Player) -> bool:
 	var room: Room = get_parent() as Room
-	var top_y: float = room.to_global(room.bounds.position).y if room != null else p.global_position.y - 160.0
+	var top_y: float = room.to_global(room.bounds.position).y if room != null else p.global_position.y - data.ai_value(&"shelter_probe_height")
 	return RainZone.is_point_sheltered(get_world_2d(), p.global_position, top_y)
 
 
@@ -491,19 +500,20 @@ func _spawn_gloam_puddle() -> void:
 	puddle.collision_mask = CombatLayers.LAYER_PLAYER_HURTBOX
 	var shape_node: CollisionShape2D = CollisionShape2D.new()
 	var rect: RectangleShape2D = RectangleShape2D.new()
-	rect.size = Vector2(44.0, 10.0)
+	rect.size = data.ai_vec(&"puddle_size")
 	shape_node.shape = rect
 	puddle.add_child(shape_node)
 	var poly: Polygon2D = Polygon2D.new()
 	poly.color = Color("#9a84a0", 0.78)
+	var h: Vector2 = rect.size * 0.5
 	poly.polygon = PackedVector2Array([
-		Vector2(-22.0, -5.0), Vector2(22.0, -5.0), Vector2(22.0, 5.0), Vector2(-22.0, 5.0),
+		Vector2(-h.x, -h.y), Vector2(h.x, -h.y), Vector2(h.x, h.y), Vector2(-h.x, h.y),
 	])
 	puddle.add_child(poly)
-	puddle.position = container.to_local(global_position + Vector2(0.0, data.body_size.y * 0.5 - 3.0))
-	puddle.set_meta("ttl", 2.0)
+	puddle.position = container.to_local(global_position + Vector2(0.0, data.body_size.y * 0.5 + data.ai_value(&"puddle_offset_y")))
+	puddle.set_meta("ttl", data.ai_value(&"puddle_lifetime"))
 	container.add_child(puddle)
-	puddle.activate(DamageInfo.create(1, self, Vector2.UP, 0.0, DamageInfo.Kind.HAZARD, false))
+	puddle.activate(DamageInfo.create(roundi(data.ai_value(&"puddle_damage")), self, Vector2.UP, 0.0, DamageInfo.Kind.HAZARD, false))
 	_puddles.append(puddle)
 
 

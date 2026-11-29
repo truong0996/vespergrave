@@ -28,3 +28,9 @@ const PATH: String = "res://data/tuning/room_tuning.tres"
 @export_group("Rain (03 §5, 05 §1)")
 ## Flame drained per second while Taper stands outside shelter in a `rain` room.
 @export var rain_drain_rate: float = 2.0
+
+@export_group("Votive Altar (03 §7)")
+## Player respawns this many px above the Altar origin.
+@export var altar_respawn_height: float = 13.0
+## How long the "Saved" status (and the Sigil-menu window) stays up after resting (frames).
+@export var altar_saved_display_frames: int = 90

@@ -6,6 +6,8 @@ extends BossBase
 ##  1. Mace Slam: 0.6s telegraph (warm parryable!), 64px slam; P2 spawns 2 unparryable floor waves (200 px/s); punish 0.8s.
 ##  2. Shield Charge: 0.5s purple telegraph (unparryable), charges 300 px/s to wall -> stun 1.0s; P2 charges 2x.
 ##  3. Leap Slam: 0.4s purple telegraph (unparryable), leaps toward player X (0.9s air) -> 48px AoE; punish 0.6s.
+## All numbers live in boss_lychgate_sentinel.tres `ai` (charge speed = swoop_speed); keys are grouped
+## per attack: mace_slam_*, shield_charge_*, leap_*, shockwave_*, plus idle/facing/weight keys.
 
 enum State { IDLE, TELEGRAPH, ACTIVE, PUNISH }
 
@@ -20,7 +22,6 @@ var _lantern: Polygon2D
 
 func _ready() -> void:
 	boss_display_name = "BOSS_LYCHGATE_SENTINEL"
-	stagger_threshold = 20
 	super._ready()
 
 
@@ -46,11 +47,11 @@ func on_staggered() -> void:
 
 func on_stagger_recovered() -> void:
 	visual.scale = Vector2(float(facing), 1.0)
-	_enter_idle(18)
+	_enter_idle(roundi(data.ai_value(&"idle_after_stagger_frames")))
 
 
 func _speed_mult() -> float:
-	return 1.15 if phase >= 2 else 1.0
+	return data.ai_value(&"phase2_speed_mult") if phase >= 2 else 1.0
 
 
 func _scaled_frames(sec: float) -> int:
@@ -72,7 +73,7 @@ func ai_step(delta: float) -> void:
 			velocity.x = 0.0
 			move_and_slide()
 			_state_frames -= 1
-			if current_attack == &"mace_slam" and _state_frames <= 6:
+			if current_attack == &"mace_slam" and in_telegraph_flash(_state_frames):
 				show_telegraph(true, true, Vector2(facing * 24.0, -10.0))
 			if _state_frames <= 0:
 				_begin_active(p)
@@ -84,7 +85,7 @@ func ai_step(delta: float) -> void:
 			move_and_slide()
 			_state_frames -= 1
 			if _state_frames <= 0:
-				_enter_idle(16)
+				_enter_idle(roundi(data.ai_value(&"idle_after_punish_frames")))
 
 
 func _enter_idle(frames: int) -> void:
@@ -94,26 +95,26 @@ func _enter_idle(frames: int) -> void:
 
 func _choose_next_attack(p: Player) -> void:
 	if p != null:
-		var dx: float = p.global_position.x - global_position.x
-		if absf(dx) > 4.0:
-			facing = 1 if dx > 0.0 else -1
-	var dist: float = absf(p.global_position.x - global_position.x) if p != null else 100.0
+		face_toward_x(p.global_position.x, data.ai_value(&"facing_deadzone"))
+	var dist: float = absf(p.global_position.x - global_position.x) if p != null else data.ai_value(&"default_player_dist")
+	var near_mace: bool = dist < data.ai_value(&"mace_slam_near_range")
+	var far_charge: bool = dist >= data.ai_value(&"shield_charge_far_range")
 	var weights: Dictionary = {
-		&"mace_slam": 3.0 if dist < 96.0 else 1.5,
-		&"shield_charge": 2.5 if dist >= 72.0 else 1.0,
-		&"leap_slam": 2.0,
+		&"mace_slam": data.ai_value(&"mace_slam_weight_near") if near_mace else data.ai_value(&"mace_slam_weight_far"),
+		&"shield_charge": data.ai_value(&"shield_charge_weight_far") if far_charge else data.ai_value(&"shield_charge_weight_near"),
+		&"leap_slam": data.ai_value(&"leap_slam_weight"),
 	}
 	current_attack = pick_weighted_attack(weights)
 	ai_state = State.TELEGRAPH
 	match current_attack:
 		&"mace_slam":
-			_state_frames = _scaled_frames(0.6)
+			_state_frames = _scaled_frames(data.ai_value(&"mace_slam_telegraph"))
 		&"shield_charge":
-			_charges_left = 2 if phase >= 2 else 1
-			_state_frames = _scaled_frames(0.5)
+			_charges_left = roundi(data.ai_value(&"shield_charge_count_p2") if phase >= 2 else data.ai_value(&"shield_charge_count_p1"))
+			_state_frames = _scaled_frames(data.ai_value(&"shield_charge_telegraph"))
 			show_telegraph(false, true, Vector2(facing * 14.0, 2.0))
 		&"leap_slam":
-			_state_frames = _scaled_frames(0.4)
+			_state_frames = _scaled_frames(data.ai_value(&"leap_slam_telegraph"))
 			show_telegraph(false, true, Vector2(0.0, 12.0))
 
 
@@ -123,19 +124,20 @@ func _begin_active(p: Player) -> void:
 	var ticks: int = Engine.physics_ticks_per_second
 	match current_attack:
 		&"mace_slam":
-			_state_frames = roundi(0.16 * ticks)
-			_activate_box(Vector2(64.0, 26.0), Vector2(facing * 36.0, 4.0), true)
+			_state_frames = roundi(data.ai_value(&"mace_slam_active_time") * ticks)
+			_activate_box(data.ai_vec(&"mace_slam_hitbox_size"), _facing_offset(&"mace_slam_hitbox_offset"), true)
 			if phase >= 2:
 				_spawn_shockwaves()
 		&"shield_charge":
-			_state_frames = roundi(1.4 * ticks)
-			_activate_box(Vector2(30.0, 36.0), Vector2(facing * 6.0, 0.0), false)
+			_state_frames = roundi(data.ai_value(&"shield_charge_max_time") * ticks)
+			_activate_box(data.ai_vec(&"shield_charge_hitbox_size"), _facing_offset(&"shield_charge_hitbox_offset"), false)
 		&"leap_slam":
 			_leap_aoe_frames = 0
-			var air_time: float = 0.9 / _speed_mult()
-			_state_frames = maxi(roundi(air_time * ticks), 6)
-			var target_x: float = p.global_position.x if p != null else global_position.x + facing * 96.0
-			_leap_vx = clampf((target_x - global_position.x) / air_time, -260.0, 260.0)
+			var air_time: float = data.ai_value(&"leap_air_time") / _speed_mult()
+			_state_frames = maxi(roundi(air_time * ticks), roundi(data.ai_value(&"leap_min_air_frames")))
+			var target_x: float = p.global_position.x if p != null else global_position.x + facing * data.ai_value(&"leap_default_target_x")
+			var max_vx: float = data.ai_value(&"leap_max_speed_x")
+			_leap_vx = clampf((target_x - global_position.x) / air_time, -max_vx, max_vx)
 			velocity.y = -0.5 * data.gravity * air_time
 			velocity.x = _leap_vx
 			attack_hitbox.deactivate()
@@ -150,10 +152,10 @@ func _step_active(delta: float) -> void:
 			_state_frames -= 1
 			if _state_frames <= 0:
 				attack_hitbox.deactivate()
-				_enter_punish(0.8)
+				_enter_punish(data.ai_value(&"mace_slam_punish"))
 		&"shield_charge":
 			apply_gravity(delta)
-			velocity.x = facing * 300.0 * _speed_mult()
+			velocity.x = facing * data.swoop_speed * _speed_mult()
 			move_and_slide()
 			_state_frames -= 1
 			if is_on_wall() or _state_frames <= 0:
@@ -162,10 +164,10 @@ func _step_active(delta: float) -> void:
 				if _charges_left > 0:
 					facing = -facing
 					ai_state = State.TELEGRAPH
-					_state_frames = _scaled_frames(0.5) # 06 §5.1: every charge telegraphs 0.5 s
+					_state_frames = _scaled_frames(data.ai_value(&"shield_charge_telegraph")) # 06 §5.1: every charge telegraphs
 					show_telegraph(false, true, Vector2(facing * 14.0, 2.0))
 				else:
-					_enter_punish(1.0)
+					_enter_punish(data.ai_value(&"shield_charge_punish"))
 		&"leap_slam":
 			if _leap_aoe_frames > 0:
 				apply_gravity(delta)
@@ -174,21 +176,27 @@ func _step_active(delta: float) -> void:
 				_leap_aoe_frames -= 1
 				if _leap_aoe_frames == 0:
 					attack_hitbox.deactivate()
-					_enter_punish(0.6)
+					_enter_punish(data.ai_value(&"leap_slam_punish"))
 				return
 			velocity.x = _leap_vx
 			apply_gravity(delta)
 			move_and_slide()
 			_state_frames -= 1
 			if is_on_floor() and velocity.y >= 0.0:
-				_activate_box(Vector2(48.0, 24.0), Vector2(0.0, 8.0), false)
-				CameraRig.shake_current(get_tree(), 3.0, 0.15)
-				_leap_aoe_frames = 6
+				_activate_box(data.ai_vec(&"leap_aoe_hitbox_size"), _facing_offset(&"leap_aoe_hitbox_offset"), false)
+				CameraRig.shake_current(get_tree(), data.ai_value(&"leap_shake_intensity"), data.ai_value(&"leap_shake_duration"))
+				_leap_aoe_frames = roundi(data.ai_value(&"leap_aoe_frames"))
 
 
 func _enter_punish(sec: float) -> void:
 	ai_state = State.PUNISH
 	_state_frames = _scaled_frames(sec)
+
+
+## ai Vector2 offset `<key>_x/_y` with x mirrored by facing.
+func _facing_offset(key: StringName) -> Vector2:
+	var off: Vector2 = data.ai_vec(key)
+	return Vector2(facing * off.x, off.y)
 
 
 func _activate_box(size: Vector2, offset: Vector2, parryable_flag: bool) -> void:
@@ -203,17 +211,18 @@ func _spawn_shockwaves() -> void:
 	var container: Node = get_parent()
 	if container == null:
 		return
+	var spawn_off: Vector2 = data.ai_vec(&"shockwave_offset")
 	for dir_x: float in [-1.0, 1.0]:
 		var wave: Projectile = Projectile.new()
 		container.add_child(wave)
 		wave.launch(
-			global_position + Vector2(dir_x * 18.0, 12.0),
-			Vector2(dir_x * 200.0, 0.0),
-			1,
+			global_position + Vector2(dir_x * spawn_off.x, spawn_off.y),
+			Vector2(dir_x * data.ai_value(&"shockwave_speed"), 0.0),
+			roundi(data.ai_value(&"shockwave_damage")),
 			self,
 			false,
 			false, # shockwave is unparryable (06 §5.1)
 			0,
-			1.5,
-			Vector2(14.0, 16.0)
+			data.ai_value(&"shockwave_lifetime"),
+			data.ai_vec(&"shockwave_size")
 		)

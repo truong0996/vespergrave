@@ -9,3 +9,7 @@ title_key = "ITEM_SIGIL_GRAVE_SEER_NAME"
 desc_key = "ITEM_SIGIL_GRAVE_SEER_DESC"
 inch_cost = 1
 tint = Color(0.603922, 0.517647, 0.627451, 1)
+flame_per_hit_bonus = 0
+remelt_time_mult = 1.0
+slash_reach_mult = 1.0
+slash_offset_mult = 1.0

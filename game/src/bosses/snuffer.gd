@@ -7,7 +7,9 @@ extends BossBase
 ##  - dash_lunge: quick repositioning dash + parryable lunge
 ##  - snuff_grab: unparryable purple-smoke grab; hitting Taper drains ALL Flame to 0!
 ##  - parry_stance: 0.4s guard; if Taper slashes during guard, Taper is parried/pushed back & Snuffer ripostes!
-## Encounter #1 retreats at <= 50% HP (or if Taper falls, leaves Flicker behind per 05 §5).
+## Encounter #1 retreats at <= ai.retreat_hp_ratio HP (or if Taper falls, leaves Flicker behind per 05 §5).
+## All numbers live in boss_snuffer_1.tres `ai` (lunge speed = swoop_speed); keys grouped per move:
+## combo_*/slash_*, lunge_*, grab_*, stance_*/parry_stance_*, counter_*/riposte_*, plus idle/weights.
 
 signal retreated
 
@@ -26,7 +28,6 @@ var _staff_poly: Polygon2D
 
 func _ready() -> void:
 	boss_display_name = "BOSS_SNUFFER"
-	stagger_threshold = 20
 	super._ready()
 	attack_hitbox.hit_delivered.connect(_on_grab_hit)
 	EventBus.player_died.connect(_on_player_died)
@@ -68,12 +69,12 @@ func _trigger_snuffer_counter() -> void:
 		var push_dir: float = signf(p.global_position.x - global_position.x)
 		if push_dir == 0.0:
 			push_dir = float(facing)
-		p.combat.apply_recoil(push_dir, combat_tuning.clash_knockback_speed * 1.4, 0.14)
+		p.combat.apply_recoil(push_dir, combat_tuning.clash_knockback_speed * data.ai_value(&"counter_recoil_mult"), data.ai_value(&"counter_recoil_time"))
 	EventBus.parry_triggered.emit(false, global_position + Vector2(facing * 10.0, 0.0))
 	# Immediate parryable riposte slash!
 	current_attack = &"riposte"
 	ai_state = State.TELEGRAPH
-	_state_frames = roundi(0.18 * Engine.physics_ticks_per_second)
+	_state_frames = data.ai_frames(&"riposte_telegraph")
 	_staff_poly.color = Color("#ffc857")
 
 
@@ -86,7 +87,7 @@ func on_staggered() -> void:
 
 func _on_hurtbox_hit(info: DamageInfo, hitbox: Hitbox) -> void:
 	super._on_hurtbox_hit(info, hitbox)
-	if not _retreated and encounter_number == 1 and health.current_hp <= health.max_hp / 2:
+	if not _retreated and encounter_number == 1 and float(health.current_hp) <= float(health.max_hp) * data.ai_value(&"retreat_hp_ratio"):
 		_trigger_retreat()
 
 
@@ -129,14 +130,14 @@ func ai_step(delta: float) -> void:
 			if _state_frames <= 0:
 				_staff_poly.color = Color("#a8844a")
 				ai_state = State.IDLE
-				_state_frames = 10
+				_state_frames = roundi(data.ai_value(&"parry_stance_idle_frames"))
 		State.TELEGRAPH:
 			apply_gravity(delta)
 			velocity.x = 0.0
 			move_and_slide()
 			_state_frames -= 1
 			var parryable_move: bool = current_attack in [&"combo_3", &"dash_lunge", &"riposte"]
-			if parryable_move and _state_frames <= 6:
+			if parryable_move and in_telegraph_flash(_state_frames):
 				show_telegraph(true, true, Vector2(facing * 18.0, -2.0))
 			if _state_frames <= 0:
 				_begin_active(p)
@@ -149,39 +150,48 @@ func ai_step(delta: float) -> void:
 			_state_frames -= 1
 			if _state_frames <= 0:
 				ai_state = State.IDLE
-				_state_frames = 12
+				_state_frames = roundi(data.ai_value(&"idle_after_punish_frames"))
 
 
 func _choose_next_attack(p: Player) -> void:
 	if p != null:
-		var dx: float = p.global_position.x - global_position.x
-		if absf(dx) > 4.0:
-			facing = 1 if dx > 0.0 else -1
-	var dist: float = absf(p.global_position.x - global_position.x) if p != null else 80.0
+		face_toward_x(p.global_position.x, data.ai_value(&"facing_deadzone"))
+	var dist: float = absf(p.global_position.x - global_position.x) if p != null else data.ai_value(&"default_player_dist")
 	var weights: Dictionary = {
-		&"combo_3": 3.0 if dist < 90.0 else 1.5,
-		&"dash_lunge": 2.5 if dist >= 70.0 else 1.2,
-		&"snuff_grab": 1.8 if dist < 110.0 else 1.0,
-		&"parry_stance": 1.6 if dist < 80.0 else 0.5,
+		&"combo_3": _near_weight(dist, "combo"),
+		&"dash_lunge": data.ai_value(&"lunge_weight_far") if dist >= data.ai_value(&"lunge_far_range") else data.ai_value(&"lunge_weight_near"),
+		&"snuff_grab": _near_weight(dist, "grab"),
+		&"parry_stance": _near_weight(dist, "stance"),
 	}
 	current_attack = pick_weighted_attack(weights)
-	var ticks: int = Engine.physics_ticks_per_second
 	if current_attack == &"parry_stance":
 		ai_state = State.PARRY_STANCE
 		_did_counter = false
-		_state_frames = roundi(0.4 * ticks)
+		_state_frames = data.ai_frames(&"parry_stance_time")
 		_staff_poly.color = Color("#ffc857")
 		return
 	ai_state = State.TELEGRAPH
 	match current_attack:
 		&"combo_3":
-			_combo_hits_left = 3
-			_state_frames = roundi(0.35 * ticks)
+			_combo_hits_left = roundi(data.ai_value(&"combo_hits"))
+			_state_frames = data.ai_frames(&"combo_telegraph")
 		&"dash_lunge":
-			_state_frames = roundi(0.30 * ticks)
+			_state_frames = data.ai_frames(&"lunge_telegraph")
 		&"snuff_grab":
-			_state_frames = roundi(0.45 * ticks)
+			_state_frames = data.ai_frames(&"grab_telegraph")
 			show_telegraph(false, true, Vector2(facing * 14.0, -2.0))
+
+
+## `<move>_weight_near` when dist < `<move>_near_range`, else `<move>_weight_far`.
+func _near_weight(dist: float, move: String) -> float:
+	var near: bool = dist < data.ai_value(StringName(move + "_near_range"))
+	return data.ai_value(StringName(move + ("_weight_near" if near else "_weight_far")))
+
+
+## ai Vector2 offset `<key>_x/_y` with x mirrored by facing.
+func _facing_offset(key: StringName) -> Vector2:
+	var off: Vector2 = data.ai_vec(key)
+	return Vector2(facing * off.x, off.y)
 
 
 func _begin_active(p: Player) -> void:
@@ -189,24 +199,21 @@ func _begin_active(p: Player) -> void:
 	_staff_poly.color = Color("#a8844a")
 	ai_state = State.ACTIVE
 	contact_hitbox.deactivate()
-	var ticks: int = Engine.physics_ticks_per_second
 	if p != null:
-		var dx: float = p.global_position.x - global_position.x
-		if absf(dx) > 4.0:
-			facing = 1 if dx > 0.0 else -1
+		face_toward_x(p.global_position.x, data.ai_value(&"facing_deadzone"))
 	match current_attack:
 		&"combo_3", &"riposte":
-			_state_frames = roundi(0.12 * ticks)
-			_activate_box(Vector2(34.0, 20.0), Vector2(facing * 20.0, 0.0), true)
-			velocity.x = facing * 90.0
+			_state_frames = data.ai_frames(&"slash_active_time")
+			_activate_box(data.ai_vec(&"slash_hitbox_size"), _facing_offset(&"slash_hitbox_offset"), true)
+			velocity.x = facing * data.ai_value(&"slash_step_speed")
 		&"dash_lunge":
-			_state_frames = roundi(0.20 * ticks)
-			_activate_box(Vector2(36.0, 22.0), Vector2(facing * 18.0, 0.0), true)
+			_state_frames = data.ai_frames(&"lunge_active_time")
+			_activate_box(data.ai_vec(&"lunge_hitbox_size"), _facing_offset(&"lunge_hitbox_offset"), true)
 			velocity.x = facing * data.swoop_speed
 		&"snuff_grab":
-			_state_frames = roundi(0.22 * ticks)
-			_activate_box(Vector2(24.0, 24.0), Vector2(facing * 14.0, 0.0), false)
-			velocity.x = facing * 220.0
+			_state_frames = data.ai_frames(&"grab_active_time")
+			_activate_box(data.ai_vec(&"grab_hitbox_size"), _facing_offset(&"grab_hitbox_offset"), false)
+			velocity.x = facing * data.ai_value(&"grab_speed")
 
 
 func _step_active(delta: float) -> void:
@@ -221,10 +228,10 @@ func _step_active(delta: float) -> void:
 			_combo_hits_left -= 1
 			if _combo_hits_left > 0:
 				ai_state = State.TELEGRAPH
-				_state_frames = roundi(0.18 * Engine.physics_ticks_per_second)
+				_state_frames = data.ai_frames(&"combo_next_telegraph")
 				return
 		ai_state = State.PUNISH
-		_state_frames = roundi(0.5 * Engine.physics_ticks_per_second)
+		_state_frames = data.ai_frames(&"punish_time")
 
 
 func _on_grab_hit(hurtbox_hit: Hurtbox, _info: DamageInfo) -> void:

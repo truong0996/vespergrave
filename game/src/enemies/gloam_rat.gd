@@ -1,7 +1,9 @@
 class_name GloamRat
 extends EnemyBase
 ## Gloam Rat / Chuột U (`gloam_rat`, 06 §2):
-## Swarm (4 HP, 1 hit): small fast rodent (95 px/s) that scurries toward Taper and hops obstacles.
+## Swarm (4 HP, 1 hit): small fast rodent (move_speed) that scurries toward Taper and hops obstacles.
+## ai keys (gloam_rat.tres): facing_deadzone, hop_velocity, swarm_size, swarm_spacing
+## (the last two are read by EntityFactory when spawning a swarm marker).
 
 
 func _build_visuals() -> void:
@@ -18,12 +20,10 @@ func ai_step(delta: float) -> void:
 	apply_gravity(delta)
 	var p: Player = _find_player()
 	if p != null and global_position.distance_to(p.global_position) <= data.detect_range:
-		var dx: float = p.global_position.x - global_position.x
-		if absf(dx) > 4.0:
-			facing = 1 if dx > 0.0 else -1
-	elif is_on_wall() or is_ledge_ahead(data.body_size.x * 0.5 + 3.0):
+		face_toward_x(p.global_position.x, data.ai_value(&"facing_deadzone"))
+	elif is_on_wall() or is_ledge_ahead_of_body():
 		facing = -facing
 	if is_on_wall() and is_on_floor():
-		velocity.y = -180.0
+		velocity.y = data.ai_value(&"hop_velocity")
 	velocity.x = facing * data.move_speed
 	move_and_slide()

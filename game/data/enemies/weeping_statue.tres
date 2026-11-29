@@ -21,3 +21,18 @@ gravity = 1100.0
 max_fall_speed = 360.0
 light_knockback_speed = 100.0
 light_knockback_time = 0.08
+ledge_probe_margin = 4.0
+ai = Dictionary[StringName, float]({
+&"telegraph_facing_deadzone": 2.0,
+&"stalk_facing_deadzone": 6.0,
+&"swipe_trigger_range_x": 34.0,
+&"swipe_trigger_range_y": 28.0,
+&"swipe_time": 0.14,
+&"swipe_hitbox_size_x": 24.0,
+&"swipe_hitbox_size_y": 22.0,
+&"swipe_hitbox_offset_x": 14.0,
+&"swipe_hitbox_offset_y": -2.0,
+&"swipe_cooldown": 1.1,
+&"parried_swipe_cooldown": 0.5,
+&"interrupted_swipe_cooldown": 0.6
+})

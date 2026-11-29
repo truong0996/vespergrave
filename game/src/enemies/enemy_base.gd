@@ -63,7 +63,8 @@ func _setup_components() -> void:
 	hurtbox.collision_mask = CombatLayers.LAYER_PLAYER_HITBOX
 	var hurt_shape: CollisionShape2D = CollisionShape2D.new()
 	var hurt_rect: RectangleShape2D = RectangleShape2D.new()
-	hurt_rect.size = data.body_size + Vector2(2.0, 2.0)
+	var pad: float = combat_tuning.enemy_hurtbox_padding
+	hurt_rect.size = data.body_size + Vector2(pad, pad)
 	hurt_shape.shape = hurt_rect
 	hurtbox.add_child(hurt_shape)
 	add_child(hurtbox)
@@ -78,7 +79,9 @@ func _setup_components() -> void:
 	contact_hitbox.add_to_group(&"debug_enemy_hitbox")
 	var cshape: CollisionShape2D = CollisionShape2D.new()
 	var crect: RectangleShape2D = RectangleShape2D.new()
-	crect.size = Vector2(maxf(data.body_size.x - 2.0, 4.0), maxf(data.body_size.y - 2.0, 4.0))
+	var inset: float = combat_tuning.enemy_contact_hitbox_inset
+	var min_side: float = combat_tuning.enemy_contact_hitbox_min
+	crect.size = Vector2(maxf(data.body_size.x - inset, min_side), maxf(data.body_size.y - inset, min_side))
 	cshape.shape = crect
 	contact_hitbox.add_child(cshape)
 	add_child(contact_hitbox)
@@ -185,7 +188,7 @@ func on_parried(duration_sec: float, slash_dir: Vector2) -> void:
 	show_telegraph(true, false)
 	var ticks: int = Engine.physics_ticks_per_second
 	stun_frames = maxi(roundi(duration_sec * ticks), 1)
-	_apply_knockback(slash_dir.x, 90.0, 0.10)
+	_apply_knockback(slash_dir.x, combat_tuning.enemy_parry_knockback_speed, combat_tuning.enemy_parry_knockback_duration)
 	on_stunned()
 
 
@@ -202,6 +205,23 @@ func on_stunned() -> void:
 
 func on_attack_interrupted() -> void:
 	pass
+
+
+## True during the last `enemy_telegraph_flash_frames` of a telegraph (03 §3.2 warm/purple flash).
+func in_telegraph_flash(frames_left: int) -> bool:
+	return frames_left <= combat_tuning.enemy_telegraph_flash_frames
+
+
+## Probes for a ledge just past the body edge (`body_size.x / 2 + data.ledge_probe_margin`).
+func is_ledge_ahead_of_body() -> bool:
+	return is_ledge_ahead(data.body_size.x * 0.5 + data.ledge_probe_margin)
+
+
+## Turns toward `target_x` unless it is within `deadzone` px (avoids jitter when overlapping).
+func face_toward_x(target_x: float, deadzone: float) -> void:
+	var dx: float = target_x - global_position.x
+	if absf(dx) > deadzone:
+		facing = 1 if dx > 0.0 else -1
 
 
 func show_telegraph(parryable: bool, active: bool, offset: Vector2 = Vector2.ZERO) -> void:
@@ -299,16 +319,28 @@ func _spawn_obols() -> void:
 	var container: Node = get_parent()
 	if container == null or data.obol_reward <= 0:
 		return
-	var remaining: int = data.obol_reward
-	var chunks: Array[int] = []
-	while remaining > 0:
-		var chunk: int = 10 if remaining >= 20 else (5 if remaining >= 10 else 1)
-		chunks.append(chunk)
-		remaining -= chunk
+	var ct: CombatTuning = combat_tuning
+	var chunks: Array[int] = split_obol_reward(data.obol_reward, ct)
 	for i: int in chunks.size():
 		var coin: ObolDrop = ObolDrop.new()
 		coin.value = chunks[i]
-		coin.global_position = global_position + Vector2(0.0, -4.0)
-		var spread: float = (float(i) - float(chunks.size() - 1) * 0.5) * 32.0
-		coin.velocity = Vector2(spread, -140.0 - float((i % 2) * 30))
+		coin.global_position = global_position + ct.obol_spawn_offset
+		var spread: float = (float(i) - float(chunks.size() - 1) * 0.5) * ct.obol_spread_x
+		coin.velocity = Vector2(spread, -ct.obol_pop_speed - float(i % 2) * ct.obol_pop_stagger)
 		container.call_deferred(&"add_child", coin)
+
+
+## Greedy split of an Obol reward into coin chunks using CombatTuning chunk values/thresholds.
+static func split_obol_reward(reward: int, ct: CombatTuning) -> Array[int]:
+	var chunks: Array[int] = []
+	var remaining: int = reward
+	while remaining > 0:
+		var chunk: int = remaining # fallback if no threshold matches (misconfigured data)
+		for j: int in mini(ct.obol_chunk_values.size(), ct.obol_chunk_thresholds.size()):
+			if remaining >= ct.obol_chunk_thresholds[j]:
+				chunk = ct.obol_chunk_values[j]
+				break
+		chunk = clampi(chunk, 1, remaining)
+		chunks.append(chunk)
+		remaining -= chunk
+	return chunks

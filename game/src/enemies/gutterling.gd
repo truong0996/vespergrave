@@ -1,7 +1,7 @@
 class_name Gutterling
 extends EnemyBase
 ## Gutterling / Nến Rỉ (`gutterling`, 06 §2):
-## Melting candle walker (8 HP, 40 px/s) that turns at walls/ledges and leaves fading wax drops.
+## Melting candle walker (max_hp, move_speed) that turns at walls/ledges and leaves fading wax drops.
 
 const TRAIL_INTERVAL_FRAMES: int = 18
 var _trail_timer: int = 0
@@ -39,7 +39,7 @@ func ai_step(delta: float) -> void:
 	if sprite_node != null:
 		sprite_node.frame = (_anim_frames / 7) % 4
 	apply_gravity(delta)
-	if is_on_wall() or is_ledge_ahead(data.body_size.x * 0.5 + 4.0):
+	if is_on_wall() or is_ledge_ahead_of_body():
 		facing = -facing
 	velocity.x = facing * data.move_speed
 	move_and_slide()

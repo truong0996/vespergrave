@@ -9,3 +9,7 @@ title_key = "ITEM_SIGIL_QUICK_MELT_NAME"
 desc_key = "ITEM_SIGIL_QUICK_MELT_DESC"
 inch_cost = 2
 tint = Color(0.94902, 0.917647, 0.839216, 1)
+flame_per_hit_bonus = 0
+remelt_time_mult = 0.65
+slash_reach_mult = 1.0
+slash_offset_mult = 1.0

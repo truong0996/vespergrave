@@ -6,6 +6,8 @@ extends EnemyBase
 ## - Phases by HP% + weighted attack selection (never repeats > 2x)
 ## - Stagger accumulation (+damage, +25 on Perfect Parry) -> 1.5s vulnerable kneel
 ## - Bottom-center BossHpBar
+## Shared ai keys every boss .tres must define: stagger_threshold, stagger_duration, intro_duration,
+## intro_repeat_duration, phase2_hp_ratio (bosses with more phases add their own thresholds).
 
 signal phase_changed(new_phase: int)
 signal staggered
@@ -13,10 +15,12 @@ signal boss_defeated(boss_id: String)
 
 ## strings.csv key (BOSS_*), shown on the HP bar.
 @export var boss_display_name: String = "BOSS_UNKNOWN"
-@export var stagger_threshold: int = 20
-@export var stagger_duration: float = 1.5
-@export var intro_duration: float = 1.0
-@export var intro_repeat_duration: float = 0.25
+
+## Loaded from `data.ai` in _ready() (stagger_threshold / stagger_duration / intro_*).
+var stagger_threshold: int = 0
+var stagger_duration: float = 0.0
+var intro_duration: float = 0.0
+var intro_repeat_duration: float = 0.0
 
 var phase: int = 1
 var stagger_damage: int = 0
@@ -36,6 +40,10 @@ func _ready() -> void:
 		queue_free()
 		return
 	super._ready()
+	stagger_threshold = roundi(data.ai_value(&"stagger_threshold"))
+	stagger_duration = data.ai_value(&"stagger_duration")
+	intro_duration = data.ai_value(&"intro_duration")
+	intro_repeat_duration = data.ai_value(&"intro_repeat_duration")
 	add_to_group(&"bosses")
 	_start_intro()
 	_lock_arena()
@@ -139,8 +147,7 @@ func _on_hurtbox_hit(info: DamageInfo, hitbox: Hitbox) -> void:
 func on_parried(_duration_sec: float, _slash_dir: Vector2) -> void:
 	attack_hitbox.deactivate()
 	show_telegraph(true, false)
-	var bonus: int = combat_tuning.parry_boss_stagger if combat_tuning != null else 25
-	_add_stagger(bonus)
+	_add_stagger(combat_tuning.parry_boss_stagger)
 	if _hp_bar != null:
 		_hp_bar.update_values(health.current_hp, stagger_damage)
 	on_attack_interrupted()
@@ -170,7 +177,7 @@ func _check_phase_transition() -> void:
 
 ## Override in subclasses for 2/3-phase thresholds.
 func desired_phase_for_ratio(hp_ratio: float) -> int:
-	return 2 if hp_ratio <= 0.5 else 1
+	return 2 if hp_ratio <= data.ai_value(&"phase2_hp_ratio") else 1
 
 
 func on_phase_entered(_new_phase: int) -> void:

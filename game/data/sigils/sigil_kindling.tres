@@ -9,3 +9,7 @@ title_key = "ITEM_SIGIL_KINDLING_NAME"
 desc_key = "ITEM_SIGIL_KINDLING_DESC"
 inch_cost = 2
 tint = Color(0.941176, 0.541176, 0.172549, 1)
+flame_per_hit_bonus = 4
+remelt_time_mult = 1.0
+slash_reach_mult = 1.0
+slash_offset_mult = 1.0

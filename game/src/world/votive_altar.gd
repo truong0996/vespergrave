@@ -27,7 +27,11 @@ func _ready() -> void:
 
 
 func get_respawn_position() -> Vector2:
-	return global_position - Vector2(0.0, 13.0)
+	return global_position - Vector2(0.0, _room_tuning().altar_respawn_height)
+
+
+static func _room_tuning() -> RoomTuning:
+	return load(RoomTuning.PATH) as RoomTuning
 
 
 func interact(player: Player = null) -> void:
@@ -41,7 +45,7 @@ func interact(player: Player = null) -> void:
 	GameState.session_kills.clear()
 	GameState.respawn = {"room_id": room_id, "altar_id": altar_id}
 	SaveSystem.save_slot()
-	_status_frames = 90
+	_status_frames = _room_tuning().altar_saved_display_frames
 	_refresh_visual()
 	EventBus.altar_rested.emit(room_id, altar_id)
 	rested.emit(room_id, altar_id)

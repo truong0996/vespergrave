@@ -21,3 +21,20 @@ gravity = 1100.0
 max_fall_speed = 360.0
 light_knockback_speed = 120.0
 light_knockback_time = 0.1
+ledge_probe_margin = 4.0
+ai = Dictionary[StringName, float]({
+&"retreat_range": 56.0,
+&"facing_deadzone": 4.0,
+&"cooldown_time": 1.2,
+&"ember_gravity": 420.0,
+&"ember_up_velocity": -175.0,
+&"ember_min_flight_time": 0.4,
+&"ember_max_speed_x": 220.0,
+&"ember_min_speed_x": 60.0,
+&"ember_fallback_speed_x": 90.0,
+&"ember_spawn_offset_x": 8.0,
+&"ember_spawn_offset_y": -6.0,
+&"ember_lifetime": 2.0,
+&"ember_size_x": 8.0,
+&"ember_size_y": 8.0
+})

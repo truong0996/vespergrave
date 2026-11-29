@@ -2,7 +2,8 @@ class_name CoffinCrawler
 extends EnemyBase
 ## Coffin Crawler / Quan Tài Bò (`coffin_crawler`, 06 §2):
 ## Charger (16 HP): sees player -> lid cracks & shakes 0.45 s (unparryable purple telegraph)
-## -> charges at 240 px/s; hitting a wall flips lid open and stuns for 0.8 s (punish window).
+## -> charges at swoop_speed; hitting a wall flips lid open and stuns for stun_duration (punish window).
+## ai keys (coffin_crawler.tres): detect_vertical_range, charge_time, charge_cooldown.
 
 enum State { PATROL, TELEGRAPH, CHARGE, STUNNED }
 
@@ -28,7 +29,7 @@ func ai_step(delta: float) -> void:
 
 	match ai_state:
 		State.PATROL:
-			if is_on_wall() or is_ledge_ahead(data.body_size.x * 0.5 + 4.0):
+			if is_on_wall() or is_ledge_ahead_of_body():
 				facing = -facing
 			velocity.x = facing * data.move_speed
 			move_and_slide()
@@ -36,7 +37,7 @@ func ai_step(delta: float) -> void:
 			if p != null and _cooldown_frames == 0:
 				var dx: float = p.global_position.x - global_position.x
 				var dy: float = absf(p.global_position.y - global_position.y)
-				if absf(dx) <= data.detect_range and dy <= 32.0:
+				if absf(dx) <= data.detect_range and dy <= data.ai_value(&"detect_vertical_range"):
 					facing = 1 if dx >= 0.0 else -1
 					ai_state = State.TELEGRAPH
 					_state_frames = maxi(roundi(data.telegraph_time * ticks), 1)
@@ -50,7 +51,7 @@ func ai_step(delta: float) -> void:
 				body_poly.position.x = 0.0
 				show_telegraph(false, false)
 				ai_state = State.CHARGE
-				_state_frames = roundi(0.75 * ticks)
+				_state_frames = data.ai_frames(&"charge_time")
 				var info: DamageInfo = DamageInfo.create(data.attack_damage, self, Vector2(float(facing), 0.0), 0.0, DamageInfo.Kind.SLASH, false)
 				attack_hitbox.activate(info)
 		State.CHARGE:
@@ -61,15 +62,15 @@ func ai_step(delta: float) -> void:
 				attack_hitbox.deactivate()
 				ai_state = State.STUNNED
 				_state_frames = maxi(roundi(data.stun_duration * ticks), 1)
-			elif _state_frames <= 0 or is_ledge_ahead(data.body_size.x * 0.5 + 4.0):
+			elif _state_frames <= 0 or is_ledge_ahead_of_body():
 				attack_hitbox.deactivate()
 				ai_state = State.PATROL
-				_cooldown_frames = roundi(0.8 * ticks)
+				_cooldown_frames = data.ai_frames(&"charge_cooldown")
 		State.STUNNED:
 			velocity.x = 0.0
 			move_and_slide()
 			_state_frames -= 1
 			if _state_frames <= 0:
 				ai_state = State.PATROL
-				_cooldown_frames = roundi(0.8 * ticks)
+				_cooldown_frames = data.ai_frames(&"charge_cooldown")
 				facing = -facing

@@ -68,6 +68,43 @@ const PATH: String = "res://data/tuning/combat_tuning.tres"
 @export var ember_shot_lifetime: float = 1.2
 @export var ember_shot_size: Vector2 = Vector2(14.0, 10.0)
 
+@export_group("Enemy Reactions (03 §3.2, §3.3)")
+## Warm/purple telegraph flash shown this many frames before an enemy attack turns active (~0.10 s).
+@export var enemy_telegraph_flash_frames: int = 6
+@export var enemy_parry_knockback_speed: float = 90.0
+@export var enemy_parry_knockback_duration: float = 0.10
+## Enemy hurtbox = body_size + padding; contact hitbox = body_size - inset (never below min).
+@export var enemy_hurtbox_padding: float = 2.0
+@export var enemy_contact_hitbox_inset: float = 2.0
+@export var enemy_contact_hitbox_min: float = 4.0
+
+@export_group("Obol Drops (03 §3.3, §8)")
+## Reward is split greedily: chunk value[i] is used while remaining >= threshold[i].
+@export var obol_chunk_values: PackedInt32Array = PackedInt32Array([10, 5, 1])
+@export var obol_chunk_thresholds: PackedInt32Array = PackedInt32Array([20, 10, 1])
+@export var obol_spawn_offset: Vector2 = Vector2(0.0, -4.0)
+@export var obol_spread_x: float = 32.0
+@export var obol_pop_speed: float = 140.0
+## Every other coin pops this much faster for a staggered fountain.
+@export var obol_pop_stagger: float = 30.0
+@export var obol_magnet_radius: float = 72.0
+@export var obol_magnet_speed: float = 240.0
+@export var obol_magnet_delay_frames: int = 18
+@export var obol_pickup_grace_frames: int = 6
+@export var obol_gravity: float = 900.0
+@export var obol_max_fall_speed: float = 320.0
+@export var obol_floor_friction: float = 400.0
+@export var obol_body_size: Vector2 = Vector2(6.0, 6.0)
+@export var obol_pickup_size: Vector2 = Vector2(14.0, 14.0)
+
+@export_group("Projectiles (03 §3.2)")
+@export var projectile_knockback: float = 80.0
+@export var projectile_default_lifetime: float = 1.2
+@export var projectile_default_size: Vector2 = Vector2(14.0, 10.0)
+@export var projectile_deflect_min_speed: float = 180.0
+@export var projectile_deflect_min_lifetime: float = 1.2
+@export var projectile_deflect_knockback: float = 120.0
+
 
 func pricket_damage(level: int) -> int:
 	if pricket_damages.is_empty():

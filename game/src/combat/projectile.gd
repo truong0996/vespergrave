@@ -7,7 +7,7 @@ var velocity: Vector2 = Vector2.ZERO
 var arc_gravity: float = 0.0
 var pierce_left: int = 0 ## 0 = despawns on 1st hit, >0 = pierces N enemies, <0 = infinite
 var is_player_projectile: bool = true
-var frames_left: int = 72
+var frames_left: int = 0 ## Set by launch(); only counts down while active.
 var _visual: Polygon2D = null
 var _shape_node: CollisionShape2D = null
 
@@ -25,9 +25,14 @@ func launch(
 	player_side: bool,
 	p_parryable: bool = false,
 	p_pierce: int = 0,
-	p_lifetime: float = 1.2,
-	size: Vector2 = Vector2(14.0, 10.0)
+	p_lifetime: float = -1.0, ## < 0 = CombatTuning.projectile_default_lifetime
+	size: Vector2 = Vector2.ZERO ## ZERO = CombatTuning.projectile_default_size
 ) -> void:
+	var ct: CombatTuning = _tuning()
+	if p_lifetime < 0.0:
+		p_lifetime = ct.projectile_default_lifetime
+	if size == Vector2.ZERO:
+		size = ct.projectile_default_size
 	global_position = pos
 	velocity = vel
 	pierce_left = p_pierce
@@ -38,7 +43,7 @@ func launch(
 	_ensure_nodes(size)
 	_apply_side_layers()
 	_update_color(p_parryable)
-	var info: DamageInfo = DamageInfo.create(p_damage, p_source, vel, 80.0, DamageInfo.Kind.SPELL, p_parryable)
+	var info: DamageInfo = DamageInfo.create(p_damage, p_source, vel, ct.projectile_knockback, DamageInfo.Kind.SPELL, p_parryable)
 	activate(info)
 
 
@@ -47,16 +52,21 @@ func deflect(new_dir: Vector2, damage_mult: int = 2) -> void:
 	if is_player_projectile:
 		return
 	is_player_projectile = true
+	var ct: CombatTuning = _tuning()
 	var dir: Vector2 = new_dir.normalized() if new_dir.length_squared() > 0.0 else -velocity.normalized()
 	if dir.length_squared() == 0.0:
 		dir = Vector2.RIGHT
-	velocity = dir * maxf(velocity.length(), 180.0)
+	velocity = dir * maxf(velocity.length(), ct.projectile_deflect_min_speed)
 	_apply_side_layers()
 	_update_color(false)
 	var base_amount: int = damage_info.amount if damage_info != null else 1
 	var boosted: int = base_amount * maxi(damage_mult, 1)
-	frames_left = maxi(frames_left, roundi(1.2 * Engine.physics_ticks_per_second))
-	activate(DamageInfo.create(boosted, self, velocity, 120.0, DamageInfo.Kind.SPELL, false))
+	frames_left = maxi(frames_left, roundi(ct.projectile_deflect_min_lifetime * Engine.physics_ticks_per_second))
+	activate(DamageInfo.create(boosted, self, velocity, ct.projectile_deflect_knockback, DamageInfo.Kind.SPELL, false))
+
+
+static func _tuning() -> CombatTuning:
+	return load(CombatTuning.PATH) as CombatTuning
 
 
 func _physics_process(delta: float) -> void:

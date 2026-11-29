@@ -4,6 +4,8 @@ extends EnemyBase
 ## Shielded (12 HP): carries a bronze reliquary box in front (`facing`).
 ## Frontal horizontal hits are blocked; vulnerable from behind and from above (pogo works!).
 ## Performs a close-range unparryable slam (purple Gloam telegraph 03 §3.2).
+## ai keys (pilgrim.tres): facing_deadzone, turn_cooldown, slam_trigger_range_x/_y, slam_time,
+## slam_hitbox_size_x/_y, slam_hitbox_offset_x/_y, recover_time.
 
 enum State { PATROL, TELEGRAPH, SLAM, RECOVER }
 
@@ -47,14 +49,15 @@ func ai_step(delta: float) -> void:
 			var p: Player = _find_player()
 			if p != null and global_position.distance_to(p.global_position) <= data.detect_range:
 				var dx: float = p.global_position.x - global_position.x
-				if absf(dx) > 6.0 and signf(dx) != float(facing) and _turn_cooldown == 0:
+				if absf(dx) > data.ai_value(&"facing_deadzone") and signf(dx) != float(facing) and _turn_cooldown == 0:
 					facing = 1 if dx > 0.0 else -1
-					_turn_cooldown = roundi(0.8 * ticks) # slow turn so Taper can dash/jump behind
-				if absf(dx) <= 34.0 and absf(p.global_position.y - global_position.y) <= 28.0:
+					_turn_cooldown = data.ai_frames(&"turn_cooldown") # slow turn so Taper can dash/jump behind
+				var trigger: Vector2 = data.ai_vec(&"slam_trigger_range")
+				if absf(dx) <= trigger.x and absf(p.global_position.y - global_position.y) <= trigger.y:
 					_enter_telegraph(ticks)
 					move_and_slide()
 					return
-			if is_on_wall() or is_ledge_ahead(data.body_size.x * 0.5 + 4.0):
+			if is_on_wall() or is_ledge_ahead_of_body():
 				facing = -facing
 			velocity.x = facing * data.move_speed
 			move_and_slide()
@@ -71,7 +74,7 @@ func ai_step(delta: float) -> void:
 			if _state_frames <= 0:
 				attack_hitbox.deactivate()
 				ai_state = State.RECOVER
-				_state_frames = roundi(0.6 * ticks)
+				_state_frames = data.ai_frames(&"recover_time")
 		State.RECOVER:
 			velocity.x = 0.0
 			move_and_slide()
@@ -90,11 +93,12 @@ func _enter_telegraph(ticks: int) -> void:
 func _enter_slam(ticks: int) -> void:
 	show_telegraph(false, false)
 	ai_state = State.SLAM
-	_state_frames = roundi(0.15 * ticks)
+	_state_frames = roundi(data.ai_value(&"slam_time") * ticks)
 	var ashape: CollisionShape2D = attack_hitbox.get_node("CollisionShape2D") as CollisionShape2D
 	var arect: RectangleShape2D = ashape.shape as RectangleShape2D
-	arect.size = Vector2(24.0, 24.0)
-	attack_hitbox.position = Vector2(facing * 14.0, 0.0)
+	arect.size = data.ai_vec(&"slam_hitbox_size")
+	var hit_off: Vector2 = data.ai_vec(&"slam_hitbox_offset")
+	attack_hitbox.position = Vector2(facing * hit_off.x, hit_off.y)
 	var dmg: int = data.attack_damage if data.attack_damage > 0 else 1
 	var info: DamageInfo = DamageInfo.create(dmg, self, Vector2(float(facing), 0.0), 0.0, DamageInfo.Kind.SLASH, false)
 	attack_hitbox.activate(info)

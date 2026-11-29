@@ -13,7 +13,7 @@ move_speed = 55.0
 detect_range = 120.0
 telegraph_time = 0.5
 swoop_speed = 260.0
-stun_duration = 1.0
+stun_duration = 0.3
 body_size = Vector2(16, 12)
 knockback_resist = 0.0
 has_gravity = false
@@ -21,3 +21,12 @@ gravity = 0.0
 max_fall_speed = 0.0
 light_knockback_speed = 120.0
 light_knockback_time = 0.1
+ledge_probe_margin = 4.0
+ai = Dictionary[StringName, float]({
+&"hover_frequency": 3.5,
+&"hover_amplitude": 6.0,
+&"hover_follow_gain": 6.0,
+&"swoop_time": 0.45,
+&"recover_time": 0.45,
+&"recover_deceleration": 400.0
+})

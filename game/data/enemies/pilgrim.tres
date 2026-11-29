@@ -21,3 +21,16 @@ gravity = 1100.0
 max_fall_speed = 360.0
 light_knockback_speed = 120.0
 light_knockback_time = 0.1
+ledge_probe_margin = 4.0
+ai = Dictionary[StringName, float]({
+&"facing_deadzone": 6.0,
+&"turn_cooldown": 0.8,
+&"slam_trigger_range_x": 34.0,
+&"slam_trigger_range_y": 28.0,
+&"slam_time": 0.15,
+&"slam_hitbox_size_x": 24.0,
+&"slam_hitbox_size_y": 24.0,
+&"slam_hitbox_offset_x": 14.0,
+&"slam_hitbox_offset_y": 0.0,
+&"recover_time": 0.6
+})

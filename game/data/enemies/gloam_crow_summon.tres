@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://src/enemies/enemy_data.gd" id="1_ed"]
+
+[resource]
+script = ExtResource("1_ed")
+enemy_id = "gloam_crow_summon"
+max_hp = 1
+contact_damage = 1
+attack_damage = 1
+obol_reward = 0
+move_speed = 90.0
+detect_range = 900.0
+telegraph_time = 0.25
+swoop_speed = 235.0
+stun_duration = 0.3
+body_size = Vector2(14, 12)
+knockback_resist = 0.0
+has_gravity = false
+gravity = 1100.0
+max_fall_speed = 360.0
+light_knockback_speed = 120.0
+light_knockback_time = 0.1
+ledge_probe_margin = 4.0
+ai = Dictionary[StringName, float]({
+&"hover_frequency": 3.5,
+&"hover_amplitude": 6.0,
+&"hover_follow_gain": 6.0,
+&"swoop_time": 0.45,
+&"recover_time": 0.45,
+&"recover_deceleration": 400.0
+})
