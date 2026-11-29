@@ -47,4 +47,8 @@ UI_INCH_UNIT,Inch,Tấc
 UI_EQUIP,Carve,Khắc
 UI_UNEQUIP,Remove,Gỡ
 UI_NO_SIGILS,No Sigils carved yet.,Chưa có Ấn Khắc nào.
+UI_MAP_TITLE,CHARCOAL MAP,BẢN ĐỒ THAN
+UI_PIN,Place Pin [P],Đặt Ghim [P]
+UI_UNPIN,Remove Pin [P],Gỡ Ghim [P]
+UI_MAP_HINT,Gold: Taper | Orange: Altar | Purple: Boss | Cyan: Barge | [Tab/Esc] Close,Vàng: Taper | Cam: Bàn Thờ | Tím: Boss | Xanh: Thuyền | [Tab/Esc] Đóng
 

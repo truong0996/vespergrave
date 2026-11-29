@@ -78,7 +78,7 @@
 - [x] NPC + dialogue box (Sexton, Grout, Charcoal Scribe, Engraver); string table EN/VN — `data/strings/strings.csv` (EN/VN), `src/ui/dialogue_box.gd`, `src/world/npc_actor.gd`, `tests/unit/test_npc_and_dialogue.gd` (2/2 pass, 26 asserts) (2026-11-29)
 - [x] Shop (Sigil, bản đồ, Wax Shard) — `ShopItemData`/`ShopCatalog` (`data/shops/npc_{sexton,engraver,scribe}.tres`), `ShopMenu`, tích hợp `DialogueBox`, `GameState.{spend_obol,grant_wax_shard,grant_region_map}`, `tests/unit/test_shop.gd` (1/1 pass, 31 asserts) (2026-11-29)
 - [x] Sigil: 4 cái, 3 Inch, menu khắc ở Altar — `SigilData` + 4 `.tres` (`sigil_{kindling,quick_melt,long_spike,grave_seer}`), không overcharm (3 Inch), `SigilMenu` mở tại `VotiveAltar`, hiệu ứng thật trong `PlayerCombat`/`Remelt`/`BreakableWall`, `tests/unit/test_sigils.gd` (2/2 pass, 20 asserts) (2026-11-29)
-- [ ] Bản đồ: mua map R0/R1, phòng đã qua tự hiện, vị trí người chơi, pin
+- [x] Bản đồ: mua map R0/R1, phòng đã qua tự hiện, vị trí người chơi, pin — `MapLayout` (28 ô R0+R1), `MapOverlay` (`Tab`, sketch vs bản mua đủ nối cửa, vị trí Taper + Remnant + Altar/Boss/NPC/Barge + gợi ý `Grave-Seer` + custom Pin `[P]`), `tests/unit/test_map.gd` (2/2 pass, 45 asserts) (2026-11-29)
 - [ ] Funeral Barge (R1 ↔ hub)
 - [ ] Tường giả, 2 Wax Shard, 1 Beeswax Ring
 - [ ] `validate_map.gd`: không softlock, door hợp lệ

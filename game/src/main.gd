@@ -11,6 +11,7 @@ var _player: Player = null
 var _camera: CameraRig = null
 var _hud: CombatHud = null
 var _pause_menu: PauseMenu = null
+var _map_overlay: MapOverlay = null
 var _title_menu: TitleMenu = null
 
 
@@ -49,6 +50,8 @@ func _start_world(room_id: String, door_id: String, use_respawn: bool) -> void:
 	_pause_menu = PauseMenu.new()
 	_pause_menu.return_to_title_requested.connect(_show_title_menu)
 	add_child(_pause_menu)
+	_map_overlay = MapOverlay.new()
+	add_child(_map_overlay)
 	RoomManager.setup(self, _player, _camera)
 	if use_respawn:
 		RoomManager.start_at_respawn(default_room)
@@ -73,3 +76,6 @@ func _teardown_world() -> void:
 	if _pause_menu != null:
 		_pause_menu.queue_free()
 		_pause_menu = null
+	if _map_overlay != null:
+		_map_overlay.queue_free()
+		_map_overlay = null

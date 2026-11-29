@@ -229,3 +229,5 @@
 **Việc tiếp theo:** M4 Task 10 — Sigil: 4 cái, 3 Inch, menu khắc ở Altar.
 **Đã làm (M4 Task 10 — Sigils & Altar Menu):** `SigilData` + 4 `.tres` (`sigil_{kindling,quick_melt,long_spike,grave_seer}`), quản lý Inch (tối đa `GameState.inches`, không overcharm), `SigilMenu` (`src/ui/sigil_menu.gd`) gắn vào `VotiveAltar`, hiệu ứng gameplay đầy đủ (`+4 Flame`, Remelt `0.65×`, Slash `1.25×`, Grave-Seer rung nhẹ gần `BreakableWall`). `test_sigils.gd` **2/2 pass** (20 asserts). Quyết định **D-049**.
 **Việc tiếp theo:** M4 Task 11 — Bản đồ (mua map R0/R1, phòng đã qua tự hiện, vị trí người chơi, pin).
+**Đã làm (M4 Task 11 — Bản đồ):** `MapLayout` (`src/ui/map_layout.gd`, 28 ô R0+R1) + `MapOverlay` (`src/ui/map_overlay.gd`, `Tab`, gắn vào `main.gd`): bản phác vs bản mua đủ vùng R0/R1, vị trí Taper luôn hiện, icon Altar/Boss/NPC/Barge/Remnant + gợi ý Grave-Seer + custom pin `[P]`, `GameState.{has_room_visited,has_pin,toggle_pin}`. `test_map.gd` **2/2 pass** (45 asserts). Quyết định **D-050**.
+**Việc tiếp theo:** M4 Task 12 — Funeral Barge (`R1 <-> hub`).

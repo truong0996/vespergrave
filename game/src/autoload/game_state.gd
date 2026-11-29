@@ -283,6 +283,33 @@ func grant_region_map(region_id: String) -> void:
 		map_data["regions_owned"] = owned
 
 
+func has_room_visited(room_id: String) -> bool:
+	var visited: Array = map_data.get("rooms_visited", [])
+	return visited.has(room_id)
+
+
+func has_pin(room_id: String) -> bool:
+	var pins: Array = map_data.get("pins", [])
+	for entry: Variant in pins:
+		if str(entry) == room_id:
+			return true
+	return false
+
+
+func toggle_pin(room_id: String) -> bool:
+	if room_id == "" or not has_flag("pins_owned"):
+		return false
+	var pins: Array = map_data.get("pins", [])
+	var idx: int = pins.find(room_id)
+	if idx >= 0:
+		pins.remove_at(idx)
+		map_data["pins"] = pins
+		return false
+	pins.append(room_id)
+	map_data["pins"] = pins
+	return true
+
+
 func set_flag(persist_id: String, value: Variant = true) -> void:
 	if persist_id == "":
 		return
