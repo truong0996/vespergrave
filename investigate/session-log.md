@@ -174,3 +174,8 @@
 **Bug user báo:** spam trái/phải sát cửa chuyển phòng → nhân vật biến mất. **Nguyên nhân:** ô cửa nằm ở cột tường (không có tường sau cửa); chạm cửa khi `transitioning` (vừa tới phòng, đang fade-in) thì signal bị bỏ qua và `body_entered` không bắn lại → player đi xuyên khe tường ra ngoài phòng, rơi vào khoảng trống. **Sửa:** `RoomManager._check_doors_and_bounds()` trong `_physics_process` (poll `overlaps_body` của cửa khi hết transition; ngoài phòng quá `out_of_bounds_margin` = 32 px thì respawn) + `RoomTuning.out_of_bounds_margin`. 2 test mới → tổng **141/141 pass** (test tái hiện fail 277 frame ngoài phòng trước khi sửa).
 **Đổi phím (user):** Z = dash, X = nhảy, C = chém (D-034); sửa `project.godot` + 03 §10.
 **Việc tiếp theo:** Gate G2 (user chơi tiếp).
+
+## 2026-11-29 (phiên 6, kết thúc) — Claude Code (claude-sonnet-5-5)
+**Kết quả:** user chơi thử M1, báo "mọi thứ mượt" → **Gate G2 qua, M1 xong** (141/141 test pass). Phím mặc định Z dash / X nhảy / C chém (D-034). Chưa push.
+**Việc tiếp theo:** M2 — Combat prototype (Hitbox/Hurtbox, chém, pogo...).
+**Blocker:** không.

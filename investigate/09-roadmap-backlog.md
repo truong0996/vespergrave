@@ -43,7 +43,7 @@
 - [x] Debug F1/F3/F4/F9 — `src/debug/` (`DebugOverlay`, `TeleportMenu`, `TuningPanel`) nối vào `DebugTools`; 10 test `test_debug_panels.gd` (2026-11-29, D-033)
 - [x] Unit test: nhảy cao ≈ 72 px (±4), nhảy xa (chạy + nhảy) ≈ 92 px (±8) với tuning mặc định *(số cũ 216/276 là hệ 1920×1080 — đã quy về 640×360 theo 03 §2, D-025)* — đo được: **72.33 px**, **98.0 px** (mép trên dung sai do apex hang; xem session-log), nhảy ngắn 17.2 px
 - [x] Placeholder Taper: `ColorRect`/`Polygon2D` trắng ngà **12×26** (số cũ 36×78 là hệ 1920×1080; khớp 03 §1) + ngọn lửa cam (chỉ hướng) — trong `player.tscn`, có test hướng (2026-11-29)
-- **Done khi:** số liệu đúng; không kẹt góc; user chơi thử và đồng ý "cảm giác ổn".
+- **Done khi:** số liệu đúng; không kẹt góc; user chơi thử và đồng ý "cảm giác ổn". ✅ **G2 qua (2026-11-29):** user chơi thử, báo "mọi thứ mượt" (sau khi sửa bug cửa + đổi phím D-034). M1 xong.
 
 ## M2 — Combat prototype
 - [ ] Hitbox/Hurtbox (`Area2D`) + collision layers, `DamageInfo`, `attack_id`
