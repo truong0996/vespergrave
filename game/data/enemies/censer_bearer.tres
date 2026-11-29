@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://src/enemies/enemy_data.gd" id="1_ed"]
+
+[resource]
+script = ExtResource("1_ed")
+enemy_id = "censer_bearer"
+max_hp = 12
+contact_damage = 1
+attack_damage = 1
+obol_reward = 6
+move_speed = 45.0
+detect_range = 160.0
+telegraph_time = 0.5
+swoop_speed = 0.0
+stun_duration = 1.0
+body_size = Vector2(14, 24)
+knockback_resist = 0.2
+has_gravity = true
+gravity = 1100.0
+max_fall_speed = 360.0
+light_knockback_speed = 120.0
+light_knockback_time = 0.1

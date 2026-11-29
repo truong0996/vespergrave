@@ -19,6 +19,16 @@ static func create(enemy_id: String, persist_id: String = "") -> EnemyBase:
 			enemy = ReliquaryPilgrim.new()
 		"parry_totem":
 			enemy = ParryTotem.new()
+		"weeping_statue":
+			enemy = WeepingStatue.new()
+		"coffin_crawler":
+			enemy = CoffinCrawler.new()
+		"censer_bearer":
+			enemy = CenserBearer.new()
+		"gloam_rat":
+			enemy = GloamRat.new()
+		"lychgate_guard":
+			enemy = LychgateGuard.new()
 		_:
 			return null
 	var data_path: String = "%s/%s.tres" % [DATA_DIR, base_id]

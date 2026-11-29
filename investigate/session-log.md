@@ -207,3 +207,4 @@
 
 ## 2026-11-29 (phiên 8 — M4) — Antigravity (Gemini)
 **Đã làm (M4 Task 1 — 28 phòng R0+R1):** sinh & import 28 phòng ASCII (`r0_01..r0_07`, `r1_01..r1_21`) theo 05 §5; sửa `RoomBuilder._door_arrival` cho cửa `U`/`D` khỏi chạm lại trigger (half-height 13 px) + `RoomManager` đẩy nhẹ `vy=-240` khi chui lên cửa `D`. `test_slice_rooms.gd` **3/3 pass** (432 asserts: parse, đồ thị cửa 2 chiều khép kín, BFS đủ 28 phòng, spawn không kẹt tile), smoke test `r0_01` sạch.
+**Đã làm (M4 Task 2 — 5 quái R0+R1):** `WeepingStatue` (12 HP, bất động tới <64 px → 0.4 s vung tay), `CoffinCrawler` (16 HP, rung 0.45 s → lao 240 px/s → đụng tường choáng 0.8 s), `CenserBearer` (12 HP, ném đạn vòng cung parry/clash được, lùi khi áp sát), `GloamRat` (4 HP, đàn 4 con), `LychgateGuard` (32 HP, khiên trước, quay lại sau 0.3 s khi bị đánh sau lưng, đâm kích → kẹt 0.7 s); 5 file `.tres` trong `data/enemies/`, `test_m4_enemies.gd` **5/5 pass**.

@@ -49,6 +49,17 @@ static func spawn_into_room(room: Room, marker: Marker2D) -> void:
 
 	if GameState.has_flag(pid) or GameState.session_kills.has(pid):
 		return
+	if entity_type == "gloam_rat":
+		for i: int in 4:
+			var rat_pid: String = "%s_rat_%d" % [pid, i]
+			if GameState.session_kills.has(rat_pid):
+				continue
+			var rat: EnemyBase = EnemyFactory.create("gloam_rat", rat_pid)
+			var offset_x: float = (float(i) - 1.5) * 14.0
+			rat.position = marker.position + Vector2(offset_x, -rat.data.body_size.y * 0.5)
+			rat.facing = -1 if i % 2 == 0 else 1
+			room.add_child(rat)
+		return
 	var enemy: EnemyBase = EnemyFactory.create(entity_type, pid)
 	if enemy != null:
 		var body_size: Vector2 = enemy.data.body_size if enemy.data != null else Vector2(16.0, 16.0)

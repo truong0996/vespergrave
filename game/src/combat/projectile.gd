@@ -4,6 +4,7 @@ extends Hitbox
 ## can detect and parry/deflect it directly (03 §3.2, 04 §2).
 
 var velocity: Vector2 = Vector2.ZERO
+var arc_gravity: float = 0.0
 var pierce_left: int = 0 ## 0 = despawns on 1st hit, >0 = pierces N enemies, <0 = infinite
 var is_player_projectile: bool = true
 var frames_left: int = 72
@@ -59,6 +60,8 @@ func deflect(new_dir: Vector2, damage_mult: int = 2) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if arc_gravity != 0.0:
+		velocity.y += arc_gravity * delta
 	global_position += velocity * delta
 	super._physics_process(delta)
 	if not active:
