@@ -36,6 +36,7 @@ var air_jump_used: bool = false
 var hurt_knockback_dir: float = -1.0
 var last_death_was_hazard: bool = false
 var last_death_pos: Vector2 = Vector2.ZERO
+var drop_through_frame: int = -1
 var combat: PlayerCombat = null
 
 var _states: Dictionary[StringName, PlayerState] = {}
@@ -123,10 +124,43 @@ func wall_slide_ready() -> bool:
 	return toward != 0.0 and signf(input().move_x) == signf(toward)
 
 
-## Called by the Jump state when a jump starts: the buffered press and coyote window are spent.
+## Called by the Jump state or drop-through when a jump starts: the buffered press and coyote window are spent.
 func consume_jump() -> void:
 	jump_buffer_frames_left = 0
 	coyote_frames_left = 0
+
+
+## Pressing Down + Jump while standing on a one-way platform drops Taper through it.
+func try_drop_through() -> bool:
+	if not is_on_floor() or input().move_y < 0.5 or not jump_buffered():
+		return false
+	if not _is_standing_on_one_way_only():
+		return false
+	consume_jump()
+	drop_through_frame = Engine.get_physics_frames()
+	position.y += 2.0
+	velocity.y = maxf(velocity.y, 60.0)
+	return true
+
+
+func _is_standing_on_one_way_only() -> bool:
+	var saw_one_way: bool = false
+	for i: int in get_slide_collision_count():
+		var col: KinematicCollision2D = get_slide_collision(i)
+		if col.get_normal().y > -0.7:
+			continue
+		var collider: Object = col.get_collider()
+		if collider is TileMapLayer:
+			var tilemap: TileMapLayer = collider as TileMapLayer
+			var probe: Vector2 = tilemap.to_local(col.get_position() + Vector2(0.0, 2.0))
+			var cell: Vector2i = tilemap.local_to_map(probe)
+			var td: TileData = tilemap.get_cell_tile_data(cell)
+			if td == null or td.get_collision_polygons_count(0) == 0 or not td.is_collision_polygon_one_way(0, 0):
+				return false
+			saw_one_way = true
+		else:
+			return false
+	return saw_one_way
 
 
 ## Gravity for the current vertical velocity: rising uses gravity_up, otherwise gravity_fall;

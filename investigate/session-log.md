@@ -203,3 +203,4 @@
 **Chưa làm / lưu ý:** chưa chơi thử vòng lặp M3 bằng mắt (cần user ở Gate G4).
 **Việc tiếp theo:** **Gate G4** — user chơi thử M3 (`godot --path game` qua TitleMenu hoặc `godot --path game -- --room=t_soulslike --grant=all`), rồi qua **M4 — Vertical slice (graybox)**.
 **Blocker:** cần user (G4).
+**Bổ sung sau góp ý G4 (M3):** thêm tụt qua one-way platform (`=`/`m`) bằng **Xuống + Nhảy** (`Player.try_drop_through()`, D-041); test `test_player_movement.gd` **16/16 pass** (thêm test tụt one-way không kích hoạt double jump và không tụt sàn đặc `#`).

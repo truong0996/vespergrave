@@ -25,7 +25,7 @@
 | `max_fall_speed` | 480 px/s | (D-038) |
 | `jump_cut_multiplier` | 0.4 | thả nút khi đang lên → `vy *= 0.4`; nhảy ngắn ≈ 20 px |
 | `apex_hang` | \|vy\| < 40 → gravity × 0.85 | (D-038) |
-| `coyote_time` / `jump_buffer` | 0.10 s / 0.12 s | |
+| `coyote_time` / `jump_buffer` | 0.10 s / 0.12 s | `↓ + nhảy` trên one-way (`=`/`m`) tụt xuống dưới (D-041) |
 | Nhảy xa (chạy + nhảy) | ≈ 92 px ≈ 5.7 tile | → **level rule: gap tối đa 5 tile khi chưa có ability** |
 
 ### Ability movement (mở dần — 04)

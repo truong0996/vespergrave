@@ -8,6 +8,8 @@ func physics_update(delta: float) -> StringName:
 		return &"fall"
 	if player.wants_dash():
 		return &"flicker"
+	if player.try_drop_through():
+		return &"fall"
 	if player.jump_buffered():
 		return &"jump"
 	if player.input().move_x != 0.0:

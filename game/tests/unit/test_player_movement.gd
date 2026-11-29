@@ -250,3 +250,30 @@ func test_jump_buffer_expires_if_pressed_too_early() -> void:
 	var landing: int = await _landing_frame_of_free_drop()
 	await _drop_with_press(landing - 14)
 	assert_eq(_entered("jump"), 0, "pressed 14 frames early (> buffer) -> no jump")
+
+
+func test_down_plus_jump_drops_through_one_way_platform_not_solid_floor() -> void:
+	var layer: TileMapLayer = TileMapLayer.new()
+	layer.tile_set = GrayboxTileSet.load_or_create()
+	for x: int in range(-4, 6):
+		layer.set_cell(Vector2i(x, 4), 0, Vector2i(GrayboxTileSet.ONE_WAY, 0)) # top at y = 64
+		layer.set_cell(Vector2i(x, 10), 0, Vector2i(GrayboxTileSet.SOLID, 0)) # top at y = 160
+	add_child_autofree(layer)
+	GameState.grant_ability(Ability.DOUBLE_JUMP)
+	_player = _spawn(Vector2(0.0, 64.0 - 13.0))
+	await _frames(15)
+	assert_eq(_player.state_name, &"idle")
+	assert_almost_eq(_player.position.y, 64.0 - 13.0, 0.6)
+
+	# Down + Jump on one-way platform -> drops to solid floor below without triggering double jump
+	_play('[{"frames": 3, "input": {"move_y": 1, "jump": true}}, {"frames": 45, "input": {}}]')
+	await _frames(48)
+	assert_eq(_entered("jump"), 0, "drop-through does not trigger jump or double jump")
+	assert_almost_eq(_player.position.y, 160.0 - 13.0, 0.6, "dropped through one-way to solid floor below")
+
+	# Down + Jump on solid floor -> performs normal jump instead of dropping
+	_transitions.clear()
+	_play('[{"frames": 3, "input": {"move_y": 1, "jump": true}}, {"frames": 15, "input": {}}]')
+	await _frames(5)
+	assert_eq(_entered("jump"), 1, "Down + Jump on solid floor jumps normally")
+	GameState.clear_abilities()
