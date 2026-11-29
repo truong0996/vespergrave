@@ -1,0 +1,7 @@
+# Keep LF in the repo and on checkout (Windows <-> Linux dev). Godot reads both, but diffs stay clean.
+* text=auto eol=lf
+*.png binary
+*.ogg binary
+*.wav binary
+*.ttf binary
+*.otf binary
