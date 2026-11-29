@@ -32,7 +32,7 @@
 - **Done khi:** `godot --headless --path game --quit` không lỗi; test mẫu pass headless; mở game thấy màn hình scale đúng khi đổi kích thước cửa sổ. ✅ **M0 xong (2026-11-29)** — lưu ý: scale kiểm bằng giá trị `Window.content_scale_*` (640×360, viewport/keep/integer) + chạy có cửa sổ không lỗi, chưa kéo cửa sổ bằng mắt (scene Main còn trống).
 
 ## M1 — Movement prototype
-- [ ] `PlayerTuning` resource (`data/tuning/player_tuning.tres`) với toàn bộ số liệu 03 §2
+- [x] `PlayerTuning` resource (`data/tuning/player_tuning.tres`) với toàn bộ số liệu 03 §2 — `src/player/player_tuning.gd` (+ `gravity_up()/jump_velocity()/gravity_fall()` suy ra), 6 test (2026-11-29)
 - [ ] `InputManager`: Input Map + joypad, rebind-ready, `InputSnapshot` mỗi `_physics_process`; hỗ trợ `--input-script`
 - [ ] Player FSM: Idle/Run/Jump/Fall + coyote, buffer, jump cut, apex hang
 - [ ] Flicker, Hot Wax (wall cling/jump), Ash Wings (double jump/glide) — bật/tắt qua F4
@@ -41,7 +41,7 @@
 - [ ] 5 phòng test: phẳng, bậc, gap 5/7/9 tile, tường cao, gai + nước sâu (hazard respawn)
 - [ ] Chuyển phòng qua cửa cạnh, fade, giữ vận tốc
 - [ ] Debug F1/F3/F4/F9
-- [ ] Unit test: nhảy cao ≈ 216 px (±10), nhảy xa ≈ 276 px (±15) với tuning mặc định
+- [ ] Unit test: nhảy cao ≈ 72 px (±4), nhảy xa (chạy + nhảy) ≈ 92 px (±8) với tuning mặc định *(số cũ 216/276 là hệ 1920×1080 — đã quy về 640×360 theo 03 §2, D-025)*
 - [ ] Placeholder Taper: `ColorRect`/`Polygon2D` trắng ngà 36×78 + ngọn lửa cam (chỉ hướng)
 - **Done khi:** số liệu đúng; không kẹt góc; user chơi thử và đồng ý "cảm giác ổn".
 
