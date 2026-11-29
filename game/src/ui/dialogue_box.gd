@@ -92,7 +92,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if (event.is_action_pressed("jump") or event.is_action_pressed("attack") or event.is_action_pressed("interact")) and not event.is_echo():
-		advance()
+		if _shop_btn.visible and _shop_btn.has_focus():
+			_on_shop_pressed() # ←/→ moves focus to the Shop button (keyboard/gamepad)
+		else:
+			advance()
 		get_viewport().set_input_as_handled()
 
 
@@ -103,6 +106,7 @@ func _refresh() -> void:
 	_shop_btn.visible = _has_shop
 	_shop_btn.text = tr("UI_SHOP")
 	_next_btn.text = tr("UI_NEXT") if _index + 1 < _line_keys.size() else tr("UI_CLOSE")
+	_next_btn.grab_focus()
 
 
 func _on_shop_pressed() -> void:

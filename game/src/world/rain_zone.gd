@@ -5,6 +5,8 @@ extends Node2D
 ## Draws lightweight falling rain streaks inside `area_bounds`.
 
 @export var drain_rate: float = 2.0
+## Normal drain for this room; bosses that intensify the rain restore this afterwards.
+var base_drain_rate: float = 2.0
 @export var area_bounds: Rect2 = Rect2(0.0, 0.0, 640.0, 352.0)
 
 var player_sheltered: bool = false
@@ -14,6 +16,7 @@ var _drop_speeds: Array[float] = []
 
 
 func _ready() -> void:
+	base_drain_rate = drain_rate
 	z_index = 5
 	_init_drops()
 

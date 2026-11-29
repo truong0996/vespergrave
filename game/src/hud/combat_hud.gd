@@ -187,12 +187,12 @@ func _on_wax_changed(current: int, max_value: int) -> void:
 
 
 func _on_flame_changed(current: int, cap: int) -> void:
-	var max_bar: int = maxi(GameState.BASE_FLAME_CAP, cap)
+	var max_bar: int = maxi(GameState.progression.base_flame_cap, cap)
 	var ratio: float = clampf(float(current) / float(maxi(max_bar, 1)), 0.0, 1.0)
 	_flame_fill.size.x = roundf(99.0 * ratio)
 	_flame_fill.color = Color("#ffc857") if current >= 33 else Color("#c4501f")
 	if _flame_cap_lock != null:
-		_flame_cap_lock.visible = cap < GameState.BASE_FLAME_CAP
+		_flame_cap_lock.visible = cap < GameState.progression.base_flame_cap
 	_flame_label.text = "%d/%d" % [current, cap]
 
 

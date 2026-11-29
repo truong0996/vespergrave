@@ -43,7 +43,6 @@ parry_projectile_damage_mult = 2
 clash_knockback_speed = 60.0
 clash_knockback_duration = 0.1
 clash_hitstop = 0.05
-flame_max = 99
 flame_hit_gain = 11
 remelt_cost = 33
 remelt_hold_time = 0.85

@@ -44,6 +44,7 @@ func open_menu() -> void:
 	_capturing_action = ""
 	visible = true
 	refresh()
+	UiFocus.focus_button(self)
 
 
 func close() -> void:

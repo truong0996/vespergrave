@@ -256,7 +256,7 @@ static func _build_slash_polygon(size: Vector2, dir: Vector2, variant: int) -> P
 func _process_slash_overlaps() -> void:
 	if _slash_info == null or not slash_hitbox.active:
 		return
-	var areas: Array[Area2D] = slash_hitbox.get_overlapping_areas()
+	var areas: Array[Area2D] = slash_hitbox.current_overlaps()
 	for area: Area2D in areas:
 		if area is Hitbox and area != slash_hitbox:
 			_handle_enemy_hitbox_overlap(area as Hitbox)
@@ -309,6 +309,9 @@ func _handle_enemy_hurtbox_overlap(target_hurtbox: Hurtbox) -> void:
 		return
 	if target_hurtbox.owner_entity != null and target_hurtbox.owner_entity.has_method("is_attack_shielded"):
 		if bool(target_hurtbox.owner_entity.call("is_attack_shielded", slash_dir, player.global_position)):
+			# A blocked swing stays blocked for this entity even if its guard drops next frame.
+			if not _parried_or_clashed_entities.has(target_hurtbox.owner_entity):
+				_parried_or_clashed_entities.append(target_hurtbox.owner_entity)
 			if not _shield_clanged:
 				_shield_clanged = true
 				if slash_dir == Vector2.DOWN and not _pogo_done:
@@ -386,7 +389,8 @@ func _try_cast_ember_shot(snap: InputSnapshot) -> bool:
 	var dmg: int = tuning.ember_shot_damage_lv2 if level >= 2 else tuning.ember_shot_damage_lv1
 	var pierce: int = -1 if level >= 2 else tuning.ember_shot_pierce_lv1
 	var proj: Projectile = Projectile.new()
-	var container: Node = player.get_parent()
+	# Spells live in the room so they freeze with hitstop and are freed on room change (08 §3.3).
+	var container: Node = RoomManager.current_room if is_instance_valid(RoomManager.current_room) else player.get_parent()
 	if container == null:
 		container = player.get_tree().current_scene
 	container.add_child(proj)
@@ -412,7 +416,7 @@ func _on_hurtbox_hit(info: DamageInfo, _hitbox: Hitbox) -> void:
 func _update_iframes() -> void:
 	var visual: CanvasItem = player.get_node_or_null("Visual") as CanvasItem
 	if iframe_frames <= 0:
-		set_hurtbox_invulnerable(false)
+		set_hurtbox_invulnerable(player.state_name == &"dead")
 		if visual != null:
 			visual.visible = true
 		return

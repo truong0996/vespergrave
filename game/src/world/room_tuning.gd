@@ -24,3 +24,7 @@ const PATH: String = "res://data/tuning/room_tuning.tres"
 @export_group("Safe points")
 ## A safe point counts as touched when the player's origin is within this distance (px).
 @export var safe_point_touch_radius: float = 24.0
+
+@export_group("Rain (03 §5, 05 §1)")
+## Flame drained per second while Taper stands outside shelter in a `rain` room.
+@export var rain_drain_rate: float = 2.0

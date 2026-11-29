@@ -12,6 +12,9 @@ const COMBAT_TUNING_PATH: String = CombatTuning.PATH
 ## A state may hand over to another within the same physics frame (so input is never delayed);
 ## this guards against ping-pong bugs.
 const MAX_TRANSITIONS_PER_FRAME: int = 4
+## Golden Set placeholder timing for the recover frame; M6 Task 1 replaces this with SpriteFrames
+## built from the `.pxt` fps header (07 §3).
+const ATTACK_RECOVER_TICKS: int = 6
 
 ## What the next `jump` state entry should do (set by the state that requests it, reset by Jump.enter).
 enum JumpKind { GROUND, AIR, WALL }
@@ -47,9 +50,13 @@ var _tex_idle: Texture2D = null
 var _tex_run: Texture2D = null
 var _tex_attack: Texture2D = null
 var _anim_tick: int = 0
+var _attack_recover_ticks: int = 0
 
 
 func _ready() -> void:
+	# Taper resolves slash/parry before room entities step, so a swing that meets an enemy attack
+	# in the same frame parries it instead of the enemy hitbox landing first (03 §3.2).
+	process_physics_priority = -10
 	if tuning == null:
 		tuning = load(TUNING_PATH) as PlayerTuning
 	if combat_tuning == null:
@@ -348,8 +355,7 @@ func _update_visual() -> void:
 		_flame_sprite.position.x = -3.0 * facing
 		_flame_sprite.flip_h = facing < 0
 		_flame_sprite.frame = (_anim_tick / 5) % 4
-		var flame_ratio: float = clampf(float(GameState.flame) / float(maxi(GameState.BASE_FLAME_CAP, 1)), 0.0, 1.0)
-		_flame_sprite.scale = Vector2.ONE * lerpf(0.75, 1.15, flame_ratio)
+		# Never scale pixel art at runtime (11 §6: no mixels). Flame-level variants come with M6 animation.
 	if _taper_sprite == null:
 		return
 	_taper_sprite.flip_h = facing < 0
@@ -358,8 +364,18 @@ func _update_visual() -> void:
 		if _taper_sprite.texture != _tex_attack:
 			_taper_sprite.texture = _tex_attack
 			_taper_sprite.hframes = 4
-		var atk_step: int = 1 if combat.slash_active_frames > 0 else 0
-		_taper_sprite.frame = mini(atk_step + ((_anim_tick / 3) % 2), 3)
+		# Golden Set attack strip: 0 anticipation (startup) -> 1 smear -> 2 extend (active) -> 3 recover.
+		if combat.slash_startup_frames > 0:
+			_taper_sprite.frame = 0
+		else:
+			_taper_sprite.frame = 1 if combat.slash_active_frames > _attack_active_half() else 2
+		_attack_recover_ticks = ATTACK_RECOVER_TICKS
+	elif _attack_recover_ticks > 0 and _tex_attack != null:
+		_attack_recover_ticks -= 1
+		if _taper_sprite.texture != _tex_attack:
+			_taper_sprite.texture = _tex_attack
+			_taper_sprite.hframes = 4
+		_taper_sprite.frame = 3
 	elif state_name == &"run" and _tex_run != null:
 		if _taper_sprite.texture != _tex_run:
 			_taper_sprite.texture = _tex_run
@@ -379,3 +395,8 @@ func _apply_body_size() -> void:
 	var rect: RectangleShape2D = RectangleShape2D.new()
 	rect.size = tuning.collision_size
 	shape_node.shape = rect
+
+
+func _attack_active_half() -> int:
+	var active_total: int = maxi(roundi(combat_tuning.slash_active_time * Engine.physics_ticks_per_second), 1)
+	return active_total / 2

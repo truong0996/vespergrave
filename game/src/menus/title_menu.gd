@@ -21,6 +21,15 @@ func _init() -> void:
 
 func _ready() -> void:
 	refresh()
+	focus_default()
+
+
+## Continue when a save exists, otherwise New Game (keyboard/gamepad entry point).
+func focus_default() -> void:
+	if _continue_btn != null and not _continue_btn.disabled:
+		_continue_btn.grab_focus()
+	elif _new_btn != null:
+		_new_btn.grab_focus()
 
 
 func refresh() -> void:
@@ -108,6 +117,7 @@ func open_settings() -> SettingsMenu:
 	var menu: SettingsMenu = SettingsMenu.get_or_create(self)
 	if not menu.closed.is_connected(refresh):
 		menu.closed.connect(refresh)
+		menu.closed.connect(focus_default)
 	menu.open_menu()
 	return menu
 

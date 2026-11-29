@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ProgressionTuning" format=3]
+
+[ext_resource type="Script" path="res://src/autoload/progression_tuning.gd" id="1_prog"]
+
+[resource]
+script = ExtResource("1_prog")
+base_flame_cap = 99
+remnant_flame_cap = 66
+threads_per_set = 3
+flame_per_thread_set = 33
+max_thread_bonus = 99
+start_wax_max = 5
+wax_max_limit = 9
+shards_per_wax = 4
+start_inches = 3
+max_inches = 10

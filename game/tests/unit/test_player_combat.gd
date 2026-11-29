@@ -154,7 +154,7 @@ func test_horizontal_slash_grants_flame_recoil_and_hitstop() -> void:
 	var received: Array[DamageInfo] = []
 	hurt.hit_received.connect(func(info: DamageInfo, _hb: Hitbox) -> void: received.append(info))
 	_play('[{"frames": 2, "input": {"attack": true}}]')
-	await _frames(4)
+	await _frames(3) # startup 2f, hit lands on the 1st active frame (direct overlap query)
 	assert_eq(received.size(), 1)
 	assert_eq(received[0].amount, 4)
 	assert_eq(GameState.flame, 11, "+11 Flame on enemy hit")

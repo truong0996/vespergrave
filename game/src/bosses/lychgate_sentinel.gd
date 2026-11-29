@@ -162,7 +162,7 @@ func _step_active(delta: float) -> void:
 				if _charges_left > 0:
 					facing = -facing
 					ai_state = State.TELEGRAPH
-					_state_frames = _scaled_frames(0.35)
+					_state_frames = _scaled_frames(0.5) # 06 §5.1: every charge telegraphs 0.5 s
 					show_telegraph(false, true, Vector2(facing * 14.0, 2.0))
 				else:
 					_enter_punish(1.0)

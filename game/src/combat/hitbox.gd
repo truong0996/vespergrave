@@ -61,8 +61,34 @@ func _physics_process(_delta: float) -> void:
 func scan_overlaps() -> void:
 	if not active or not monitoring or damage_info == null:
 		return
-	for area: Area2D in get_overlapping_areas():
+	for area: Area2D in current_overlaps():
 		_try_hit(area)
+
+
+## Overlapping areas as of *this* physics frame. `get_overlapping_areas()` only reports areas one
+## physics step after `monitoring` turns on, which would shave a frame off every active/parry window
+## (03 §3.1–§3.2), so the first frames after activation use a direct shape query instead.
+func current_overlaps() -> Array[Area2D]:
+	if frames_since_activation() > 1 or not is_inside_tree():
+		return get_overlapping_areas()
+	var result: Array[Area2D] = []
+	var space: PhysicsDirectSpaceState2D = get_world_2d().direct_space_state
+	for child: Node in get_children():
+		var col: CollisionShape2D = child as CollisionShape2D
+		if col == null or col.disabled or col.shape == null:
+			continue
+		var params: PhysicsShapeQueryParameters2D = PhysicsShapeQueryParameters2D.new()
+		params.shape = col.shape
+		params.transform = col.global_transform
+		params.collision_mask = collision_mask
+		params.collide_with_areas = true
+		params.collide_with_bodies = false
+		params.exclude = [get_rid()]
+		for hit: Dictionary in space.intersect_shape(params, 32):
+			var area: Area2D = hit.get("collider") as Area2D
+			if area != null and area.monitorable and not result.has(area):
+				result.append(area)
+	return result
 
 
 func _try_hit(area: Area2D) -> void:

@@ -41,6 +41,7 @@ func open() -> void:
 	visible = true
 	get_tree().paused = true
 	refresh()
+	_resume_btn.grab_focus()
 
 
 func close() -> void:
@@ -60,6 +61,7 @@ func open_settings() -> SettingsMenu:
 	var menu: SettingsMenu = SettingsMenu.get_or_create(self)
 	if not menu.closed.is_connected(refresh):
 		menu.closed.connect(refresh)
+		menu.closed.connect(_settings_btn.grab_focus)
 	menu.open_menu()
 	return menu
 

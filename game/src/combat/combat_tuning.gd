@@ -53,7 +53,6 @@ const PATH: String = "res://data/tuning/combat_tuning.tres"
 @export var clash_hitstop: float = 0.05
 
 @export_group("Flame & Remelt (03 §5)")
-@export var flame_max: int = 99
 @export var flame_hit_gain: int = 11
 @export var remelt_cost: int = 33
 @export var remelt_hold_time: float = 0.85

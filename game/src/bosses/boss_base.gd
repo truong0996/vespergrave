@@ -2,7 +2,7 @@ class_name BossBase
 extends EnemyBase
 ## Boss framework (06 §4, 09 M4):
 ## - Arena lock (camera bounds + temporary door seals while active)
-## - Intro sequence (<= 3s, skippable after first encounter or on attack/jump)
+## - Intro sequence (<= 3s; skippable with attack/jump only after the first encounter)
 ## - Phases by HP% + weighted attack selection (never repeats > 2x)
 ## - Stagger accumulation (+damage, +25 on Perfect Parry) -> 1.5s vulnerable kneel
 ## - Bottom-center BossHpBar
@@ -15,12 +15,14 @@ signal boss_defeated(boss_id: String)
 @export var stagger_threshold: int = 20
 @export var stagger_duration: float = 1.5
 @export var intro_duration: float = 1.0
+@export var intro_repeat_duration: float = 0.25
 
 var phase: int = 1
 var stagger_damage: int = 0
 var boss_stagger_frames: int = 0
 var intro_frames: int = 0
 var arena_locked: bool = false
+var intro_skippable: bool = false ## Only after the first encounter (06 §4.8)
 
 var _hp_bar: BossHpBar = null
 var _lock_walls: Array[StaticBody2D] = []
@@ -34,7 +36,6 @@ func _ready() -> void:
 		return
 	super._ready()
 	add_to_group(&"bosses")
-	data.knockback_resist = 1.0 # bosses are not knocked back by normal hits
 	_start_intro()
 	_lock_arena()
 	_setup_hp_bar()
@@ -49,7 +50,8 @@ func _exit_tree() -> void:
 
 func _start_intro() -> void:
 	var seen_key: String = "%s_intro_seen" % persist_id
-	var dur: float = 0.25 if (persist_id != "" and GameState.has_flag(seen_key)) else intro_duration
+	intro_skippable = persist_id != "" and GameState.has_flag(seen_key)
+	var dur: float = intro_repeat_duration if intro_skippable else intro_duration
 	if persist_id != "":
 		GameState.set_flag(seen_key, true)
 	intro_frames = maxi(roundi(dur * Engine.physics_ticks_per_second), 1)
@@ -102,7 +104,7 @@ func _physics_process(delta: float) -> void:
 	_update_flash()
 	if intro_frames > 0:
 		intro_frames -= 1
-		if InputManager.snapshot.attack_pressed or InputManager.snapshot.jump_pressed:
+		if intro_skippable and (InputManager.snapshot.attack_pressed or InputManager.snapshot.jump_pressed):
 			intro_frames = 0
 		if data.has_gravity:
 			apply_gravity(delta)

@@ -156,7 +156,7 @@ func ai_step(delta: float) -> void:
 			if _crow_queue > 0 and _crow_timer_frames <= 0:
 				_spawn_single_crow(p)
 				_crow_queue -= 1
-				_crow_timer_frames = roundi(0.24 * Engine.physics_ticks_per_second)
+				_crow_timer_frames = roundi(0.4 * Engine.physics_ticks_per_second) # 06 §5.2: one crow every 0.4 s
 			if _state_frames <= 0:
 				_enter_idle(14)
 		State.DIG_MOUND:
@@ -509,6 +509,9 @@ func _spawn_gloam_puddle() -> void:
 
 func _on_died() -> void:
 	heavy_rain_active = false
+	var rain_zone: RainZone = _find_rain_zone()
+	if rain_zone != null:
+		rain_zone.drain_rate = rain_zone.base_drain_rate # heavy rain ends with the boss
 	_restore_from_underground()
 	_clear_summons()
 	super._on_died()

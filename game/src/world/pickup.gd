@@ -94,7 +94,7 @@ static func _apply_reward(id: String) -> Array[String]:
 			return ["WAX SHARD (4/4)", "+1 Max Wax!"]
 		return ["WAX SHARD (%d/4)" % (GameState.wax_shards % 4), "Collect 4 shards to increase Max Wax"]
 	if id.begins_with("beeswax_ring"):
-		GameState.inches = mini(GameState.inches + 1, 10)
+		GameState.grant_inch()
 		return ["BEESWAX RING", "+1 Inch capacity (%d Inches)" % GameState.inches]
 	if id.begins_with("sigil_"):
 		if not GameState.sigils_owned.has(id):

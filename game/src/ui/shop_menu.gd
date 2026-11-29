@@ -91,7 +91,7 @@ func _attempt_buy(item: ShopItemData) -> bool:
 		"wax_shard":
 			GameState.grant_wax_shard()
 		"beeswax_ring":
-			GameState.inches = mini(GameState.inches + 1, 10)
+			GameState.grant_inch()
 		"sigil":
 			if not GameState.sigils_owned.has(item.target_id):
 				GameState.sigils_owned.append(item.target_id)
@@ -115,6 +115,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _refresh() -> void:
+	var keep_focus: int = maxi(UiFocus.focused_index(self), 0)
 	if _catalog == null:
 		return
 	_title_label.text = tr(_catalog.title_key)
@@ -156,6 +157,7 @@ func _refresh() -> void:
 		var bound_item: ShopItemData = item
 		btn.pressed.connect(func() -> void: _attempt_buy(bound_item))
 		row.add_child(btn)
+	UiFocus.focus_button(self, keep_focus)
 
 
 func _build_ui() -> void:

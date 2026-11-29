@@ -147,7 +147,7 @@ static func setup_room_mechanics(room: Room) -> void:
 		var rain: RainZone = RainZone.new()
 		rain.name = "RainZone"
 		rain.area_bounds = room.bounds if room.bounds.size != Vector2.ZERO else Rect2(0.0, 0.0, 640.0, 352.0)
-		rain.drain_rate = 2.0
+		rain.drain_rate = RoomManager.tuning.rain_drain_rate if RoomManager.tuning != null else (load(RoomTuning.PATH) as RoomTuning).rain_drain_rate
 		room.add_child(rain)
 
 

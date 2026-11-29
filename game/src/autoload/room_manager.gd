@@ -78,7 +78,7 @@ func teardown() -> void:
 	if _player != null:
 		if _player.death_sequence_finished.is_connected(_on_player_death_finished):
 			_player.death_sequence_finished.disconnect(_on_player_death_finished)
-		_player.process_mode = Node.PROCESS_MODE_INHERIT
+		_set_player_active(true)
 	_world = null
 	_player = null
 	_camera = null
@@ -159,13 +159,13 @@ func travel_to_barge(target_room_id: String, instant: bool = false) -> void:
 	Hitstop.clear()
 	transitioning = true
 	var epoch: int = _epoch
-	_player.process_mode = Node.PROCESS_MODE_DISABLED
+	_set_player_active(false)
 	await _fade(1.0, maxf(tuning.fade_out_time, 0.35))
 	if epoch != _epoch:
 		return
 	_load_room(target_room_id)
 	_place_player_at_barge()
-	_player.process_mode = Node.PROCESS_MODE_INHERIT
+	_set_player_active(true)
 	room_entered.emit(current_room, "")
 	await _fade(0.0, maxf(tuning.fade_in_time, 0.35))
 	if epoch != _epoch:
@@ -200,7 +200,7 @@ func enter(room_id: String, door_id: String) -> void:
 	var prev_room_id: String = current_room.room_id if current_room != null else ""
 	var prev_is_boss: bool = current_room != null and current_room.has_tag("boss")
 	var prev_exit_pos: Vector2 = _find_exit_spawn_for(room_id, door_id)
-	_player.process_mode = Node.PROCESS_MODE_DISABLED
+	_set_player_active(false)
 	await _fade(1.0, tuning.fade_out_time)
 	if epoch != _epoch:
 		return
@@ -211,7 +211,7 @@ func enter(room_id: String, door_id: String) -> void:
 	else:
 		last_non_boss_entry.clear()
 	_place_player(door_id, true)
-	_player.process_mode = Node.PROCESS_MODE_INHERIT
+	_set_player_active(true)
 	room_entered.emit(current_room, door_id)
 	await _fade(0.0, tuning.fade_in_time)
 	if epoch == _epoch:
@@ -225,7 +225,7 @@ func respawn_player() -> void:
 	Hitstop.clear()
 	transitioning = true
 	var epoch: int = _epoch
-	_player.process_mode = Node.PROCESS_MODE_DISABLED
+	_set_player_active(false)
 	await _fade(1.0, tuning.hazard_fade_out_time)
 	if epoch != _epoch:
 		return
@@ -235,7 +235,7 @@ func respawn_player() -> void:
 	await get_tree().create_timer(tuning.hazard_hold_time, true, true).timeout
 	if epoch != _epoch:
 		return
-	_player.process_mode = Node.PROCESS_MODE_INHERIT
+	_set_player_active(true)
 	player_respawned.emit(target)
 	await _fade(0.0, tuning.hazard_fade_in_time)
 	if epoch == _epoch:
@@ -252,7 +252,7 @@ func respawn_after_death() -> void:
 	var epoch: int = _epoch
 	var death_room: Room = current_room
 	var rem_pos_info: Dictionary = _compute_remnant_location(death_room)
-	_player.process_mode = Node.PROCESS_MODE_DISABLED
+	_set_player_active(false)
 	await _fade(1.0, tuning.fade_out_time)
 	if epoch != _epoch:
 		return
@@ -277,7 +277,7 @@ func respawn_after_death() -> void:
 	EntityFactory.spawn_remnant_if_needed(current_room)
 	if SaveSystem.has_save(GameState.active_slot):
 		SaveSystem.save_slot()
-	_player.process_mode = Node.PROCESS_MODE_INHERIT
+	_set_player_active(true)
 	room_entered.emit(current_room, "")
 	await _fade(0.0, tuning.fade_in_time)
 	if epoch == _epoch:
@@ -454,3 +454,12 @@ func _scan_rooms() -> void:
 			var scene_file: String = file.trim_suffix(".remap") # exported builds list "x.tscn.remap"
 			if scene_file.ends_with(".tscn"):
 				_paths[scene_file.get_basename()] = "%s/%s/%s" % [ROOMS_ROOT, region, scene_file]
+
+
+## Toggles the player during transitions. Any running hitstop is released first: Hitstop restores the
+## process_mode it recorded when it froze a node, which would otherwise undo (or re-apply) this change.
+func _set_player_active(is_active: bool) -> void:
+	if _player == null or not is_instance_valid(_player):
+		return
+	Hitstop.clear()
+	_player.process_mode = Node.PROCESS_MODE_INHERIT if is_active else Node.PROCESS_MODE_DISABLED

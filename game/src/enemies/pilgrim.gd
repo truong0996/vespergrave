@@ -28,12 +28,11 @@ func _build_visuals() -> void:
 	visual.add_child(_shield_poly)
 
 
-## Frontal horizontal attacks are blocked by the reliquary box; slashes from behind or above hit (06 §2).
+## Frontal horizontal/upward attacks are blocked by the reliquary box; slashes from behind or above hit (06 §2).
 func is_attack_shielded(attack_dir: Vector2, attacker_pos: Vector2) -> bool:
 	if attack_dir.y > 0.5: # downward slash / pogo from above hits and bounces
 		return false
-	if attack_dir.y < -0.5:
-		return false
+	# Horizontal and upward slashes are judged by side: the reliquary covers the whole front (06 §2).
 	var rel_x: float = attacker_pos.x - global_position.x
 	return rel_x != 0.0 and signf(rel_x) == float(facing)
 

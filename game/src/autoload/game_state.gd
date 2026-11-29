@@ -3,8 +3,8 @@ extends Node
 
 signal abilities_changed
 
-const BASE_FLAME_CAP: int = 99
-const REMNANT_FLAME_CAP: int = 66
+## Progression numbers (Flame cap, Wax, Inch) from data/tuning/progression_tuning.tres.
+var progression: ProgressionTuning = load(ProgressionTuning.PATH) as ProgressionTuning
 
 ## Ability ids, see `Ability`. Granted by pickups, `--grant=...` and the F4 debug key.
 var abilities: PackedStringArray = PackedStringArray()
@@ -14,7 +14,7 @@ var spells: Dictionary = {}
 var wax_max: int = 5
 var wax: int = 5
 var flame: int = 0
-var flame_cap: int = BASE_FLAME_CAP
+var flame_cap: int = 99 # set from `progression` in reset_new_game()/refresh_flame_cap()
 var thread_count: int = 0
 var wax_shards: int = 0
 var pricket_level: int = 0
@@ -35,6 +35,10 @@ var track_play_time: bool = false
 
 
 func _ready() -> void:
+	wax_max = progression.start_wax_max
+	wax = wax_max
+	inches = progression.start_inches
+	flame_cap = progression.base_flame_cap
 	SettingsConfig.load_and_apply()
 	if OS.is_debug_build() and not DebugTools.grant.is_empty():
 		apply_grant_arg(DebugTools.grant)
@@ -159,8 +163,8 @@ func toggle_sigil(id: String) -> bool:
 
 func effective_flame_cap() -> int:
 	if not remnant.is_empty():
-		return REMNANT_FLAME_CAP
-	return BASE_FLAME_CAP + (thread_count / 3) * 33
+		return progression.remnant_flame_cap
+	return progression.flame_cap_for(thread_count)
 
 
 func refresh_flame_cap() -> void:
@@ -261,11 +265,11 @@ func spend_obol(amount: int) -> bool:
 	return true
 
 
-## Adds 1 Wax Shard and upgrades `wax_max` (+1, up to 9) every 4 shards. Returns true if max upgraded.
+## Adds 1 Wax Shard and upgrades `wax_max` (+1, up to the limit) every `shards_per_wax` shards (04 §4).
 func grant_wax_shard() -> bool:
 	wax_shards += 1
-	if wax_shards % 4 == 0:
-		wax_max = mini(wax_max + 1, 9)
+	if wax_shards % maxi(progression.shards_per_wax, 1) == 0:
+		wax_max = mini(wax_max + 1, progression.wax_max_limit)
 		heal_wax(1)
 		EventBus.wax_changed.emit(wax, wax_max)
 		return true
@@ -369,13 +373,13 @@ func reset_new_game(slot: int = 1) -> void:
 	abilities = PackedStringArray()
 	abilities_changed.emit()
 	spells = {}
-	wax_max = 5
-	wax = 5
+	wax_max = progression.start_wax_max
+	wax = wax_max
 	flame = 0
 	thread_count = 0
 	wax_shards = 0
 	pricket_level = 0
-	inches = 3
+	inches = progression.start_inches
 	sigils_owned = PackedStringArray()
 	sigils_equipped = PackedStringArray()
 	obol = 0
@@ -386,8 +390,13 @@ func reset_new_game(slot: int = 1) -> void:
 	map_data = {"regions_owned": [], "rooms_visited": [], "pins": []}
 	play_time_sec = 0.0
 	deaths = 0
-	flame_cap = BASE_FLAME_CAP
+	flame_cap = progression.base_flame_cap
 	EventBus.wax_changed.emit(wax, wax_max)
 	EventBus.flame_changed.emit(flame, flame_cap)
 	EventBus.obol_changed.emit(obol)
 	EventBus.remnant_changed.emit(remnant)
+
+
+## +1 Inch from a Beeswax Ring, capped at `max_inches` (04 §3).
+func grant_inch() -> void:
+	inches = mini(inches + 1, progression.max_inches)

@@ -30,7 +30,7 @@ func delete_slot(slot: int) -> Error:
 func build_save_dict() -> Dictionary:
 	return {
 		"version": SAVE_VERSION,
-		"saved_at": Time.get_datetime_string_from_system(true, true) + "Z",
+		"saved_at": Time.get_datetime_string_from_system(true, false) + "Z", # 08 §4: ISO 8601 UTC
 		"play_time_sec": int(round(GameState.play_time_sec)),
 		"player": {
 			"wax_max": GameState.wax_max,
@@ -60,12 +60,14 @@ func save_slot(slot: int = -1) -> Error:
 	GameState.active_slot = clampi(target, 1, SLOT_COUNT)
 	var path: String = save_path(GameState.active_slot)
 	_ensure_dir(path.get_base_dir())
-	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+	# Write to a temp file, then swap it in, so a crash mid-write never leaves a truncated save.
+	var tmp_path: String = path + ".tmp"
+	var file: FileAccess = FileAccess.open(tmp_path, FileAccess.WRITE)
 	if file == null:
 		return FileAccess.get_open_error()
 	file.store_string(JSON.stringify(build_save_dict(), "\t"))
 	file.close()
-	return OK
+	return DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp_path), ProjectSettings.globalize_path(path))
 
 
 func read_raw_slot(slot: int) -> Dictionary:
@@ -93,17 +95,17 @@ func apply_save_dict(data: Dictionary, slot: int = 1) -> void:
 	GameState.active_slot = clampi(slot, 1, SLOT_COUNT)
 	GameState.play_time_sec = float(data.get("play_time_sec", 0))
 	var p: Dictionary = data.get("player", {}) as Dictionary
-	GameState.wax_max = maxi(int(p.get("wax_max", 5)), 1)
+	GameState.wax_max = maxi(int(p.get("wax_max", GameState.progression.start_wax_max)), 1)
 	GameState.wax = GameState.wax_max
 	GameState.flame = maxi(int(p.get("flame", 0)), 0)
 	GameState.thread_count = int(p.get("thread_count", 0))
 	GameState.pricket_level = int(p.get("pricket_level", 0))
 	GameState.abilities = PackedStringArray(p.get("abilities", []))
 	GameState.abilities_changed.emit()
-	var loaded_spells: Variant = p.get("spells", {"spell_shot": 1})
-	GameState.spells = (loaded_spells as Dictionary).duplicate(true) if loaded_spells is Dictionary else {"spell_shot": 1}
+	var loaded_spells: Variant = p.get("spells", {})
+	GameState.spells = (loaded_spells as Dictionary).duplicate(true) if loaded_spells is Dictionary else {}
 	GameState.wax_shards = int(p.get("wax_shards", 0))
-	GameState.inches = int(p.get("inches", 3))
+	GameState.inches = int(p.get("inches", GameState.progression.start_inches))
 	GameState.sigils_owned = PackedStringArray(p.get("sigils_owned", []))
 	GameState.sigils_equipped = PackedStringArray(p.get("sigils_equipped", []))
 	GameState.obol = maxi(int(p.get("obol", 0)), 0)

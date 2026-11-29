@@ -57,6 +57,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _refresh() -> void:
+	var keep_focus: int = maxi(UiFocus.focused_index(self), 0)
 	_inches_label.text = "%s: %d / %d" % [tr("UI_INCHES"), GameState.used_inches(), GameState.inches]
 	for child: Node in _list_box.get_children():
 		child.queue_free()
@@ -98,6 +99,7 @@ func _refresh() -> void:
 			_refresh()
 		)
 		row.add_child(btn)
+	UiFocus.focus_button(self, keep_focus)
 
 
 func _build_ui() -> void:
