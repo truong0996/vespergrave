@@ -7,7 +7,7 @@
 - **Shape Motif (11 §3):** lychgate roof, iron railing
 - **Flame Faction Rule (11 §2):** unlit; no F/G ramps (R0 regional ramp, <=6 colors)
 - **Golden Reference:** `investigate/golden-set.png` (M5 R1 layers)
-- **Approved By:** pending Gate G3 (M6 Task 2)
+- **Approved By:** User 2026-11-30 (Gate G3, D-069)
 
 ## Description
 Two lychgates (steep shingled roofs on posts, dark passage), moss-capped boundary wall with iron railing, yews behind the wall; transparent sky. Notes: M0 moss cap is the region accent; S0 lit roof pitch.

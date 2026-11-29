@@ -331,3 +331,4 @@
 **Kiểm tra:** `build_assets --check` OK; `validate_art _src backgrounds tiles` **61/61**; `tests/art` **26/26** (mới `test_region_art.py` 7: layout atlas, mép sáng, ≤6 màu/lớp, ≤16 màu/màn, lặp liền mạch, sidecar không ramp F/G); GUT **40/40 scripts, 253/253 tests, 5394 asserts pass** (mới `test_region_art.gd` 4; 25 orphan có từ trước); screenshot `r0_05`, `r1_02`, `r1_04` ở `game/assets/backgrounds/screenshots/`.
 **Việc tiếp theo:** user duyệt **G3** (`game/assets/backgrounds/contact_sheet_region_art.png`: R0 mới | R1 mới | R1 Golden cũ + tile 4×), rồi **M6 Task 3** — 8 quái + Sentinel + Gravewarden + Snuffer.
 **Blocker:** không (G3 chờ user).
+- **Cập nhật 2026-11-30:** user duyệt **G3** cho tileset + parallax R0/R1 → D-069 CHỐT, prompt record `r0_bg_*`/`r1_bg_*` ghi người duyệt. Tiếp theo: **M6 Task 3**.

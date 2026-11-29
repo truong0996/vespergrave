@@ -106,7 +106,7 @@
 
 ## M6 — Slice art & audio
 - [x] Taper đủ animation (07 §2) — 28 strip `assets/taper/` + `anims.json`, `TaperAnimator`, lửa bám bấc, overlay parry (D-068); `test_taper_animator.gd` 10 test, `tests/art/test_taper_anims.py` 6 test. Chờ user xem `contact_sheet_taper.png` / chơi thử
-- [x] Tileset + parallax R0, R1 (value study → gradient map, 12 §4) — 4 tile `.pxt` R0 (`assets/_src/tiles/`, cùng layout atlas R1), 6 value study `assets/_src/backgrounds/*.png` + sidecar `.json` → `build_assets.py` → `assets/backgrounds/`; R1 vẽ lại vòm nhọn; `RegionArt` (`Parallax2D`, neo đáy phòng) thay `R1GoldenArt` (D-069); `test_region_art.gd` 4, `tests/art/test_region_art.py` 7. **Chờ G3:** `assets/backgrounds/contact_sheet_region_art.png` + `screenshots/`
+- [x] Tileset + parallax R0, R1 (value study → gradient map, 12 §4) — 4 tile `.pxt` R0 (`assets/_src/tiles/`, cùng layout atlas R1), 6 value study `assets/_src/backgrounds/*.png` + sidecar `.json` → `build_assets.py` → `assets/backgrounds/`; R1 vẽ lại vòm nhọn; `RegionArt` (`Parallax2D`, neo đáy phòng) thay `R1GoldenArt` (D-069); `test_region_art.gd` 4, `tests/art/test_region_art.py` 7. **G3 qua** 2026-11-30 (`assets/backgrounds/contact_sheet_region_art.png` + `screenshots/`)
 - [ ] 8 quái + Sentinel + Gravewarden + Snuffer
 - [ ] UI: HUD, menu, bản đồ than chì, font bitmap đủ dấu tiếng Việt
 - [ ] Nhạc: hub, R1, boss; SFX (07 §5.2)

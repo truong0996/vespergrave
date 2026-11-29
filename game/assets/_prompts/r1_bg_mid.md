@@ -7,7 +7,7 @@
 - **Shape Motif (11 §3):** lancet (pointed) arches, weeping statues
 - **Flame Faction Rule (11 §2):** unlit; no F/G ramps (R1 regional ramp, <=6 colors)
 - **Golden Reference:** `investigate/golden-set.png` (M5 R1 layers)
-- **Approved By:** pending Gate G3 (M6 Task 2)
+- **Approved By:** User 2026-11-30 (Gate G3, D-069)
 
 ## Description
 Lancet colonnade in 128 px bays with sub-arched tracery, buttressed piers, hooded weeping statues, graveyard wall; transparent openings show the far layer. Notes: woodcut hatching in pier shadows.

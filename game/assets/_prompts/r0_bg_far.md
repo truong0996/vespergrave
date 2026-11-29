@@ -7,7 +7,7 @@
 - **Shape Motif (11 §3):** steep roofs, yews
 - **Flame Faction Rule (11 §2):** unlit; no F/G ramps (R0 regional ramp, <=6 colors)
 - **Golden Reference:** `investigate/golden-set.png` (M5 R1 layers)
-- **Approved By:** pending Gate G3 (M6 Task 2)
+- **Approved By:** User 2026-11-30 (Gate G3, D-069)
 
 ## Description
 Overcast night over Lychgate: dithered sky with woodcut cloud bands, low ridges with yews, a far chapel with plain bell-cote (no religious symbol) (opaque, seamless). Notes: low contrast N0-N2.
