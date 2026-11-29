@@ -1,0 +1,6 @@
+[
+  {"frames": 10, "input": {}},
+  {"frames": 20, "input": {"move_x": 1}},
+  {"frames": 1, "input": {"move_x": 1, "jump": true}},
+  {"frames": 15, "input": {"move_x": 1, "jump": true}}
+]

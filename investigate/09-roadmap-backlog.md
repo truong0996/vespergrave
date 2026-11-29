@@ -33,7 +33,7 @@
 
 ## M1 — Movement prototype
 - [x] `PlayerTuning` resource (`data/tuning/player_tuning.tres`) với toàn bộ số liệu 03 §2 — `src/player/player_tuning.gd` (+ `gravity_up()/jump_velocity()/gravity_fall()` suy ra), 6 test (2026-11-29)
-- [ ] `InputManager`: Input Map + joypad, rebind-ready, `InputSnapshot` mỗi `_physics_process`; hỗ trợ `--input-script`
+- [x] `InputManager`: Input Map + joypad, rebind-ready, `InputSnapshot` mỗi `_physics_process`; hỗ trợ `--input-script` — `src/autoload/input_manager.gd`, `src/input/{input_snapshot,input_script}.gd`, 16 test; mẫu `tests/scripts/walk_right.json` (2026-11-29, D-026)
 - [ ] Player FSM: Idle/Run/Jump/Fall + coyote, buffer, jump cut, apex hang
 - [ ] Flicker, Hot Wax (wall cling/jump), Ash Wings (double jump/glide) — bật/tắt qua F4
 - [ ] `CameraRig`: follow, look-ahead, deadzone, room clamp, look up/down

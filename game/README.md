@@ -20,7 +20,8 @@ godot --path game -- --input-script=res://tests/scripts/x.json --screenshot=user
 | `--grant=all` | grant all abilities | parsed; applied once `GameState` has abilities |
 | `--god` | invincible | parsed |
 | `--quit-after=<n>` | quit after n physics frames | works |
-| `--input-script`, `--screenshot` | scripted input / viewport capture | parsed; not implemented yet |
+| `--input-script=<path>` | scripted input (JSON, format in `src/input/input_script.gd`; sample `tests/scripts/walk_right.json`) | works (`InputManager`) |
+| `--screenshot=<path>` | viewport capture after N frames | parsed; not implemented yet |
 
 Parsing lives in `src/tools/cmdline_args.gd`; `src/autoload/debug_tools.gd` stores the result.
 

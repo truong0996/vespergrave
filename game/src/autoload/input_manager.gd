@@ -1,2 +1,68 @@
 extends Node
-## Builds an InputSnapshot each physics frame; supports --input-script (08 §3.2, §7). Empty skeleton (M0).
+## Builds one InputSnapshot per physics frame (08 §3.2). Runs before every other node
+## (process_physics_priority) so the player always sees the current frame's snapshot.
+## Supports `--input-script=<path>` (see InputScript): while a script is active, real input is ignored.
+
+signal script_finished
+
+var snapshot: InputSnapshot = InputSnapshot.new()
+
+var _script: InputScript = null
+var _finished_emitted: bool = false
+
+
+func _ready() -> void:
+	process_physics_priority = -1000
+	if OS.is_debug_build() and not DebugTools.input_script_path.is_empty():
+		var loaded: InputScript = InputScript.new()
+		var err: Error = loaded.load_from_file(DebugTools.input_script_path)
+		if err == OK:
+			start_script(loaded)
+			print("[InputManager] input script loaded: %s (%d frames)" % [DebugTools.input_script_path, loaded.total_frames])
+		else:
+			push_error("[InputManager] --input-script failed: %s" % loaded.error_message)
+
+
+func _physics_process(_delta: float) -> void:
+	advance()
+
+
+func start_script(input_script: InputScript) -> void:
+	_script = input_script
+	_finished_emitted = false
+
+
+func stop_script() -> void:
+	_script = null
+
+
+func is_script_active() -> bool:
+	return _script != null and not _script.is_finished()
+
+
+## Computes this frame's snapshot. Called every physics frame; public so tests can step manually.
+func advance() -> InputSnapshot:
+	if _script != null:
+		snapshot = _script.step()
+		if _script.is_finished() and not _finished_emitted:
+			_finished_emitted = true
+			print("[InputManager] input script finished")
+			script_finished.emit()
+	else:
+		snapshot = _poll_real_input()
+	return snapshot
+
+
+func _poll_real_input() -> InputSnapshot:
+	var s: InputSnapshot = InputSnapshot.new()
+	s.move_x = Input.get_axis("move_left", "move_right")
+	s.move_y = Input.get_axis("move_up", "move_down")
+	s.jump_pressed = Input.is_action_just_pressed("jump")
+	s.jump_held = Input.is_action_pressed("jump")
+	s.attack_pressed = Input.is_action_just_pressed("attack")
+	s.dash_pressed = Input.is_action_just_pressed("dash")
+	s.cast_pressed = Input.is_action_just_pressed("cast")
+	s.cast_held = Input.is_action_pressed("cast")
+	s.grapple_pressed = Input.is_action_just_pressed("grapple")
+	s.interact_pressed = Input.is_action_just_pressed("interact")
+	return s

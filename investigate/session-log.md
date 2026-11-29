@@ -113,3 +113,8 @@
 **Chưa làm / lưu ý:** chưa kéo cửa sổ bằng mắt (scene Main còn trống); `--room/--grant/--god` chờ RoomManager/GameState/Player.
 **Việc tiếp theo:** M1 — `PlayerTuning` resource (03 §2), rồi `InputManager`/`InputSnapshot`, Player FSM...
 **Blocker:** không. Gate G2 (chơi thử cảm giác) sẽ cần ở cuối M1.
+
+## 2026-11-29 (phiên 5, tiếp 3) — Claude Code (claude-sonnet-5-5)
+**Đã làm (M1):** `PlayerTuning` (+`.tres`, 6 test); `InputSnapshot`/`InputScript`/`InputManager` + `--input-script` (16 test); sửa số liệu lỗi thời ở 09 (nhảy 72/92 px, D-025). Tổng 22 test GUT pass headless; chạy `--input-script` end-to-end OK.
+**File:** `game/src/player/player_tuning.gd`, `game/data/tuning/player_tuning.tres`, `game/src/input/*`, `game/src/autoload/input_manager.gd`, `project.godot` (DebugTools lên đầu autoload), `game/tests/**`, 09, decision-log (D-025, D-026), README.
+**Việc tiếp theo:** Player FSM Idle/Run/Jump/Fall + coyote/buffer/jump cut/apex hang.

@@ -128,13 +128,13 @@ renderer/rendering_method.mobile="gl_compatibility"
 
 [autoload]
 
+DebugTools="*res://src/autoload/debug_tools.gd"
 GameState="*res://src/autoload/game_state.gd"
 EventBus="*res://src/autoload/event_bus.gd"
 RoomManager="*res://src/autoload/room_manager.gd"
 SaveSystem="*res://src/autoload/save_system.gd"
 InputManager="*res://src/autoload/input_manager.gd"
 Hitstop="*res://src/autoload/hitstop.gd"
-DebugTools="*res://src/autoload/debug_tools.gd"
 
 [debug]
 
