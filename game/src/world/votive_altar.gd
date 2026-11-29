@@ -13,6 +13,7 @@ signal rested(room_id: String, altar_id: String)
 var is_lit: bool = false
 var _player_near: bool = false
 var _flame: Polygon2D
+var _sprite: Sprite2D = null
 var _prompt: Label
 var _status_frames: int = 0
 
@@ -68,26 +69,36 @@ func open_sigil_menu() -> SigilMenu:
 
 
 func _build_visual() -> void:
-	var base: Polygon2D = Polygon2D.new()
-	base.color = Color("#545e6f") # Bell-shaped stone/iron pedestal
-	base.polygon = PackedVector2Array([
-		Vector2(-10, 0), Vector2(10, 0), Vector2(6, -14), Vector2(-6, -14),
-	])
-	add_child(base)
+	var tex: Texture2D = GoldenTex.load_texture("res://assets/_golden/votive_altar.png")
+	if tex != null:
+		_sprite = Sprite2D.new()
+		_sprite.name = "Sprite"
+		_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_sprite.texture = tex
+		_sprite.hframes = 2
+		_sprite.position = Vector2(0.0, -16.0)
+		add_child(_sprite)
+	else:
+		var base: Polygon2D = Polygon2D.new()
+		base.color = Color("#545e6f") # Bell-shaped stone/iron pedestal
+		base.polygon = PackedVector2Array([
+			Vector2(-10, 0), Vector2(10, 0), Vector2(6, -14), Vector2(-6, -14),
+		])
+		add_child(base)
 
-	var candle: ColorRect = ColorRect.new()
-	candle.position = Vector2(-3.0, -22.0)
-	candle.size = Vector2(6.0, 8.0)
-	candle.color = Color("#f2ead6")
-	candle.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(candle)
+		var candle: ColorRect = ColorRect.new()
+		candle.position = Vector2(-3.0, -22.0)
+		candle.size = Vector2(6.0, 8.0)
+		candle.color = Color("#f2ead6")
+		candle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(candle)
 
-	_flame = Polygon2D.new()
-	_flame.position = Vector2(0.0, -26.0)
-	_flame.polygon = PackedVector2Array([
-		Vector2(0, -6), Vector2(3.5, -1), Vector2(2.5, 3), Vector2(0, 4), Vector2(-2.5, 3), Vector2(-3.5, -1),
-	])
-	add_child(_flame)
+		_flame = Polygon2D.new()
+		_flame.position = Vector2(0.0, -26.0)
+		_flame.polygon = PackedVector2Array([
+			Vector2(0, -6), Vector2(3.5, -1), Vector2(2.5, 3), Vector2(0, 4), Vector2(-2.5, 3), Vector2(-3.5, -1),
+		])
+		add_child(_flame)
 
 	_prompt = Label.new()
 	_prompt.position = Vector2(-28.0, -44.0)
@@ -121,6 +132,8 @@ func _build_area() -> void:
 
 
 func _refresh_visual() -> void:
+	if _sprite != null:
+		_sprite.frame = 1 if is_lit else 0
 	if _flame != null:
 		_flame.color = Color("#ffc857") if is_lit else Color("#1a1726")
 	if _prompt != null:

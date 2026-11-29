@@ -16,6 +16,8 @@ var screenshot_path: String = ""
 var quit_after_frames: int = -1
 
 var _frames: int = 0
+var _screenshot_taken: bool = false
+var _capturing: bool = false
 var _overlay: DebugOverlay = null
 var _teleport_menu: TeleportMenu = null
 var _tuning_panel: TuningPanel = null
@@ -42,7 +44,9 @@ func apply_args(parsed: Dictionary) -> void:
 	screenshot_path = str(args.get("screenshot", ""))
 	quit_after_frames = CmdlineArgs.get_int(args, "quit_after", -1)
 	_frames = 0
-	set_physics_process(quit_after_frames >= 0)
+	_screenshot_taken = false
+	_capturing = false
+	set_physics_process(quit_after_frames >= 0 or screenshot_path != "")
 
 
 func _input(event: InputEvent) -> void:
@@ -128,6 +132,40 @@ func toggle_all_abilities() -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	if _capturing:
+		return
 	_frames += 1
-	if _frames >= quit_after_frames:
+	var target_frame: int = quit_after_frames if quit_after_frames >= 0 else 15
+	if _frames < target_frame:
+		return
+	if screenshot_path != "" and not _screenshot_taken:
+		_capture_screenshot_then_quit()
+		return
+	if quit_after_frames >= 0:
 		get_tree().quit()
+
+
+func _capture_screenshot_then_quit() -> void:
+	_capturing = true
+	await RenderingServer.frame_post_draw
+	var vp: Viewport = get_viewport()
+	var tex: ViewportTexture = vp.get_texture() if vp != null else null
+	var img: Image = tex.get_image() if tex != null else null
+	if img != null and not img.is_empty():
+		var out_path: String = screenshot_path
+		if out_path.begins_with("res://") or out_path.begins_with("user://"):
+			out_path = ProjectSettings.globalize_path(out_path)
+		DirAccess.make_dir_recursive_absolute(out_path.get_base_dir())
+		var err: Error = img.save_png(out_path)
+		if err == OK:
+			print("[DebugTools] saved screenshot: ", out_path)
+		else:
+			push_warning("[DebugTools] failed to save screenshot %s (err=%d)" % [out_path, err])
+	else:
+		print("[DebugTools] screenshot skipped (no renderer)")
+	_screenshot_taken = true
+	_capturing = false
+	if quit_after_frames >= 0:
+		get_tree().quit()
+	else:
+		set_physics_process(false)

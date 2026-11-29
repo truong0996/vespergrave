@@ -18,6 +18,7 @@ var contact_hitbox: Hitbox
 var attack_hitbox: Hitbox
 var visual: Node2D
 var body_poly: Polygon2D
+var sprite_node: Sprite2D = null
 var telegraph_node: Polygon2D
 
 var stun_frames: int = 0
@@ -257,6 +258,8 @@ func _trigger_flash() -> void:
 	var ticks: int = Engine.physics_ticks_per_second
 	_flash_frames = maxi(roundi(combat_tuning.hit_enemy_flash_time * ticks), 1)
 	HitFlash.set_flash(body_poly, true)
+	if sprite_node != null:
+		HitFlash.set_flash(sprite_node, true)
 
 
 func _update_flash() -> void:
@@ -265,6 +268,8 @@ func _update_flash() -> void:
 	_flash_frames -= 1
 	if _flash_frames == 0:
 		HitFlash.set_flash(body_poly, false)
+		if sprite_node != null:
+			HitFlash.set_flash(sprite_node, false)
 
 
 func _apply_knockback(dir_x: float, speed: float, duration: float) -> void:

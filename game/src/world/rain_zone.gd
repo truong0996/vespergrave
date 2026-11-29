@@ -78,7 +78,7 @@ func _visible_rain_rect() -> Rect2:
 
 
 func _draw() -> void:
-	var color: Color = Color("#7fa2c2", 0.42 if drain_rate <= 2.5 else 0.65)
+	var color: Color = Color("#8c96a3", 0.45) if drain_rate <= 2.5 else Color("#b0b7bd", 0.70)
 	for pos: Vector2 in _drops:
 		draw_line(pos, pos + Vector2(-3.0, 10.0), color, 1.0)
 

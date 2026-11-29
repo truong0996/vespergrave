@@ -60,6 +60,13 @@ static func spawn_into_room(room: Room, marker: Marker2D) -> void:
 		room.add_child(lever)
 		return
 
+	if entity_type == "sconce":
+		var sconce: Sconce = Sconce.new()
+		sconce.name = marker.name
+		sconce.position = marker.position
+		room.add_child(sconce)
+		return
+
 	if entity_type == "coffin_lift" or entity_type.begins_with("coffin_lift:"):
 		var lift: CoffinLift = CoffinLift.new()
 		lift.name = marker.name
@@ -132,6 +139,7 @@ static func spawn_remnant_if_needed(room: Room) -> void:
 
 
 static func setup_room_mechanics(room: Room) -> void:
+	R1GoldenArt.apply_to_room(room)
 	if room.has_tag("rain"):
 		for child: Node in room.get_children():
 			if child is RainZone:

@@ -41,6 +41,12 @@ var combat: PlayerCombat = null
 
 var _states: Dictionary[StringName, PlayerState] = {}
 var _state: PlayerState = null
+var _taper_sprite: Sprite2D = null
+var _flame_sprite: Sprite2D = null
+var _tex_idle: Texture2D = null
+var _tex_run: Texture2D = null
+var _tex_attack: Texture2D = null
+var _anim_tick: int = 0
 
 
 func _ready() -> void:
@@ -49,6 +55,7 @@ func _ready() -> void:
 	if combat_tuning == null:
 		combat_tuning = load(COMBAT_TUNING_PATH) as CombatTuning
 	_apply_body_size()
+	_setup_golden_visuals()
 	add_to_group(&"player")
 	combat = PlayerCombat.new(self, combat_tuning)
 	_states = {
@@ -298,12 +305,71 @@ func _update_timers() -> void:
 		jump_buffer_frames_left = roundi(tuning.jump_buffer_time * ticks)
 
 
+func _setup_golden_visuals() -> void:
+	var visual_root: Node = get_node_or_null("Visual")
+	if visual_root == null:
+		return
+	_tex_idle = GoldenTex.load_texture("res://assets/_golden/taper_idle.png")
+	_tex_run = GoldenTex.load_texture("res://assets/_golden/taper_run.png")
+	_tex_attack = GoldenTex.load_texture("res://assets/_golden/taper_attack_side.png")
+	if _tex_idle != null:
+		_taper_sprite = Sprite2D.new()
+		_taper_sprite.name = "TaperSprite"
+		_taper_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_taper_sprite.texture = _tex_idle
+		_taper_sprite.hframes = 6
+		_taper_sprite.position = Vector2(0.0, -3.0)
+		visual_root.add_child(_taper_sprite)
+		var body_rect: CanvasItem = visual_root.get_node_or_null("Body") as CanvasItem
+		if body_rect != null:
+			body_rect.visible = false
+
+	var flame_node: CanvasItem = visual_root.get_node_or_null("Flame") as CanvasItem
+	var tex_flame: Texture2D = GoldenTex.load_texture("res://assets/_golden/taper_flame.png")
+	if flame_node != null and tex_flame != null:
+		flame_node.self_modulate.a = 0.0
+		_flame_sprite = Sprite2D.new()
+		_flame_sprite.name = "FlameSprite"
+		_flame_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_flame_sprite.texture = tex_flame
+		_flame_sprite.hframes = 4
+		_flame_sprite.position = Vector2(-3.0, -2.0)
+		flame_node.add_child(_flame_sprite)
+
+
 ## Placeholder art (09 M1): ivory box + orange flame that only shows which way we face.
-## Replaced by the real Taper sprite in M6.
+## Upgraded to M5 Golden Set sprites when available.
 func _update_visual() -> void:
+	_anim_tick += 1
 	var flame: Node2D = get_node_or_null("Visual/Flame") as Node2D
 	if flame != null:
 		flame.position.x = 4.0 * facing
+	if _flame_sprite != null:
+		_flame_sprite.position.x = -3.0 * facing
+		_flame_sprite.flip_h = facing < 0
+		_flame_sprite.frame = (_anim_tick / 5) % 4
+		var flame_ratio: float = clampf(float(GameState.flame) / float(maxi(GameState.BASE_FLAME_CAP, 1)), 0.0, 1.0)
+		_flame_sprite.scale = Vector2.ONE * lerpf(0.75, 1.15, flame_ratio)
+	if _taper_sprite == null:
+		return
+	_taper_sprite.flip_h = facing < 0
+	var attacking: bool = combat != null and (combat.slash_startup_frames > 0 or combat.slash_active_frames > 0)
+	if attacking and _tex_attack != null:
+		if _taper_sprite.texture != _tex_attack:
+			_taper_sprite.texture = _tex_attack
+			_taper_sprite.hframes = 4
+		var atk_step: int = 1 if combat.slash_active_frames > 0 else 0
+		_taper_sprite.frame = mini(atk_step + ((_anim_tick / 3) % 2), 3)
+	elif state_name == &"run" and _tex_run != null:
+		if _taper_sprite.texture != _tex_run:
+			_taper_sprite.texture = _tex_run
+			_taper_sprite.hframes = 8
+		_taper_sprite.frame = (_anim_tick / 5) % 8
+	elif _tex_idle != null:
+		if _taper_sprite.texture != _tex_idle:
+			_taper_sprite.texture = _tex_idle
+			_taper_sprite.hframes = 6
+		_taper_sprite.frame = (_anim_tick / 5) % 6
 
 
 func _apply_body_size() -> void:

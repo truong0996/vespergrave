@@ -9,6 +9,8 @@ var _flame_cap_lock: ColorRect
 var _flame_label: Label
 var _obol_label: Label
 var _wax_segments: Array[ColorRect] = []
+var _wax_pip_full: Texture2D = null
+var _wax_pip_empty: Texture2D = null
 var _banner_box: VBoxContainer
 var _banner_title: Label
 var _banner_sub: Label
@@ -42,6 +44,9 @@ func refresh() -> void:
 
 
 func _build_ui() -> void:
+	_wax_pip_full = GoldenTex.make_atlas_frame("res://assets/_golden/hud_wax_pip.png", 0, 2)
+	_wax_pip_empty = GoldenTex.make_atlas_frame("res://assets/_golden/hud_wax_pip.png", 1, 2)
+
 	var root: Control = Control.new()
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.position = Vector2(8.0, 6.0)
@@ -58,6 +63,15 @@ func _build_ui() -> void:
 	var flame_row: HBoxContainer = HBoxContainer.new()
 	flame_row.add_theme_constant_override(&"separation", 4)
 	vbox.add_child(flame_row)
+
+	var vessel_tex: Texture2D = GoldenTex.load_texture("res://assets/_golden/hud_flame_vessel.png")
+	if vessel_tex != null:
+		var vessel_icon: TextureRect = TextureRect.new()
+		vessel_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		vessel_icon.texture = vessel_tex
+		vessel_icon.stretch_mode = TextureRect.STRETCH_KEEP
+		vessel_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		flame_row.add_child(vessel_icon)
 
 	var bar_bg: ColorRect = ColorRect.new()
 	bar_bg.custom_minimum_size = Vector2(99.0, 6.0)
@@ -93,12 +107,25 @@ func _build_ui() -> void:
 	_flame_label.add_theme_constant_override(&"outline_size", 2)
 	flame_row.add_child(_flame_label)
 
+	var obol_row: HBoxContainer = HBoxContainer.new()
+	obol_row.add_theme_constant_override(&"separation", 3)
+	vbox.add_child(obol_row)
+
+	var obol_tex: Texture2D = GoldenTex.load_texture("res://assets/_golden/icon_obol.png")
+	if obol_tex != null:
+		var obol_icon: TextureRect = TextureRect.new()
+		obol_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		obol_icon.texture = obol_tex
+		obol_icon.stretch_mode = TextureRect.STRETCH_KEEP
+		obol_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		obol_row.add_child(obol_icon)
+
 	_obol_label = Label.new()
 	_obol_label.add_theme_font_size_override(&"font_size", 8)
 	_obol_label.add_theme_color_override(&"font_color", Color("#a8844a"))
 	_obol_label.add_theme_color_override(&"font_outline_color", Color.BLACK)
 	_obol_label.add_theme_constant_override(&"outline_size", 2)
-	vbox.add_child(_obol_label)
+	obol_row.add_child(_obol_label)
 
 	_banner_box = VBoxContainer.new()
 	_banner_box.visible = false
@@ -127,15 +154,27 @@ func _build_ui() -> void:
 func _on_wax_changed(current: int, max_value: int) -> void:
 	while _wax_segments.size() < max_value:
 		var seg: ColorRect = ColorRect.new()
-		seg.custom_minimum_size = Vector2(6.0, 10.0)
+		seg.custom_minimum_size = Vector2(8.0, 12.0) if _wax_pip_full != null else Vector2(6.0, 10.0)
 		seg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if _wax_pip_full != null:
+			seg.self_modulate.a = 0.0
+			var pip: TextureRect = TextureRect.new()
+			pip.name = "Pip"
+			pip.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			pip.stretch_mode = TextureRect.STRETCH_KEEP
+			pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			seg.add_child(pip)
 		_wax_box.add_child(seg)
 		_wax_segments.append(seg)
 	while _wax_segments.size() > max_value:
 		var old: ColorRect = _wax_segments.pop_back()
 		old.queue_free()
 	for i: int in _wax_segments.size():
-		_wax_segments[i].color = Color("#f2ead6") if i < current else Color("#27243a")
+		var is_full: bool = i < current
+		_wax_segments[i].color = Color("#f2ead6") if is_full else Color("#27243a")
+		var pip: TextureRect = _wax_segments[i].get_node_or_null("Pip") as TextureRect
+		if pip != null:
+			pip.texture = _wax_pip_full if is_full else _wax_pip_empty
 
 
 func _on_flame_changed(current: int, cap: int) -> void:

@@ -5,6 +5,7 @@ extends EnemyBase
 
 const TRAIL_INTERVAL_FRAMES: int = 18
 var _trail_timer: int = 0
+var _anim_frames: int = 0
 
 
 func _build_visuals() -> void:
@@ -17,9 +18,26 @@ func _build_visuals() -> void:
 		Vector2(-hx * 0.7, -hy), Vector2(hx * 0.6, -hy * 0.8),
 		Vector2(hx, hy), Vector2(-hx, hy),
 	])
+	var tex: Texture2D = GoldenTex.load_texture("res://assets/_golden/gutterling_walk.png")
+	if tex != null:
+		sprite_node = Sprite2D.new()
+		sprite_node.name = "Sprite"
+		sprite_node.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		sprite_node.texture = tex
+		sprite_node.hframes = 4
+		sprite_node.position = Vector2(0.0, hy - 10.0)
+		HitFlash.attach_material(sprite_node)
+		visual.add_child(sprite_node)
+		body_poly.visible = false
+		var gloam: CanvasItem = visual.get_node_or_null("GloamFlame") as CanvasItem
+		if gloam != null:
+			gloam.visible = false
 
 
 func ai_step(delta: float) -> void:
+	_anim_frames += 1
+	if sprite_node != null:
+		sprite_node.frame = (_anim_frames / 7) % 4
 	apply_gravity(delta)
 	if is_on_wall() or is_ledge_ahead(data.body_size.x * 0.5 + 4.0):
 		facing = -facing

@@ -12,6 +12,7 @@ var _turn_delay_frames: int = 0
 var _pending_turn_dir: int = 0
 var _thrust_cooldown: int = 0
 var _shield_poly: Polygon2D
+var _anim_frames: int = 0
 
 
 func _build_visuals() -> void:
@@ -26,6 +27,21 @@ func _build_visuals() -> void:
 		Vector2(hx + 5.0, hy * 0.8), Vector2(hx - 2.0, hy * 0.8),
 	])
 	visual.add_child(_shield_poly)
+	var tex: Texture2D = GoldenTex.load_texture("res://assets/_golden/lychgate_guard.png")
+	if tex != null:
+		sprite_node = Sprite2D.new()
+		sprite_node.name = "Sprite"
+		sprite_node.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		sprite_node.texture = tex
+		sprite_node.hframes = 4
+		sprite_node.position = Vector2(0.0, hy - 22.0)
+		HitFlash.attach_material(sprite_node)
+		visual.add_child(sprite_node)
+		body_poly.visible = false
+		_shield_poly.visible = false
+		var gloam: CanvasItem = visual.get_node_or_null("GloamFlame") as CanvasItem
+		if gloam != null:
+			gloam.visible = false
 
 
 func is_attack_shielded(attack_dir: Vector2, attacker_pos: Vector2) -> bool:
@@ -57,6 +73,15 @@ func on_attack_interrupted() -> void:
 
 
 func ai_step(delta: float) -> void:
+	_anim_frames += 1
+	if sprite_node != null:
+		match ai_state:
+			State.PATROL:
+				sprite_node.frame = (_anim_frames / 10) % 2
+			State.TELEGRAPH:
+				sprite_node.frame = 2
+			State.THRUST, State.STUCK:
+				sprite_node.frame = 3
 	apply_gravity(delta)
 	var ticks: int = Engine.physics_ticks_per_second
 	_thrust_cooldown = maxi(_thrust_cooldown - 1, 0)

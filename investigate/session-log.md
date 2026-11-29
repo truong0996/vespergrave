@@ -282,3 +282,12 @@
 - Tạo `game/tests/art/test_golden_set.py`; chạy `validate_art.py game/assets/_src/golden` **19/19 pass**, `python3 -m unittest discover -s game/tests/art -v` **8/8 pass** (`0.870s`), xuất `game/assets/_golden/contact_sheet_golden.png` (`1×/4× + silhouette N0`), cập nhật `game/assets/CREDITS.md`. Quyết định **D-059**.
 **Việc tiếp theo:** **M5 Task 5** — implement `--screenshot` trong `DebugTools`, đưa Golden Set vào game (Taper, Gutterling, Lychgate Guard, R1 tileset + parallax + mưa, Altar, Sconce, HUD), chạy toàn suite GUT và chụp screenshot.
 **Blocker:** không.
+
+
+## Phiên tiếp — 2026-11-29 (Gemini — M5 Task 5: Tích hợp Golden Set & `--screenshot`)
+**Đã làm (M5 Task 5 — Đưa Golden Set vào game & chụp màn hình `--screenshot`):**
+- Triển khai `--screenshot=<path>` trong `game/src/autoload/debug_tools.gd` (chụp qua `RenderingServer.frame_post_draw` + `ViewportTexture.get_image().save_png()`), thêm `game/tests/unit/test_screenshot_hook.gd` (2/2 pass).
+- Tạo `GoldenTex` (`game/src/tools/golden_tex.gd`), `Sconce` (`game/src/world/sconce.gd`), `R1GoldenArt` (`game/src/world/r1_golden_art.gd`), và gắn Golden Set vào `Player` (Taper idle/run/attack + flame), `EnemyBase`/`Gutterling`/`LychgateGuard` (giữ `HitFlash`), `VotiveAltar`, `RainZone` (màu Vesper 32), và `CombatHud` (Flame vessel, Wax pip, Obol icon). Giữ nguyên `Generated/Tiles` (`GrayboxTileSet` + collision) và render `R1VisualTiles` + `R1Parallax` ở runtime để giữ 100% tương thích với test cũ.
+- Chạy `godot --headless --path game --import`, chụp 3 ảnh `game/assets/_golden/screenshots/{r1_02_altar,r1_01_gutterling,r1_02_motion}.png` (`640×360`), `python3 -m unittest discover -s game/tests/art -v` **8/8 pass**, và toàn bộ suite GUT **35/35 scripts, 214/214 tests, 3924 asserts pass**. Quyết định **D-060**.
+**Việc tiếp theo:** **Gate G3 (M5 Task 6)** — user duyệt bộ Golden Set (`contact_sheet_golden.png` + screenshots), lưu `investigate/golden-set.png` sau khi chốt và chuyển sang M6.
+**Blocker:** cần user (Gate G3).
