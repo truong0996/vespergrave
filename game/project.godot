@@ -140,6 +140,10 @@ DebugTools="*res://src/autoload/debug_tools.gd"
 
 gdscript/warnings/untyped_declaration=2
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/gut/plugin.cfg")
+
 [layer_names]
 
 2d_physics/layer_1="world"

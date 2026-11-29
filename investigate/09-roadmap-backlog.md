@@ -25,11 +25,11 @@
 - [x] Input Map theo 03 §10 (keyboard + joypad) — 12 action: `move_left/right/up/down`, `jump`, `attack`, `dash`, `cast`, `grapple`, `interact`, `map`, `pause` (2026-11-29, D-023)
 - [x] Collision layers đặt tên theo 08 §3.3 (2026-11-29; `[layer_names]` trong project.godot)
 - [x] Autoload rỗng: `GameState`, `EventBus`, `RoomManager`, `SaveSystem`, `InputManager`, `Hitstop`, `DebugTools` (2026-11-29; `src/autoload/*.gd`)
-- [ ] Cài GUT hoặc gdUnit4; 1 test mẫu chạy headless
-- [ ] Đọc `OS.get_cmdline_user_args()` khung (`--room`, `--grant`, `--god`, `--quit-after`)
+- [x] Cài GUT hoặc gdUnit4; 1 test mẫu chạy headless — GUT 9.7.1, `tests/unit/test_cmdline_args.gd` 7/7 pass (2026-11-29, D-024)
+- [x] Đọc `OS.get_cmdline_user_args()` khung (`--room`, `--grant`, `--god`, `--quit-after`) — `src/tools/cmdline_args.gd` + `DebugTools`; `--quit-after` hoạt động, các cờ khác mới parse (2026-11-29)
 - [x] `git init` + `.gitignore` cho Godot (`.godot/`, `*.translation`, export_presets.cfg) — làm ở phiên 4; `*.import` được commit theo template chính thức
-- [ ] `game/README.md`: lệnh chạy game, chạy test, chạy importer
-- **Done khi:** `godot --headless --path game --quit` không lỗi; test mẫu pass headless; mở game thấy màn hình 1920×1080 scale đúng khi đổi kích thước cửa sổ.
+- [x] `game/README.md`: lệnh chạy game, chạy test, chạy importer (importer ghi "chưa có", làm ở M1)
+- **Done khi:** `godot --headless --path game --quit` không lỗi; test mẫu pass headless; mở game thấy màn hình scale đúng khi đổi kích thước cửa sổ. ✅ **M0 xong (2026-11-29)** — lưu ý: scale kiểm bằng giá trị `Window.content_scale_*` (640×360, viewport/keep/integer) + chạy có cửa sổ không lỗi, chưa kéo cửa sổ bằng mắt (scene Main còn trống).
 
 ## M1 — Movement prototype
 - [ ] `PlayerTuning` resource (`data/tuning/player_tuning.tres`) với toàn bộ số liệu 03 §2

@@ -1,0 +1,41 @@
+# Vespergrave — game project (Godot 4.7, GDScript)
+
+Run every command from the repo root `F:\temp\my-stuff\vespergrave\`. `godot` = console build (see `investigate/08-tech-architecture.md` §1); in Git Bash use `godot.cmd`.
+
+## Run the game
+```
+godot-editor game/project.godot          # open editor, press F5
+godot --path game                        # run directly
+godot --headless --path game --quit      # smoke test: project loads without errors
+```
+
+## Command-line hooks (debug builds only, args after `--`; 08 §7)
+```
+godot --path game -- --room=r1_05 --door=L --grant=all --god
+godot --path game -- --input-script=res://tests/scripts/x.json --screenshot=user://shot.png --quit-after=180
+```
+| Flag | Meaning | Status |
+|---|---|---|
+| `--room=<id>` `--door=<L/R/U/D>` | start in a room / at a door | parsed (`DebugTools`); applied once `RoomManager` exists |
+| `--grant=all` | grant all abilities | parsed; applied once `GameState` has abilities |
+| `--god` | invincible | parsed |
+| `--quit-after=<n>` | quit after n physics frames | works |
+| `--input-script`, `--screenshot` | scripted input / viewport capture | parsed; not implemented yet |
+
+Parsing lives in `src/tools/cmdline_args.gd`; `src/autoload/debug_tools.gd` stores the result.
+
+## Run tests (GUT 9.7.1, headless)
+```
+godot --headless --path game --import                                  # once after adding class_name scripts / addons
+godot --headless --path game -s res://addons/gut/gut_cmdln.gd -gexit   # all tests (config: game/.gutconfig.json)
+godot --headless --path game -s res://addons/gut/gut_cmdln.gd -gtest=res://tests/unit/test_cmdline_args.gd -gexit   # one file
+```
+Tests live in `tests/unit/` and `tests/integration/`, files named `test_*.gd`, `extends GutTest`.
+
+## Run the ASCII room importer
+Not implemented yet (M1). Planned: `godot --headless --path game -s res://src/tools/ascii_room_importer.gd` (08 §6).
+
+## Conventions
+- Static typing is mandatory; untyped declarations are **errors** (`debug/gdscript/warnings/untyped_declaration`). Addons are excluded.
+- Tuning numbers live in `data/` resources, not in logic. Code in English; player-facing text via string table.
+- After adding a `class_name` script, run the `--import` command above, otherwise headless runs may not see the new class.

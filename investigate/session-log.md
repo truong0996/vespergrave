@@ -99,3 +99,17 @@
 **Chưa làm:** test input tự động chưa nằm trong repo (script kiểm tra chạy từ scratchpad) — sẽ chuyển thành test GUT/gdUnit4 khi cài framework. Chưa thử tay cầm thật.
 **Việc tiếp theo:** M0 — Collision layers đặt tên theo 08 §3.3.
 **Blocker:** không.
+
+## 2026-11-29 (phiên 5, tiếp 2) — Claude Code (claude-sonnet-5-5) — **M0 xong**
+**Đã làm:**
+- Đặt tên 11 collision layer 2D (08 §3.3); 7 autoload rỗng `src/autoload/*.gd` đăng ký trong project.godot; bật `untyped_declaration` = error (08 §9).
+- `src/tools/cmdline_args.gd` (parse `--k=v`/`--flag`) + `DebugTools.apply_args()` đọc `--room/--door/--grant/--god/--input-script/--screenshot/--quit-after`. Chỉ `--quit-after` (physics frame) có tác dụng; còn lại mới lưu giá trị.
+- Cài **GUT 9.7.1** (tải từ GitHub release, đã quét addon: chỉ có OS.execute để GUT tự chạy Godot và HTTP kiểm tra cập nhật trong editor), `.gutconfig.json`, 7 test cho `CmdlineArgs` → 7/7 pass headless.
+- `game/README.md` (lệnh chạy game/test/hook).
+- Kiểm tra: `--headless --quit` exit 0; scale cửa sổ đọc lại từ `Window` = 640×360, viewport/keep/integer; chạy có cửa sổ (OpenGL 3.3 Compatibility, Intel Iris Xe) không lỗi.
+- Bài học thao tác: không dùng `Set-Content` PowerShell 5.1 để sửa file docs (ghi lại BOM/CRLF → diff cả file). Dùng Edit hoặc `Add-Content` (chỉ append).
+
+**File thay đổi:** `game/**` (project.godot, autoload, tools, tests, addons/gut, README, .gutconfig.json), `investigate/09`, `decision-log` (D-024), `session-log`, `AGENTS.md`.
+**Chưa làm / lưu ý:** chưa kéo cửa sổ bằng mắt (scene Main còn trống); `--room/--grant/--god` chờ RoomManager/GameState/Player.
+**Việc tiếp theo:** M1 — `PlayerTuning` resource (03 §2), rồi `InputManager`/`InputSnapshot`, Player FSM...
+**Blocker:** không. Gate G2 (chơi thử cảm giác) sẽ cần ở cuối M1.
