@@ -87,7 +87,7 @@
 - **Done khi:** người chơi mới chơi hết slice trong 30–45 phút không cần hướng dẫn ngoài; không bug chặn tiến trình. ✅ **G4 qua (2026-11-29):** user chốt kết thúc M4, chuyển sang **M5 — Art bible & golden set**. M4 xong.
 
 ## M5 — Art bible & golden set
-- [ ] `game/assets/palette/vesper32.json` (+ `.gpl`, `.hex`) theo 11 §4 và bảng ký hiệu 12 §3
+- [x] `game/assets/palette/vesper32.json` (+ `.gpl`, `.hex`) theo 11 §4 và bảng ký hiệu 12 §3 — đủ 32 màu/9 ramp/ký hiệu `.pxt`, kèm `limits`/`rules`/`regions`; `test_vesper32_palette.gd` 4/4 pass (2026-11-29, D-056)
 - [ ] `game/tools/art/`: `pxt2png.py`, `png2pxt.py` (quantize OKLab, không dither), `validate_art.py` (12 §5), `contact_sheet.py`, `gradient_map.py`
 - [ ] Chọn công cụ sinh ảnh (Q20); tạo `_prompts/_style_preamble.md`
 - [ ] Golden set (12 §2): Taper idle/run/attack, Gutterling, Lychgate Guard, tileset R1, 1 phòng R1 đầy đủ, HUD, 10 glyph font, 4 icon

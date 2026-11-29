@@ -1,0 +1,133 @@
+{
+  "name": "vesper32",
+  "display_name": "Vesper 32",
+  "version": 1,
+  "transparent_symbol": ".",
+  "outline_id": "N0",
+  "outline_symbol": "0",
+  "color_count": 32,
+  "colors": [
+    { "index": 0,  "id": "N0", "symbol": "0", "ramp": "N", "step": 0, "name": "night_outline",  "hex": "#0d0b14", "rgb": [13, 11, 20] },
+    { "index": 1,  "id": "N1", "symbol": "1", "ramp": "N", "step": 1, "name": "night_deep",     "hex": "#1a1726", "rgb": [26, 23, 38] },
+    { "index": 2,  "id": "N2", "symbol": "2", "ramp": "N", "step": 2, "name": "night_mid",      "hex": "#27243a", "rgb": [39, 36, 58] },
+    { "index": 3,  "id": "N3", "symbol": "3", "ramp": "N", "step": 3, "name": "night_dusk",     "hex": "#37344f", "rgb": [55, 52, 79] },
+    { "index": 4,  "id": "S0", "symbol": "4", "ramp": "S", "step": 0, "name": "stone_shadow",   "hex": "#3e4657", "rgb": [62, 70, 87] },
+    { "index": 5,  "id": "S1", "symbol": "5", "ramp": "S", "step": 1, "name": "stone_dark",     "hex": "#545e6f", "rgb": [84, 94, 111] },
+    { "index": 6,  "id": "S2", "symbol": "6", "ramp": "S", "step": 2, "name": "stone_mid",      "hex": "#6d7889", "rgb": [109, 120, 137] },
+    { "index": 7,  "id": "S3", "symbol": "7", "ramp": "S", "step": 3, "name": "stone_light",    "hex": "#8c96a3", "rgb": [140, 150, 163] },
+    { "index": 8,  "id": "S4", "symbol": "8", "ramp": "S", "step": 4, "name": "stone_edge",     "hex": "#b0b7bd", "rgb": [176, 183, 189] },
+    { "index": 9,  "id": "S5", "symbol": "9", "ramp": "S", "step": 5, "name": "stone_pale",     "hex": "#d3d6d2", "rgb": [211, 214, 210] },
+    { "index": 10, "id": "W0", "symbol": "w", "ramp": "W", "step": 0, "name": "wax_shadow",     "hex": "#6b5a4a", "rgb": [107, 90, 74] },
+    { "index": 11, "id": "W1", "symbol": "x", "ramp": "W", "step": 1, "name": "wax_mid",        "hex": "#a38d72", "rgb": [163, 141, 114] },
+    { "index": 12, "id": "W2", "symbol": "y", "ramp": "W", "step": 2, "name": "wax_parchment",  "hex": "#d4c3a3", "rgb": [212, 195, 163] },
+    { "index": 13, "id": "W3", "symbol": "z", "ramp": "W", "step": 3, "name": "wax_ivory",      "hex": "#f2ead6", "rgb": [242, 234, 214] },
+    { "index": 14, "id": "F0", "symbol": "f", "ramp": "F", "step": 0, "name": "flame_ember",    "hex": "#7a2a17", "rgb": [122, 42, 23] },
+    { "index": 15, "id": "F1", "symbol": "g", "ramp": "F", "step": 1, "name": "flame_dark",     "hex": "#c4501f", "rgb": [196, 80, 31] },
+    { "index": 16, "id": "F2", "symbol": "h", "ramp": "F", "step": 2, "name": "flame_warm",     "hex": "#f08a2c", "rgb": [240, 138, 44] },
+    { "index": 17, "id": "F3", "symbol": "i", "ramp": "F", "step": 3, "name": "flame_bright",   "hex": "#ffc857", "rgb": [255, 200, 87] },
+    { "index": 18, "id": "F4", "symbol": "j", "ramp": "F", "step": 4, "name": "flame_core",     "hex": "#fff4c2", "rgb": [255, 244, 194] },
+    { "index": 19, "id": "G0", "symbol": "p", "ramp": "G", "step": 0, "name": "gloam_deep",     "hex": "#2e2236", "rgb": [46, 34, 54] },
+    { "index": 20, "id": "G1", "symbol": "q", "ramp": "G", "step": 1, "name": "gloam_dark",     "hex": "#4b3754", "rgb": [75, 55, 84] },
+    { "index": 21, "id": "G2", "symbol": "r", "ramp": "G", "step": 2, "name": "gloam_mid",      "hex": "#6e5578", "rgb": [110, 85, 120] },
+    { "index": 22, "id": "G3", "symbol": "s", "ramp": "G", "step": 3, "name": "gloam_pale",     "hex": "#9a84a0", "rgb": [154, 132, 160] },
+    { "index": 23, "id": "B0", "symbol": "b", "ramp": "B", "step": 0, "name": "bronze_dark",    "hex": "#3d3020", "rgb": [61, 48, 32] },
+    { "index": 24, "id": "B1", "symbol": "c", "ramp": "B", "step": 1, "name": "bronze_mid",     "hex": "#6e5634", "rgb": [110, 86, 52] },
+    { "index": 25, "id": "B2", "symbol": "d", "ramp": "B", "step": 2, "name": "bronze_gold",    "hex": "#a8844a", "rgb": [168, 132, 74] },
+    { "index": 26, "id": "B3", "symbol": "e", "ramp": "B", "step": 3, "name": "bronze_patina",  "hex": "#4f7a6a", "rgb": [79, 122, 106] },
+    { "index": 27, "id": "T0", "symbol": "t", "ramp": "T", "step": 0, "name": "water_deep",     "hex": "#1d3a40", "rgb": [29, 58, 64] },
+    { "index": 28, "id": "T1", "symbol": "u", "ramp": "T", "step": 1, "name": "water_mid",      "hex": "#2f5e5e", "rgb": [47, 94, 94] },
+    { "index": 29, "id": "T2", "symbol": "v", "ramp": "T", "step": 2, "name": "water_light",    "hex": "#5d8f86", "rgb": [93, 143, 134] },
+    { "index": 30, "id": "R0", "symbol": "k", "ramp": "R", "step": 0, "name": "rose_mourning",  "hex": "#8e2c3a", "rgb": [142, 44, 58] },
+    { "index": 31, "id": "M0", "symbol": "m", "ramp": "M", "step": 0, "name": "moss_dead",      "hex": "#4a5a3a", "rgb": [74, 90, 58] }
+  ],
+  "ramps": {
+    "N": {
+      "name": "Night",
+      "ids": ["N0", "N1", "N2", "N3"],
+      "symbols": ["0", "1", "2", "3"],
+      "usage": "N0 is the sole outline color; deep shadows and distant backgrounds"
+    },
+    "S": {
+      "name": "Stone",
+      "ids": ["S0", "S1", "S2", "S3", "S4", "S5"],
+      "symbols": ["4", "5", "6", "7", "8", "9"],
+      "usage": "Stone, architecture, rain, mist"
+    },
+    "W": {
+      "name": "Wax",
+      "ids": ["W0", "W1", "W2", "W3"],
+      "symbols": ["w", "x", "y", "z"],
+      "usage": "Candle bodies, Taper, parchment, bone"
+    },
+    "F": {
+      "name": "Flame",
+      "ids": ["F0", "F1", "F2", "F3", "F4"],
+      "symbols": ["f", "g", "h", "i", "j"],
+      "usage": "Living fire, warm light, interactables, pickups, parry flashes only"
+    },
+    "G": {
+      "name": "Gloam",
+      "ids": ["G0", "G1", "G2", "G3"],
+      "symbols": ["p", "q", "r", "s"],
+      "usage": "Gloam corruption, enemies, unparryable attacks only"
+    },
+    "B": {
+      "name": "Bronze",
+      "ids": ["B0", "B1", "B2", "B3"],
+      "symbols": ["b", "c", "d", "e"],
+      "usage": "Bells, metal, chains, Bell Shards, patina"
+    },
+    "T": {
+      "name": "Water",
+      "ids": ["T0", "T1", "T2"],
+      "symbols": ["t", "u", "v"],
+      "usage": "Water, cold stained glass"
+    },
+    "R": {
+      "name": "Rose",
+      "ids": ["R0"],
+      "symbols": ["k"],
+      "usage": "Mourning flowers, ribbons, Sigil engravings (rare accent)"
+    },
+    "M": {
+      "name": "Moss",
+      "ids": ["M0"],
+      "symbols": ["m"],
+      "usage": "Moss and dead foliage"
+    }
+  },
+  "limits": {
+    "tile": 6,
+    "character": 8,
+    "enemy": 8,
+    "npc": 8,
+    "prop": 8,
+    "icon": 8,
+    "vfx": 8,
+    "ui": 8,
+    "font": 4,
+    "boss": 12,
+    "parallax_layer": 6,
+    "screen": 16
+  },
+  "rules": {
+    "outline_color_id": "N0",
+    "selective_outline_light_ids": ["S4", "S5", "W2", "W3", "F2", "F3", "F4", "G3", "B2", "T2"],
+    "forbidden_ramps_by_tag": {
+      "enemy": ["F"],
+      "gloam": ["F"],
+      "friendly": ["G"],
+      "interactable": ["G"]
+    }
+  },
+  "regions": {
+    "r0": { "primary_ramps": ["S", "M"],  "accent": ["F"] },
+    "r1": { "primary_ramps": ["S"],       "accent": ["R"] },
+    "r2": { "primary_ramps": ["N", "W"],  "accent": ["F"] },
+    "r3": { "primary_ramps": ["B", "W"],  "accent": ["F"] },
+    "r4": { "primary_ramps": ["T", "S"],  "accent": ["F", "R", "T"] },
+    "r5": { "primary_ramps": ["B", "S"],  "accent": ["B2"] },
+    "r6": { "primary_ramps": ["N", "S5"], "accent": ["B2"] },
+    "r7": { "primary_ramps": ["G"],       "accent": ["F4"] }
+  }
+}

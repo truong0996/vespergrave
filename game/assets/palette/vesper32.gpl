@@ -1,0 +1,36 @@
+GIMP Palette
+Name: Vesper 32
+Columns: 6
+# Vespergrave master palette (32 colors) - generated from vesper32.json
+ 13  11  20	N0 [0] night_outline
+ 26  23  38	N1 [1] night_deep
+ 39  36  58	N2 [2] night_mid
+ 55  52  79	N3 [3] night_dusk
+ 62  70  87	S0 [4] stone_shadow
+ 84  94 111	S1 [5] stone_dark
+109 120 137	S2 [6] stone_mid
+140 150 163	S3 [7] stone_light
+176 183 189	S4 [8] stone_edge
+211 214 210	S5 [9] stone_pale
+107  90  74	W0 [w] wax_shadow
+163 141 114	W1 [x] wax_mid
+212 195 163	W2 [y] wax_parchment
+242 234 214	W3 [z] wax_ivory
+122  42  23	F0 [f] flame_ember
+196  80  31	F1 [g] flame_dark
+240 138  44	F2 [h] flame_warm
+255 200  87	F3 [i] flame_bright
+255 244 194	F4 [j] flame_core
+ 46  34  54	G0 [p] gloam_deep
+ 75  55  84	G1 [q] gloam_dark
+110  85 120	G2 [r] gloam_mid
+154 132 160	G3 [s] gloam_pale
+ 61  48  32	B0 [b] bronze_dark
+110  86  52	B1 [c] bronze_mid
+168 132  74	B2 [d] bronze_gold
+ 79 122 106	B3 [e] bronze_patina
+ 29  58  64	T0 [t] water_deep
+ 47  94  94	T1 [u] water_mid
+ 93 143 134	T2 [v] water_light
+142  44  58	R0 [k] rose_mourning
+ 74  90  58	M0 [m] moss_dead

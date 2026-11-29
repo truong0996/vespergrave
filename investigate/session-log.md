@@ -245,3 +245,13 @@
 **Kết thúc M4 (2026-11-29):** user xác nhận chốt kết thúc **M4 — Vertical slice (graybox)** (`G4 qua`), chuyển sang **M5 — Art bible & golden set** ở phiên mới.
 **Việc tiếp theo (phiên sau):** **M5 Task 1** — tạo `game/assets/palette/vesper32.json` (+ `.gpl`, `.hex`) theo `11 §4` và bảng ký hiệu `12 §3`.
 **Blocker:** không.
+
+
+## Phiên tiếp — 2026-11-29 (Gemini — M5 Task 1: Vesper 32 Master Palette)
+**Đã làm (M5 Task 1 — Master Palette Vesper 32):**
+- Tạo `game/assets/palette/vesper32.json` làm nguồn chuẩn duy nhất: 32 màu (`0..31`, 9 ramp `N/S/W/F/G/B/T/R/M`), bảng ký hiệu `.pxt` (`0..9`, `w..z`, `f..j`, `p..s`, `b..e`, `t..v`, `k`, `m`, `.` trong suốt), `limits` theo loại asset, `rules` (outline `N0`, outline chọn lọc, cấm ramp `F`/`G` theo phe), và `regions` (`r0..r7`).
+- Tạo `game/assets/palette/vesper32.gpl` (GIMP/Aseprite Palette, 6 cột) và `game/assets/palette/vesper32.hex` (32 dòng hex 6 ký tự lowercase); xóa `game/assets/palette/.gitkeep`.
+- Tạo `game/tests/unit/test_vesper32_palette.gd` (4 test kiểm tra schema JSON, 32 màu/ký hiệu khớp 11 §4 & 12 §3, giới hạn/luật phe, đồng bộ `.gpl` và `.hex`).
+- Kiểm tra: toàn bộ suite GUT **34/34 scripts, 212/212 tests, 3917 asserts pass** (gồm `test_vesper32_palette.gd` 4/4 pass); `godot --headless --path game --quit` thoát mã 0 sạch. Quyết định **D-056**.
+**Việc tiếp theo:** **M5 Task 2** — tạo bộ tool art trong `game/tools/art/`: `pxt2png.py`, `png2pxt.py` (quantize OKLab, không dither), `validate_art.py` (12 §5), `contact_sheet.py`, `gradient_map.py`.
+**Blocker:** không.
