@@ -24,7 +24,7 @@ Bạn (Codex / Gemini / Claude / agent khác) đang tiếp tục một dự án 
 - Đã chốt: **Godot 4.7.x (GDScript)**, **pixel art 640×360 do AI agent vẽ**, bối cảnh **Nến Gothic (Vespergrave / Taper)**, game **12–15h**, parry bằng chém đúng lúc, phím Z/X/C (D-034), tuning trọng lực/wall-jump G2 (D-038), tụt one-way `↓+Nhảy` (D-041), map 28 phòng R0+R1 cỡ lớn đa màn hình (D-055), Golden Set M5 (G3 qua, D-061).
 - User đã cho phép code (phiên 5: Mẫu A "làm task tiếp theo" trong backlog) và yêu cầu commit theo từng task.
 - **Ưu tiên tiết kiệm token** (D-020): đọc đúng phần cần, không viết lại cả file khi chỉ cần sửa vài dòng.
-- M5 **xong** (G3 qua 2026-11-29). Tiếp theo là **M6 — Slice art & audio** (Task 1: Taper đủ animation theo `07 §3`, dùng `investigate/golden-set.png` làm chuẩn). Mọi test mới thêm vào `game/tests/` và phải pass trước khi commit.
+- M5 **xong** (G3 qua 2026-11-29); **M5.5 dọn nợ M2–M5 xong** (Claude, 2026-11-29: GUT 38 scripts / 237 tests pass; `.pxt` là nguồn art — D-062; tuning trong `.tres` — D-063; chữ qua `UiText`/`strings.csv` — D-064). Chờ user quyết 2 điểm G1 trong 09 §M5.5 (đường tắt kênh, bản đồ R1). Tiếp theo là **M6 — Slice art & audio** (Task 1: Taper đủ animation theo `07 §3`, dùng `investigate/golden-set.png` làm chuẩn). Mọi test mới thêm vào `game/tests/` và phải pass trước khi commit.
 
 ## 4. Khi tạo art
 - **Bắt buộc** đọc `11-visual-design-language.md` và làm theo `12-ai-art-pipeline.md`. Mọi asset phải qua checklist chống AI slop (11 §11) và validator.

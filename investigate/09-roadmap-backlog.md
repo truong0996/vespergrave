@@ -95,6 +95,15 @@
 - [x] User duyệt → lưu `investigate/golden-set.png`, chỉnh 11 nếu cần (decision-log) — ✅ **G3 qua (2026-11-29):** user duyệt ("khá ổn rồi"), lưu `investigate/golden-set.png`, chốt D-056..D-061
 - **Done khi:** user duyệt golden set; mọi asset golden pass `validate_art.py`. ✅ **G3 qua (2026-11-29):** user duyệt Golden Set; toàn bộ asset pass `validate_art.py` (`19/19` & `8/8` suite). **M5 xong.**
 
+## M5.5 — Dọn nợ kỹ thuật M2–M5 (review 2026-11-29)
+- [x] Sửa bug gameplay: hitbox thấy overlap ngay frame kích hoạt, Pilgrim chặn chém lên từ phía trước, Ember Shot gắn vào phòng, chuyển phòng xóa hitstop, khiên chặn cả nhát kế tiếp, Gravewarden trả lại mưa thường khi chết, intro boss không skip lần đầu, save atomic + `saved_at` ISO, `ProgressionTuning` (D-063), focus bàn phím/tay cầm cho menu — `test_m55_fixes.gd` (M5.5-1)
+- [x] Toàn bộ chữ người chơi thấy qua `strings.csv` EN/VI + `{act:}` theo phím đang gán (D-064) — `test_localization.gd` (M5.5-2)
+- [x] `.pxt` là nguồn sự thật, `build_assets.py`, `validate_art.py` lấy metadata từ nguồn (D-062) (M5.5-3)
+- [x] Số tuning còn hardcode trong AI quái/boss, parry, projectile, Obol, Sigil → `.tres` (D-063) (M5.5-4)
+- [x] `ValidateMap` flood fill + sequence rules (D-065); `R1GoldenArt` ẩn graybox bằng `visible`, vẽ tile sau entity, tileset hiển thị không có physics
+- [ ] **G1 — chờ user:** đường tắt kênh `r1_02 D → r1_12 → r1_13 → r1_09` bỏ qua Snuffer #1 + khe dash (chặn, bắt dash, hay chấp nhận là shortcut)
+- [ ] **G1 — chờ user:** bản đồ R1 không vẽ phẳng được (vòng dưới `r1_14→r1_21` chạy về phía đông nhưng `r1_21 U` nối `r0_05 D` ở phía tây) — lật vòng dưới trong `build_slice_rooms.py` hoặc map dạng sơ đồ có đường nối
+
 ## M6 — Slice art & audio
 - [ ] Taper đủ animation (07 §3)
 - [ ] Tileset + parallax R0, R1 (value study → gradient map, 12 §4)
@@ -109,6 +118,13 @@
 - [ ] Export Windows + Linux; thử Steam Deck
 
 ## Backlog (chưa xếp lịch)
+- Gravewarden arena 3 tầng (06 §5.2); arena Sentinel 1 màn hình + bệ (06 §4)
+- Mega-room nhiều khoảng trống (vd `r1_04` 34/51 hàng trống) — rút gọn / thêm nội dung
+- Telegraph đòn quái (Censer...) chỉ nháy 6 frame cuối — kéo dài theo 03 §4
+- Map R0 chỉ bán ở R1 — thêm người bán map R0 hoặc cho sẵn
+- `ParallaxBackground` (deprecated) → `Parallax2D` (làm trong M6)
+- Golden art còn là programmer art (`taper_run` thực chất 4 pose, vòm tròn thay vì nhọn, outline chọn lọc lỗi, Sconce chưa có `PointLight2D`) — sửa tay trên `.pxt` ở M6
+- Chưa có playtest người chơi mới (Done của M4); G2 cho Gravewarden, Flicker, Ignite chưa làm
 - Smoke Flicker, Glass Lantern, Censer Chain (+ swing), Comet
 - Vùng tối + Sconce + Ossuary Hound (light-hunter AI)
 - Pricket upgrade (Foundry Smith)

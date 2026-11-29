@@ -295,3 +295,16 @@
 - **Kết thúc M5 / Gate G3 qua (2026-11-29):** user duyệt Golden Set ("khá ổn rồi. end session đi"). Đã lưu `investigate/golden-set.png`, cập nhật `game/assets/CREDITS.md` (`User 2026-11-29`), chốt `D-056`/`D-058`/`D-059`/`D-060`/`D-061`, đánh `[x]` M5-6 và đóng M5 trong `09-roadmap-backlog.md` & `AGENTS.md`.
 **Việc tiếp theo (phiên sau):** **M6 Task 1** — Taper đủ animation (`07 §3`) dựa trên `investigate/golden-set.png`.
 **Blocker:** không.
+
+
+## Phiên tiếp — 2026-11-29 (Claude Code `claude-opus-5-5` — M5.5: review & dọn nợ M2–M5)
+**Đã làm:** Review toàn bộ công việc M2–M5 (Gemini) theo yêu cầu user, rồi sửa/dọn để sẵn sàng M6:
+- `M5.5-1` bug gameplay: hitbox thấy overlap ngay frame kích hoạt (`Hitbox.current_overlaps()`), Pilgrim chặn chém lên phía trước, Ember Shot gắn vào phòng, chuyển phòng xóa hitstop (`RoomManager._set_player_active`), khiên chặn cả nhát kế tiếp, Gravewarden trả mưa thường khi chết, intro boss không skip lần đầu, save ghi atomic + `saved_at` ISO, `ProgressionTuning`, focus bàn phím/tay cầm cho menu (`UiFocus`). `test_m55_fixes.gd` 10 test.
+- `M5.5-2` mọi chữ người chơi thấy qua `UiText.t()` + `strings.csv` EN/VI, `{act:<action>}` theo phím đang gán, tên phòng `ROOM_*`. `test_localization.gd` 5 test.
+- `M5.5-3` `.pxt` là nguồn sự thật (`tools/art/build_assets.py`, bootstrap cũ → `tools/art/legacy/`), `validate_art.py` lấy metadata từ nguồn, sửa `png2pxt --outline`. `tests/art` 13/13, `validate_art` 41/41.
+- `M5.5-4` số tuning còn hardcode (AI 8 quái + 3 boss, parry, projectile, Obol, Sigil, altar) → `.tres`; `test_tuning_data.gd` 6 test (khớp key script ↔ `.tres` hai chiều).
+- `M5.5-5` `ValidateMap` flood fill từng phòng + `SEQUENCE_RULES`; `R1GoldenArt` ẩn graybox bằng `visible`, tile hiển thị nằm sau entity.
+- Docs: D-062..D-065, sửa dòng trống làm vỡ bảng decision-log, glossary `Coffin Lift`, mục M5.5 + backlog trong 09.
+**Kiểm tra:** GUT **38/38 scripts, 237/237 tests, 4971 asserts pass** (25 orphan `obol_drop` có từ trước); `validate_map` `rooms=28 reachable=28 pickups=9 errors=0` + 1 warning đã biết.
+**Việc tiếp theo:** user quyết 2 điểm G1 (đường tắt kênh `r1_02→r1_12→r1_13→r1_09`; bản đồ R1 không vẽ phẳng được), rồi **M6 Task 1** — Taper đủ animation (07 §3), sửa trực tiếp trên `.pxt`.
+**Blocker:** 2 quyết định G1 ở trên (không chặn M6 Task 1).

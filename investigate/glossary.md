@@ -15,6 +15,7 @@
 | Votive Altar | Bàn Nến | `votive_altar` | Checkpoint/save |
 | Sconce | Đèn Tường | `sconce` | Nguồn sáng cố định trong phòng tối |
 | Funeral Barge | Thuyền Tang | `funeral_barge` | Fast travel |
+| Coffin Lift | Thang Quan Tài | `coffin_lift` | Bệ quan tài đi lên/xuống trong trục dọc (`coffin_lift:<tiles>`) |
 | Sigil | Ấn Khắc | `sigil` | Hệ charm |
 | Inch | Tấc | `inches` | Dung lượng Sigil (chiều dài thân nến) |
 | Beeswax Ring | Vòng Sáp Ong | `beeswax_ring` | +1 Inch |
