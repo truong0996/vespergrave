@@ -9,6 +9,7 @@ Per `investigate/12-ai-art-pipeline.md` §9, every visual/audio asset shipped in
 |---|---|---|---|---|
 | Vesper 32 Master Palette | `game/assets/palette/vesper32.json` | authored spec (`11 §4`, `12 §3`) | `investigate/11-visual-design-language.md` | User 2026-11-29 |
 | Taper (`taper_idle`, `taper_run`, `taper_attack_side`, `taper_flame`) | `game/assets/_golden/taper_*.png` | `procedural` bootstrap → `.pxt` (hand-editable since G3) | `game/assets/_src/golden/taper_*.pxt` | User 2026-11-29 |
+| Taper animation set M6 (28 strips, 07 §2) | `game/assets/taper/taper_*.png` + `anims.json` | `procedural` bootstrap (Claude, posed Golden Set parts, `tools/art/legacy/bootstrap_taper_anims.py`) → `.pxt` (hand-editable) | `game/assets/_src/taper/taper_*.pxt` | pending user review |
 | Gutterling (`gutterling_walk`) | `game/assets/_golden/gutterling_walk.png` | `procedural` bootstrap → `.pxt` (hand-editable since G3) | `game/assets/_src/golden/gutterling_walk.pxt` | User 2026-11-29 |
 | Lychgate Guard (`lychgate_guard`) | `game/assets/_golden/lychgate_guard.png` | `procedural` bootstrap → `.pxt` (hand-editable since G3) | `game/assets/_src/golden/lychgate_guard.pxt` | User 2026-11-29 |
 | R1 Tileset (28 tiles: stone, oneway, hazards, shelter) | `game/assets/_golden/r1_tile_*.png` | `procedural` bootstrap → `.pxt` (hand-editable since G3) | `game/assets/_src/golden/r1_tile_*.pxt` | User 2026-11-29 |

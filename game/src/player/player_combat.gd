@@ -16,7 +16,7 @@ var slash_visual: Polygon2D
 var _parry_spark: Polygon2D
 var _spark_frames: int = 0
 
-var slash_variant: int = 0 ## Alternates 0 (A) / 1 (B)
+var slash_variant: int = 1 ## Alternates 0 (A) / 1 (B); toggled before each swing, so the first one is A
 var slash_dir: Vector2 = Vector2.RIGHT
 var slash_buffer_frames: int = 0
 var slash_startup_frames: int = 0

@@ -309,3 +309,15 @@
 **Việc tiếp theo:** user quyết 2 điểm G1 (đường tắt kênh `r1_02→r1_12→r1_13→r1_09`; bản đồ R1 không vẽ phẳng được), rồi **M6 Task 1** — Taper đủ animation (07 §3), sửa trực tiếp trên `.pxt`.
 **Blocker:** không (2 điểm G1 đã đóng, xem dòng bổ sung bên dưới).
 - **Bổ sung cùng phiên (sau khi user quyết 2 điểm G1):** `M5.5-7` khóa 1 chiều kênh `r1_02 D ↔ r1_12 U` (cửa sập + cần gạt trong `r1_12`, D-066); `M5.5-8` lật vòng dưới `r1_14→r1_21` về phía tây + `MapLayout.TUNNELS` (D-067). GUT **38/38 scripts, 239/239 tests pass**; `validate_map` `errors=0`, không còn warning. Cả 2 điểm G1 đã đóng.
+
+
+## Phiên tiếp — 2026-11-29 (Claude Code `claude-opus-5-5` — M6 Task 1: Taper đủ animation)
+**Đã làm:**
+- 28 strip `.pxt` trong `game/assets/_src/taper/` (27 animation 07 §2 có cơ chế trong slice + overlay `parry_flash` ramp F) → `game/assets/taper/*.png`. `idle`, `attack_side_a` chép nguyên Golden Set; phần còn lại dựng 1 lần bằng `game/tools/art/legacy/bootstrap_taper_anims.py` (ghép bộ phận Golden: đầu nến, áo liệm, áo choàng, chân, pricket, smear; viền N0 4-neighbour tự động). Từ giờ sửa tay trên `.pxt` (D-062) — chạy lại bootstrap sẽ ghi đè.
+- Header mới `# loop:` + `# anchor_flame:` (đầu bấc từng frame); `build_assets.py` sinh `assets/taper/anims.json` (và `--check` kiểm manifest).
+- `TaperAnimator` (`src/player/taper_animator.gd`): chọn strip theo state FSM + combat + EventBus (land, run_start/stop, wall_jump/double_jump qua `Player.last_jump_kind`, apex theo |vy|, look_up/down, rest→rest_loop tại Altar, item_get, cast, remelt/remelt_end, hurt, death giữ frame vũng sáp). Strip đòn đánh khóa theo pha hitbox (startup/active/recovery). `player.gd` dùng animator; lửa bám đầu bấc, ẩn khi bấc tan; overlay `ParryFlash` tại mũi pricket khi parry chuẩn.
+- Sửa nhỏ: nhát chém đầu tiên là A (`slash_variant` khởi tạo 1).
+- Contact sheet duyệt: `game/assets/taper/contact_sheet_taper.png` (ô đầu = Golden `taper_run` làm chuẩn). Quyết định **D-068**; backlog thêm grapple/swim/comet, lửa biểu cảm, VFX thay `SlashVisual`/`ParrySpark`, export filter `anims.json`.
+**Kiểm tra:** `validate_art game/assets/_src` **47/47**; `tests/art` **19/19** (mới `test_taper_anims.py` 6); `build_assets --check` OK; GUT **39/39 scripts, 249/249 tests, 5302 asserts pass** (mới `test_taper_animator.gd` 10; 25 orphan có từ trước); screenshot `--input_script` ở `r1_02` (chạy, chém, nhảy) — lửa đúng đầu bấc.
+**Việc tiếp theo:** user xem contact sheet / chơi thử (G3/G2 nhẹ cho animation), rồi **M6 Task 2** — tileset + parallax R0, R1 (12 §4).
+**Blocker:** không.

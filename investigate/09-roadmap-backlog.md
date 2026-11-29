@@ -105,7 +105,7 @@
 - [x] **G1:** bản đồ R1 không vẽ phẳng được → lật vòng dưới `r1_14→r1_21` chạy về phía tây + 2 đường hầm nét đứt trên map (D-067)
 
 ## M6 — Slice art & audio
-- [ ] Taper đủ animation (07 §3)
+- [x] Taper đủ animation (07 §2) — 28 strip `assets/taper/` + `anims.json`, `TaperAnimator`, lửa bám bấc, overlay parry (D-068); `test_taper_animator.gd` 10 test, `tests/art/test_taper_anims.py` 6 test. Chờ user xem `contact_sheet_taper.png` / chơi thử
 - [ ] Tileset + parallax R0, R1 (value study → gradient map, 12 §4)
 - [ ] 8 quái + Sentinel + Gravewarden + Snuffer
 - [ ] UI: HUD, menu, bản đồ than chì, font bitmap đủ dấu tiếng Việt
@@ -123,6 +123,10 @@
 - Telegraph đòn quái (Censer...) chỉ nháy 6 frame cuối — kéo dài theo 03 §4
 - Map R0 chỉ bán ở R1 — thêm người bán map R0 hoặc cho sẵn
 - `ParallaxBackground` (deprecated) → `Parallax2D` (làm trong M6)
+- Taper: `grapple_throw/_pull/swing`, `swim`, `comet_charge/comet` (07 §2) — vẽ khi làm ability tương ứng (D-068)
+- Ngọn lửa Taper biểu cảm (11 §8): cỡ theo Flame, nghiêng theo vận tốc, bùng khi parry, run khi bị đánh — hiện mới bám đầu bấc
+- VFX thay programmer art: `SlashVisual`/`ParrySpark` (Polygon2D) → art chém cỡ đúng hitbox (07 §4)
+- Export (M7): thêm `assets/taper/anims.json` vào include filter (đọc bằng `FileAccess`, không phải resource)
 - Golden art còn là programmer art (`taper_run` thực chất 4 pose, vòm tròn thay vì nhọn, outline chọn lọc lỗi, Sconce chưa có `PointLight2D`) — sửa tay trên `.pxt` ở M6
 - Chưa có playtest người chơi mới (Done của M4); G2 cho Gravewarden, Flicker, Ignite chưa làm
 - Smoke Flicker, Glass Lantern, Censer Chain (+ swing), Comet

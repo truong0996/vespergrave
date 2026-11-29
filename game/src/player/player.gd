@@ -12,9 +12,10 @@ const COMBAT_TUNING_PATH: String = CombatTuning.PATH
 ## A state may hand over to another within the same physics frame (so input is never delayed);
 ## this guards against ping-pong bugs.
 const MAX_TRANSITIONS_PER_FRAME: int = 4
-## Golden Set placeholder timing for the recover frame; M6 Task 1 replaces this with SpriteFrames
-## built from the `.pxt` fps header (07 §3).
-const ATTACK_RECOVER_TICKS: int = 6
+## Taper strip frames are 32x32, drawn with the soles on the collision box bottom.
+const SPRITE_OFFSET: Vector2 = Vector2(0.0, -3.0)
+## Parry burst centre inside `taper_parry_flash` frames (pixels, top-left origin).
+const PARRY_FLASH_CENTER: Vector2i = Vector2i(25, 19)
 
 ## What the next `jump` state entry should do (set by the state that requests it, reset by Jump.enter).
 enum JumpKind { GROUND, AIR, WALL }
@@ -28,6 +29,8 @@ var state_name: StringName = &""
 var coyote_frames_left: int = 0
 var jump_buffer_frames_left: int = 0
 var jump_kind: JumpKind = JumpKind.GROUND
+## Kind of the latest jump, captured before Jump.enter resets `jump_kind` (animation picks wall/double).
+var last_jump_kind: JumpKind = JumpKind.GROUND
 ## Side of the wall we cling to / jump away from: +1 = wall on the right, -1 = on the left.
 var wall_side: int = 0
 ## While > 0 horizontal input is ignored (wall jump lock).
@@ -41,16 +44,16 @@ var last_death_was_hazard: bool = false
 var last_death_pos: Vector2 = Vector2.ZERO
 var drop_through_frame: int = -1
 var combat: PlayerCombat = null
+var animator: TaperAnimator = null
 
 var _states: Dictionary[StringName, PlayerState] = {}
 var _state: PlayerState = null
 var _taper_sprite: Sprite2D = null
 var _flame_sprite: Sprite2D = null
-var _tex_idle: Texture2D = null
-var _tex_run: Texture2D = null
-var _tex_attack: Texture2D = null
-var _anim_tick: int = 0
-var _attack_recover_ticks: int = 0
+var _parry_flash: Sprite2D = null
+var _parry_flash_tex: Texture2D = null
+var _parry_flash_ticks: int = 0
+var _flame_tick: int = 0
 
 
 func _ready() -> void:
@@ -62,9 +65,9 @@ func _ready() -> void:
 	if combat_tuning == null:
 		combat_tuning = load(COMBAT_TUNING_PATH) as CombatTuning
 	_apply_body_size()
-	_setup_golden_visuals()
 	add_to_group(&"player")
 	combat = PlayerCombat.new(self, combat_tuning)
+	_setup_visuals()
 	_states = {
 		&"idle": PlayerStateIdle.new(self),
 		&"run": PlayerStateRun.new(self),
@@ -293,6 +296,8 @@ func _enter_state(next: StringName) -> void:
 		_state.exit()
 	state_name = next
 	_state = _states[next]
+	if next == &"jump":
+		last_jump_kind = jump_kind
 	_state.enter(previous)
 	state_changed.emit(previous, next)
 
@@ -312,24 +317,37 @@ func _update_timers() -> void:
 		jump_buffer_frames_left = roundi(tuning.jump_buffer_time * ticks)
 
 
-func _setup_golden_visuals() -> void:
+func _setup_visuals() -> void:
 	var visual_root: Node = get_node_or_null("Visual")
 	if visual_root == null:
 		return
-	_tex_idle = GoldenTex.load_texture("res://assets/_golden/taper_idle.png")
-	_tex_run = GoldenTex.load_texture("res://assets/_golden/taper_run.png")
-	_tex_attack = GoldenTex.load_texture("res://assets/_golden/taper_attack_side.png")
-	if _tex_idle != null:
+	animator = TaperAnimator.new(self)
+	state_changed.connect(animator.on_state_changed)
+	combat.spell_cast.connect(_on_spell_cast)
+	EventBus.altar_rested.connect(_on_altar_rested)
+	EventBus.item_picked_up.connect(_on_item_picked_up)
+	EventBus.parry_triggered.connect(_on_parry_triggered)
+	if animator.is_ready():
+		animator.play(&"idle")
 		_taper_sprite = Sprite2D.new()
 		_taper_sprite.name = "TaperSprite"
 		_taper_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		_taper_sprite.texture = _tex_idle
-		_taper_sprite.hframes = 6
-		_taper_sprite.position = Vector2(0.0, -3.0)
+		_taper_sprite.position = SPRITE_OFFSET
 		visual_root.add_child(_taper_sprite)
+		_apply_animator_frame()
 		var body_rect: CanvasItem = visual_root.get_node_or_null("Body") as CanvasItem
 		if body_rect != null:
 			body_rect.visible = false
+		_parry_flash_tex = GoldenTex.load_texture(TaperAnimator.TEX_DIR + "taper_parry_flash.png")
+		if _parry_flash_tex != null:
+			_parry_flash = Sprite2D.new()
+			_parry_flash.name = "ParryFlash"
+			_parry_flash.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			_parry_flash.texture = _parry_flash_tex
+			_parry_flash.hframes = 3
+			_parry_flash.visible = false
+			_parry_flash.z_index = 1
+			visual_root.add_child(_parry_flash)
 
 	var flame_node: CanvasItem = visual_root.get_node_or_null("Flame") as CanvasItem
 	var tex_flame: Texture2D = GoldenTex.load_texture("res://assets/_golden/taper_flame.png")
@@ -340,52 +358,88 @@ func _setup_golden_visuals() -> void:
 		_flame_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		_flame_sprite.texture = tex_flame
 		_flame_sprite.hframes = 4
-		_flame_sprite.position = Vector2(-3.0, 0.0)
 		flame_node.add_child(_flame_sprite)
 
 
-## Placeholder art (09 M1): ivory box + orange flame that only shows which way we face.
-## Upgraded to M5 Golden Set sprites when available.
+func _on_spell_cast(_spell_id: String) -> void:
+	if animator != null:
+		animator.on_spell_cast()
+
+
+func _on_altar_rested(_room_id: String, _altar_id: String) -> void:
+	if animator != null and state_name == &"idle":
+		animator.on_altar_rested()
+
+
+func _on_item_picked_up(_pickup_id: String, _title: String, _subtitle: String) -> void:
+	if animator != null:
+		animator.on_item_picked_up()
+
+
+func _on_parry_triggered(is_perfect: bool, _world_pos: Vector2) -> void:
+	if not is_perfect or _parry_flash == null:
+		return
+	_parry_flash_ticks = roundi(3.0 * Engine.physics_ticks_per_second / 24.0)
+	# Burst on the pricket tip, wherever the parrying slash pointed (11 §2: warm = parryable).
+	var dir: Vector2 = combat.slash_dir if combat != null else Vector2(facing, 0.0)
+	# Pricket tips of the active attack frames, in Visual space while facing right.
+	var tip: Vector2 = Vector2(14.0, -1.0)
+	if dir == Vector2.UP:
+		tip = Vector2(3.0, -17.0)
+	elif dir == Vector2.DOWN:
+		tip = Vector2(4.0, 9.0)
+	var burst: Vector2 = Vector2(PARRY_FLASH_CENTER) - Vector2(16.0, 16.0)
+	_parry_flash.flip_h = facing < 0
+	_parry_flash.position = Vector2((tip.x - burst.x) * facing, tip.y - burst.y)
+	_parry_flash.frame = 0
+	_parry_flash.visible = true
+
+
+## Taper strips (07 §2) driven by TaperAnimator; the flame is a separate layer pinned to the wick.
 func _update_visual() -> void:
-	_anim_tick += 1
+	_flame_tick += 1
+	if animator != null:
+		animator.update()
+	_apply_animator_frame()
+	_update_parry_flash()
+
+
+func _apply_animator_frame() -> void:
 	var flame: Node2D = get_node_or_null("Visual/Flame") as Node2D
+	var anchor: Variant = animator.flame_anchor() if animator != null and animator.is_ready() else null
 	if flame != null:
-		flame.position.x = 4.0 * facing
+		if anchor == null:
+			# Placeholder fallback (no strips) / wick not visible (melted): keep the flame beside the head.
+			flame.position.x = 4.0 * facing
+		else:
+			# Strip pixel (x, y) -> Visual space; mirrored strips put pixel x at -(x - 15) + ... (flip_h).
+			var a: Vector2i = anchor
+			var wx: float = float(a.x - 16) + 1.0
+			flame.position = Vector2(wx * facing, float(a.y - 16) + SPRITE_OFFSET.y)
 	if _flame_sprite != null:
-		_flame_sprite.position.x = -3.0 * facing
 		_flame_sprite.flip_h = facing < 0
-		_flame_sprite.frame = (_anim_tick / 5) % 4
-		# Never scale pixel art at runtime (11 §6: no mixels). Flame-level variants come with M6 animation.
-	if _taper_sprite == null:
+		_flame_sprite.frame = (_flame_tick / 5) % 4
+		# Hidden while the wick is melted away (death puddle); death state also hides the whole node.
+		_flame_sprite.visible = anchor != null or animator == null or not animator.is_ready()
+		# Never scale pixel art at runtime (11 §6: no mixels).
+	if _taper_sprite == null or animator == null:
 		return
 	_taper_sprite.flip_h = facing < 0
-	var attacking: bool = combat != null and (combat.slash_startup_frames > 0 or combat.slash_active_frames > 0)
-	if attacking and _tex_attack != null:
-		if _taper_sprite.texture != _tex_attack:
-			_taper_sprite.texture = _tex_attack
-			_taper_sprite.hframes = 4
-		# Golden Set attack strip: 0 anticipation (startup) -> 1 smear -> 2 extend (active) -> 3 recover.
-		if combat.slash_startup_frames > 0:
-			_taper_sprite.frame = 0
-		else:
-			_taper_sprite.frame = 1 if combat.slash_active_frames > _attack_active_half() else 2
-		_attack_recover_ticks = ATTACK_RECOVER_TICKS
-	elif _attack_recover_ticks > 0 and _tex_attack != null:
-		_attack_recover_ticks -= 1
-		if _taper_sprite.texture != _tex_attack:
-			_taper_sprite.texture = _tex_attack
-			_taper_sprite.hframes = 4
-		_taper_sprite.frame = 3
-	elif state_name == &"run" and _tex_run != null:
-		if _taper_sprite.texture != _tex_run:
-			_taper_sprite.texture = _tex_run
-			_taper_sprite.hframes = 8
-		_taper_sprite.frame = (_anim_tick / 5) % 8
-	elif _tex_idle != null:
-		if _taper_sprite.texture != _tex_idle:
-			_taper_sprite.texture = _tex_idle
-			_taper_sprite.hframes = 6
-		_taper_sprite.frame = (_anim_tick / 5) % 6
+	var tex: Texture2D = animator.texture()
+	if tex != null and _taper_sprite.texture != tex:
+		_taper_sprite.texture = tex
+		_taper_sprite.hframes = animator.hframes()
+	_taper_sprite.frame = clampi(animator.frame, 0, _taper_sprite.hframes - 1)
+
+
+func _update_parry_flash() -> void:
+	if _parry_flash == null or _parry_flash_ticks <= 0:
+		return
+	_parry_flash_ticks -= 1
+	var total: int = maxi(roundi(3.0 * Engine.physics_ticks_per_second / 24.0), 1)
+	_parry_flash.frame = clampi((total - _parry_flash_ticks) * 3 / total, 0, 2)
+	if _parry_flash_ticks == 0:
+		_parry_flash.visible = false
 
 
 func _apply_body_size() -> void:
@@ -397,6 +451,6 @@ func _apply_body_size() -> void:
 	shape_node.shape = rect
 
 
-func _attack_active_half() -> int:
+func attack_active_half() -> int:
 	var active_total: int = maxi(roundi(combat_tuning.slash_active_time * Engine.physics_ticks_per_second), 1)
 	return active_total / 2
