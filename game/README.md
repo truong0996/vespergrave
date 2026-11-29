@@ -34,7 +34,11 @@ godot --headless --path game -s res://addons/gut/gut_cmdln.gd -gtest=res://tests
 Tests live in `tests/unit/` and `tests/integration/`, files named `test_*.gd`, `extends GutTest`.
 
 ## Run the ASCII room importer
-Not implemented yet (M1). Planned: `godot --headless --path game -s res://src/tools/ascii_room_importer.gd` (08 §6).
+```
+godot --headless --path game -s res://src/tools/ascii_room_importer.gd -- [src_dir] [out_root]
+```
+Defaults: `src_dir=res://rooms/ascii` (recursive, `*.txt`), `out_root=res://rooms` -> writes `<out_root>/<region>/<room_id>.tscn`. Exit code 1 if a source is invalid (errors name file + row/col).
+Re-import replaces only the `Generated` child + Room header props; nodes added by hand beside `Generated` are kept. Format: 08 §6. Tileset: `assets/tilesets/graybox.tres` (auto-created, placeholder until M5/M6).
 
 ## Conventions
 - Static typing is mandatory; untyped declarations are **errors** (`debug/gdscript/warnings/untyped_declaration`). Addons are excluded.

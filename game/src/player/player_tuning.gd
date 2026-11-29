@@ -5,6 +5,8 @@ extends Resource
 ## Y axis points down, so upward velocities are negative.
 ## Source of truth at runtime: data/tuning/player_tuning.tres (never hardcode these in logic).
 
+const PATH: String = "res://data/tuning/player_tuning.tres"
+
 @export_group("Body (03 §1)")
 @export var collision_size: Vector2 = Vector2(12.0, 26.0)
 @export var hurtbox_size: Vector2 = Vector2(10.0, 22.0)

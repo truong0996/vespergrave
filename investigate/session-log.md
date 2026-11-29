@@ -142,3 +142,10 @@
 **Đã làm (M1):** `CameraRig` + `CameraTuning` (+`.tres`), 13 test (follow 12%, look-ahead đổi theo hướng, deadzone 32, clamp phòng, phòng nhỏ → căn giữa, khóa arena, look up/down 0.5 s, snap pixel). Tổng **76/76 pass**. Quyết định D-029 (deadzone hiểu là tổng cao 32 px).
 **Chưa làm / lưu ý:** camera chưa gắn vào scene (chờ phòng test/RoomManager); chưa nhìn bằng mắt. Physics interpolation + snap-2D của project quyết định độ mượt khi render >60 Hz — kiểm khi chơi thử (G2).
 **Việc tiếp theo:** `ascii_room_importer.gd`.
+
+## 2026-11-29 (phiên 6, tiếp 2) — Claude Code (claude-sonnet-5-5)
+**Đã làm (M1):** `ascii_room_importer` (parser + validate, `RoomBuilder`, `GrayboxTileSet`, `Room/Door/Hazard/SafePoint`), CLI headless `-s`, re-import giữ node làm tay (D-030). 30 test mới (`test_ascii_room` 15, `test_room_builder` 15) -> tổng **106/106 pass**; có test Player đứng trên sàn sinh ra và bị tường chặn.
+**Phát hiện khi test:** chạy `-s` không có autoload -> `RoomBuilder` không được tham chiếu `Player` (kéo `InputManager`) -> thêm `PlayerTuning.PATH`; reparent `Generated` phải bỏ owner cũ.
+**Chưa làm / lưu ý:** chưa có file nguồn `rooms/ascii/` thật; ký tự `~ m` và `% G C H A o` mới chỉ là tile/marker placeholder.
+**Việc tiếp theo:** 5 phòng test.
+**Blocker:** không.

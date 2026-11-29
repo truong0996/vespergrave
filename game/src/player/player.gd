@@ -6,7 +6,7 @@ extends CharacterBody2D
 
 signal state_changed(previous: StringName, current: StringName)
 
-const TUNING_PATH: String = "res://data/tuning/player_tuning.tres"
+const TUNING_PATH: String = PlayerTuning.PATH
 ## A state may hand over to another within the same physics frame (so input is never delayed);
 ## this guards against ping-pong bugs.
 const MAX_TRANSITIONS_PER_FRAME: int = 4
