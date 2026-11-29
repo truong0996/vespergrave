@@ -65,7 +65,7 @@
 - [x] SaveSystem JSON `user://` (08 §4) + Continue/New Game + 3 slot — `SaveSystem` (`save_1..3.json`, `version=1` + `migrate`), `TitleMenu`, `PauseMenu` (Esc) (2026-11-29)
 - [x] Obol rơi + hút về player — `ObolDrop` hút trong bán kính `72 px` sau `0.3 s` (2026-11-29)
 - [x] Unit test: save/load round-trip, logic Remnant — `test_save_system.gd` (3) + `test_soulslike_loop.gd` (6) + 2 phòng test `t_soulslike` ↔ `t_soulslike_boss` (2026-11-29)
-- **Done khi:** chết → về Altar → chạy lại lấy Remnant → thoát game → vào lại đúng trạng thái. ⏳ **Chờ Gate G4 (user chơi thử M3)** — toàn bộ 174/174 test pass.
+- **Done khi:** chết → về Altar → chạy lại lấy Remnant → thoát game → vào lại đúng trạng thái. ✅ **G4 qua (2026-11-29):** user chơi thử M3 báo "khá tốt", thêm tụt one-way `↓ + Nhảy` (D-041) và chuyển sang M4. M3 xong.
 
 ## M4 — Vertical slice (graybox)
 - [ ] 28 phòng R0+R1 (05 §5) bằng ASCII
