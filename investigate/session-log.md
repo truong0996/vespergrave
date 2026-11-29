@@ -263,3 +263,12 @@
 - Tạo `game/tests/art/test_art_tools.py` kiểm tra API & CLI cả 5 tool; `python3 -m unittest discover -s game/tests/art -v` **5/5 pass** (`0.631s`). Quyết định **D-057**.
 **Việc tiếp theo:** **M5 Task 3** — xác nhận quy trình công cụ sinh ảnh (Q20 / D-021) + tạo `game/assets/_prompts/_style_preamble.md` và `game/assets/CREDITS.md`.
 **Blocker:** không.
+
+
+## Phiên tiếp — 2026-11-29 (Gemini — M5 Task 3: Q20 & `_style_preamble.md`)
+**Đã làm (M5 Task 3 — Chọn công cụ sinh ảnh Q20 + `_prompts/_style_preamble.md`):**
+- Tạo `game/assets/_prompts/_style_preamble.md` (xóa `.gitkeep`): ghi rõ workflow hybrid ưu tiên miễn phí theo Q20/D-021 (`.pxt` text sprite cho asset `≤ 32×32`, `image-generator`/value study procedural cho asset lớn/nền, hậu kỳ qua `tools/art/`), style preamble cố định nguyên văn `12 §6`, mẫu file `_prompts/<asset>.md` và các lệnh pipeline chuẩn.
+- Tạo `game/assets/CREDITS.md` theo `12 §9` để ghi vết mọi asset AI cho khai báo Steam về sau.
+- Kiểm tra lại: `python3 -m unittest discover -s game/tests/art -v` **5/5 pass** (`0.620s`), `godot --headless --path game --quit` thoát mã 0 sạch. Quyết định **D-058**.
+**Việc tiếp theo:** **M5 Task 4** — tạo Golden set (`12 §2`) trong `game/assets/_golden/`: Taper idle/run/attack + lửa, Gutterling, Lychgate Guard, tileset R1 (~24 tile), 1 phòng R1 (3 lớp parallax + mưa + Altar + Sconce), HUD, 10 glyph font, 4 icon.
+**Blocker:** không.
