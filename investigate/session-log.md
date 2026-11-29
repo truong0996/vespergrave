@@ -255,3 +255,11 @@
 - Kiểm tra: toàn bộ suite GUT **34/34 scripts, 212/212 tests, 3917 asserts pass** (gồm `test_vesper32_palette.gd` 4/4 pass); `godot --headless --path game --quit` thoát mã 0 sạch. Quyết định **D-056**.
 **Việc tiếp theo:** **M5 Task 2** — tạo bộ tool art trong `game/tools/art/`: `pxt2png.py`, `png2pxt.py` (quantize OKLab, không dither), `validate_art.py` (12 §5), `contact_sheet.py`, `gradient_map.py`.
 **Blocker:** không.
+
+
+## Phiên tiếp — 2026-11-29 (Gemini — M5 Task 2: Bộ tool art `game/tools/art/`)
+**Đã làm (M5 Task 2 — `game/tools/art/`):**
+- Tạo `palette_lib.py` (nạp `vesper32.json`, OKLab math, luật phe/giới hạn màu, parser/writer `.pxt`), `pxt2png.py` (strip/frames/scale nearest/`--tiling` 3×3), `png2pxt.py` (lấy mẫu tâm ô chống mixel, alpha nhị phân, quantize OKLab không dither, `--lint`, `--outline`), `validate_art.py` (đầy đủ rule `12 §5` + phe `11 §2` + outline chọn lọc + `--require-source`), `contact_sheet.py` (1×/4× + silhouette `N0` + golden reference), `gradient_map.py` (8 preset `r0..r7`, `checker`/`bayer4`, `--hatch` khắc gỗ ngang ≤ 20%). Xóa `game/tools/art/.gitkeep`.
+- Tạo `game/tests/art/test_art_tools.py` kiểm tra API & CLI cả 5 tool; `python3 -m unittest discover -s game/tests/art -v` **5/5 pass** (`0.631s`). Quyết định **D-057**.
+**Việc tiếp theo:** **M5 Task 3** — xác nhận quy trình công cụ sinh ảnh (Q20 / D-021) + tạo `game/assets/_prompts/_style_preamble.md` và `game/assets/CREDITS.md`.
+**Blocker:** không.

@@ -88,7 +88,7 @@
 
 ## M5 — Art bible & golden set
 - [x] `game/assets/palette/vesper32.json` (+ `.gpl`, `.hex`) theo 11 §4 và bảng ký hiệu 12 §3 — đủ 32 màu/9 ramp/ký hiệu `.pxt`, kèm `limits`/`rules`/`regions`; `test_vesper32_palette.gd` 4/4 pass (2026-11-29, D-056)
-- [ ] `game/tools/art/`: `pxt2png.py`, `png2pxt.py` (quantize OKLab, không dither), `validate_art.py` (12 §5), `contact_sheet.py`, `gradient_map.py`
+- [x] `game/tools/art/`: `pxt2png.py`, `png2pxt.py` (quantize OKLab, không dither), `validate_art.py` (12 §5), `contact_sheet.py`, `gradient_map.py` — kèm `palette_lib.py`; stdlib + Pillow 9.0.1; `game/tests/art/test_art_tools.py` **5/5 pass** (2026-11-29, D-057)
 - [ ] Chọn công cụ sinh ảnh (Q20); tạo `_prompts/_style_preamble.md`
 - [ ] Golden set (12 §2): Taper idle/run/attack, Gutterling, Lychgate Guard, tileset R1, 1 phòng R1 đầy đủ, HUD, 10 glyph font, 4 icon
 - [ ] Đưa golden set vào game, chụp màn hình bằng `--screenshot`
