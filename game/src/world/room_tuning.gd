@@ -17,6 +17,10 @@ const PATH: String = "res://data/tuning/room_tuning.tres"
 @export var hazard_hold_time: float = 0.1
 @export var hazard_fade_in_time: float = 0.2
 
+@export_group("Out of bounds")
+## Safety net: a player further than this (px) outside the room bounds is sent back to the respawn point.
+@export var out_of_bounds_margin: float = 32.0
+
 @export_group("Safe points")
 ## A safe point counts as touched when the player's origin is within this distance (px).
 @export var safe_point_touch_radius: float = 24.0

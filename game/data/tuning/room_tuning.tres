@@ -10,3 +10,4 @@ hazard_fade_out_time = 0.2
 hazard_hold_time = 0.1
 hazard_fade_in_time = 0.2
 safe_point_touch_radius = 24.0
+out_of_bounds_margin = 32.0

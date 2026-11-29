@@ -187,6 +187,8 @@ func _physics_process(delta: float) -> void:
 	_advance_fade(delta)
 	if transitioning or current_room == null or _player == null:
 		return
+	if _check_doors_and_bounds():
+		return
 	var radius_sq: float = tuning.safe_point_touch_radius * tuning.safe_point_touch_radius
 	for node: Node in get_tree().get_nodes_in_group(&"safe_point"):
 		var safe: SafePoint = node as SafePoint
@@ -196,6 +198,21 @@ func _physics_process(delta: float) -> void:
 		if _player.global_position.distance_squared_to(p) <= radius_sq and not touched_safe_points.has(p):
 			touched_safe_points.append(p)
 			safe_point_touched.emit(p)
+
+
+## Doors and bounds are also polled: a door touched while a transition was running is ignored by its signal,
+## and the player would otherwise stand in the open wall gap and walk out of the room.
+## Returns true when this started a transition.
+func _check_doors_and_bounds() -> bool:
+	for door: Door in current_room.get_doors():
+		if door.target_room_id != "" and door.overlaps_body(_player):
+			enter(door.target_room_id, door.target_door_id)
+			return true
+	if not _room_bounds().grow(tuning.out_of_bounds_margin).has_point(_player.global_position):
+		push_warning("RoomManager: player left room '%s' (at %s); respawning" % [current_room.room_id, _player.global_position])
+		respawn_player()
+		return true
+	return false
 
 
 func _load_room(room_id: String) -> bool:

@@ -220,3 +220,45 @@ func test_respawn_resets_air_charges() -> void:
 	assert_true(await _until(func() -> bool: return not RoomManager.transitioning))
 	assert_false(_player.air_dash_used)
 	assert_false(_player.air_jump_used)
+
+
+func _player_inside_room() -> bool:
+	var room: Room = RoomManager.current_room
+	var b: Rect2 = Rect2(room.to_global(room.bounds.position), room.bounds.size).grow(8.0)
+	return b.has_point(_player.global_position)
+
+
+## Bug (user report): pushing back into the door right after arriving (door ignored while fading in) used to
+## leave the player standing in the wall gap and walking out of the room into the void.
+func test_pushing_back_into_the_door_during_fade_in_does_not_leave_the_room() -> void:
+	RoomManager.start("t_flat")
+	_player.velocity = Vector2.ZERO
+	RoomManager.enter("t_steps", "L")
+	_play('[{"frames": 400, "input": {"move_x": -1}}]')
+	var outside: int = 0
+	for _i: int in 300:
+		await get_tree().physics_frame
+		if RoomManager.current_room != null and not _player_inside_room():
+			outside += 1
+	assert_eq(outside, 0, "player never left the room bounds")
+	assert_ne(RoomManager.current_room.room_id, "t_steps", "walked back out through the door instead")
+
+
+func test_spamming_left_right_next_to_a_door_never_loses_the_player() -> void:
+	RoomManager.start("t_flat")
+	_player.global_position = Vector2(38 * 16.0 - 24.0, FLAT_FLOOR_STAND_Y)
+	var segs: Array[String] = []
+	for i: int in 150:
+		segs.append('{"frames": %d, "input": {"move_x": %d}}' % [3 + i % 4, 1 if i % 2 == 0 else -1])
+	_play("[%s]" % ",".join(segs))
+	var outside: int = 0
+	var stuck_frames: int = 0
+	for _i: int in 900:
+		await get_tree().physics_frame
+		if RoomManager.current_room == null:
+			continue
+		if not _player_inside_room():
+			outside += 1
+		stuck_frames = stuck_frames + 1 if _player.process_mode == Node.PROCESS_MODE_DISABLED else 0
+		assert_lt(stuck_frames, 120, "player is not frozen forever")
+	assert_eq(outside, 0, "player never left the room bounds")

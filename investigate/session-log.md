@@ -169,3 +169,8 @@
 **Chưa làm / lưu ý:** phần hiển thị (overlay, menu, panel) chưa nhìn bằng mắt — chỉ test logic; lệnh `godot` chỉ chạy được qua PowerShell (Bash không có trong PATH). F2 god mode / F5–F7 chưa làm (08 §7, backlog).
 **Việc tiếp theo:** **Gate G2** — user chơi thử M1.
 **Blocker:** cần user (G2).
+
+## 2026-11-29 (phiên 6, tiếp 6) — Claude Code (claude-sonnet-5-5)
+**Bug user báo:** spam trái/phải sát cửa chuyển phòng → nhân vật biến mất. **Nguyên nhân:** ô cửa nằm ở cột tường (không có tường sau cửa); chạm cửa khi `transitioning` (vừa tới phòng, đang fade-in) thì signal bị bỏ qua và `body_entered` không bắn lại → player đi xuyên khe tường ra ngoài phòng, rơi vào khoảng trống. **Sửa:** `RoomManager._check_doors_and_bounds()` trong `_physics_process` (poll `overlaps_body` của cửa khi hết transition; ngoài phòng quá `out_of_bounds_margin` = 32 px thì respawn) + `RoomTuning.out_of_bounds_margin`. 2 test mới → tổng **141/141 pass** (test tái hiện fail 277 frame ngoài phòng trước khi sửa).
+**Đổi phím (user):** Z = dash, X = nhảy, C = chém (D-034); sửa `project.godot` + 03 §10.
+**Việc tiếp theo:** Gate G2 (user chơi tiếp).

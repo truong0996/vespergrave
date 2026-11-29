@@ -145,9 +145,9 @@
 | Hành động | Keyboard | Controller (Xbox) |
 |---|---|---|
 | Di chuyển | ←→↑↓ / WASD | Left stick / D-pad |
-| Nhảy | Z / Space | A |
-| Chém (cũng là parry) | X / J | X |
-| Dash | C / K / Shift | RT / RB |
+| Nhảy | X / Space | A |
+| Chém (cũng là parry) | C / J | X |
+| Dash | Z / K / Shift | RT / RB |
 | Remelt (giữ) / Phép (nhấn + hướng) | L (không dùng A vì trùng WASD — D-023) | B |
 | Censer Chain | V / I | LT |
 | Tương tác | ↑ khi đứng gần | ↑ / Y |
