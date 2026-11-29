@@ -76,9 +76,9 @@ static func _upgrade_tiles(room: Room) -> void:
 	if kinds.is_empty():
 		return
 
-	# Keep Generated/Tiles intact (GrayboxTileSet coords + physics collision), hide only its draw,
-	# and render the R1 Golden Set visuals on a dedicated non-colliding TileMapLayer.
-	tilemap.modulate.a = 0.0
+	# Keep Generated/Tiles intact (GrayboxTileSet coords + physics collision) but stop drawing it
+	# (hidden CanvasItems keep their physics), and render the R1 Golden Set on a visual-only layer.
+	tilemap.visible = false
 
 	var visual_tiles: TileMapLayer = TileMapLayer.new()
 	visual_tiles.name = "R1VisualTiles"
@@ -130,7 +130,11 @@ static func _upgrade_tiles(room: Room) -> void:
 			GrayboxTileSet.WATER_SHALLOW:
 				visual_tiles.set_cell(cell, 2, Vector2i(3, 0))
 
+	# Draw in the graybox layer's slot: behind entities/pickups spawned later under Generated.
+	var generated: Node = tilemap.get_parent()
 	room.add_child(visual_tiles)
+	if generated != null and generated.get_parent() == room:
+		room.move_child(visual_tiles, generated.get_index())
 
 
 static func _horizontal_variant(kinds: Dictionary[Vector2i, int], cell: Vector2i, target_kind: int) -> Vector2i:
@@ -155,48 +159,23 @@ static func _get_or_build_tileset() -> TileSet:
 	if tex_stone == null or tex_oneway == null or tex_hazards == null or tex_shelter == null:
 		return null
 
+	# Visual only: collision stays on the graybox Generated/Tiles layer.
 	var ts: TileSet = TileSet.new()
 	ts.tile_size = Vector2i(TILE, TILE)
-	ts.add_physics_layer()
-	ts.set_physics_layer_collision_layer(0, 1)
-	ts.set_physics_layer_collision_mask(0, 0)
-
-	var solid_box: PackedVector2Array = PackedVector2Array([
-		Vector2(-8, -8), Vector2(8, -8), Vector2(8, 8), Vector2(-8, 8),
-	])
-	var top_strip: PackedVector2Array = PackedVector2Array([
-		Vector2(-8, -8), Vector2(8, -8), Vector2(8, -4), Vector2(-8, -4),
-	])
-
-	_add_atlas_source(ts, 0, tex_stone, 4, 4, true, solid_box, false)
-	_add_atlas_source(ts, 1, tex_oneway, 4, 1, true, top_strip, true)
-	_add_atlas_source(ts, 2, tex_hazards, 4, 1, false, PackedVector2Array(), false)
-	_add_atlas_source(ts, 3, tex_shelter, 4, 1, true, top_strip, true)
+	_add_atlas_source(ts, 0, tex_stone, 4, 4)
+	_add_atlas_source(ts, 1, tex_oneway, 4, 1)
+	_add_atlas_source(ts, 2, tex_hazards, 4, 1)
+	_add_atlas_source(ts, 3, tex_shelter, 4, 1)
 
 	_r1_tileset = ts
 	return _r1_tileset
 
 
-static func _add_atlas_source(
-	ts: TileSet,
-	source_id: int,
-	tex: Texture2D,
-	cols: int,
-	rows: int,
-	with_collision: bool,
-	poly: PackedVector2Array,
-	one_way: bool
-) -> void:
+static func _add_atlas_source(ts: TileSet, source_id: int, tex: Texture2D, cols: int, rows: int) -> void:
 	var atlas: TileSetAtlasSource = TileSetAtlasSource.new()
 	atlas.texture = tex
 	atlas.texture_region_size = Vector2i(TILE, TILE)
 	ts.add_source(atlas, source_id)
 	for r: int in rows:
 		for c: int in cols:
-			var coord: Vector2i = Vector2i(c, r)
-			atlas.create_tile(coord)
-			if with_collision:
-				var td: TileData = atlas.get_tile_data(coord, 0)
-				td.add_collision_polygon(0)
-				td.set_collision_polygon_points(0, 0, poly)
-				td.set_collision_polygon_one_way(0, 0, one_way)
+			atlas.create_tile(Vector2i(c, r))

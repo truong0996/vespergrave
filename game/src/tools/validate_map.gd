@@ -2,14 +2,17 @@ class_name ValidateMap
 extends SceneTree
 ## Headless map & progression validator (08 §8, 09 M4-14):
 ##   godot --headless --path game -s res://src/tools/validate_map.gd
-## Verifies all 28 R0+R1 rooms: headers, valid reciprocal doors, clear arrivals,
-## unique persist_ids, progression BFS (no softlock), and climbable vertical shafts.
+## Verifies all 28 R0+R1 rooms: headers, valid reciprocal doors, clear arrivals, unique persist_ids,
+## climbable vertical shafts, and progression: per-room flood fill that honours Gloam Veils and
+## boss/lever gates, plus SEQUENCE_RULES (intended gating order cannot be skipped).
 
 
 func _init() -> void:
 	var report: Dictionary = validate_all()
 	for msg: String in report["errors"]:
 		printerr("[validate_map] ERROR: ", msg)
+	for msg: String in report["warnings"]:
+		print("[validate_map] WARNING: ", msg)
 	print("[validate_map] rooms=%d reachable=%d pickups=%d errors=%d" % [
 		int(report["room_count"]),
 		(report["reachable_rooms"] as Array).size(),
@@ -21,6 +24,7 @@ func _init() -> void:
 
 static func validate_all() -> Dictionary:
 	var errors: PackedStringArray = PackedStringArray()
+	var warnings: PackedStringArray = PackedStringArray()
 	var asciis: Dictionary = {}
 	for region: String in ["r0", "r1"]:
 		var dir_path: String = "res://rooms/ascii/%s" % region
@@ -37,7 +41,7 @@ static func validate_all() -> Dictionary:
 
 	_check_doors(asciis, errors)
 	_check_scenes_and_persist_ids(asciis, errors)
-	var prog: Dictionary = _simulate_progression(asciis, errors)
+	var prog: Dictionary = _simulate_progression(asciis, errors, warnings)
 
 	return {
 		"room_count": asciis.size(),
@@ -45,6 +49,7 @@ static func validate_all() -> Dictionary:
 		"reachable_pickups": prog["pickups"],
 		"abilities": prog["abilities"],
 		"errors": errors,
+		"warnings": warnings,
 	}
 
 
@@ -117,78 +122,172 @@ static func _check_scenes_and_persist_ids(asciis: Dictionary, errors: PackedStri
 		room.free()
 
 
-static func _simulate_progression(asciis: Dictionary, errors: PackedStringArray) -> Dictionary:
-	var abilities: Dictionary = {}
-	var flags: Dictionary = {}
-	var pickups: Array[String] = []
-	var visited: Dictionary = {"r0_01": true}
-	var changed: bool = true
+## Door crossings that need an ability because of jump physics (gap width/height), which the
+## flood fill below cannot measure. Everything else (Gloam Veils `G`, boss/lever gates) is read
+## from the ASCII rooms themselves.
+const ABILITY_GAPS: Dictionary = {"r1_08:R": "dash"} ## 7-tile gap, 05 §5 (r1_08–r1_10)
+## Intended gating order (05 §5): `item` must be unreachable while `requires` is withheld.
+const SEQUENCE_RULES: Array[Dictionary] = [
+	{"item": "room:r1_01", "requires": "boss:boss_lychgate_sentinel"},
+	{"item": "pickup:dash", "requires": "boss:boss_snuffer_1"},
+	{"item": "pickup:ignite", "requires": "boss:boss_gravewarden"},
+	{"item": "pickup:bell_shard_1", "requires": "boss:boss_gravewarden"},
+	# Known open issue (09 M5.5, waiting on a G1 decision): r1_02 D drops into the canal
+	# r1_12 -> r1_13 -> climbs to r1_09, skipping Snuffer #1 and the dash gap. Reported as a warning.
+	{"item": "room:r1_09", "requires": "ability:dash", "pending": "G1: canal route bypasses Flicker"},
+]
+const REQUIRED_PICKUPS: PackedStringArray = [
+	"pricket", "wax_shard_1", "dash", "beeswax_ring_1", "spell_shot", "wax_shard_2",
+	"sigil_grave_seer", "bell_shard_1", "ignite",
+]
 
+
+static func _simulate_progression(asciis: Dictionary, errors: PackedStringArray, warnings: PackedStringArray) -> Dictionary:
+	var result: Dictionary = simulate(asciis)
+	for id: String in asciis.keys():
+		if not (result["rooms"] as Array).has(id):
+			errors.append("Progression softlock: room '%s' is unreachable from r0_01" % id)
+	for req: String in REQUIRED_PICKUPS:
+		if not (result["pickups"] as Array).has(req):
+			errors.append("Required progression/slice pickup '%s' is unreachable" % req)
+	for rule: Dictionary in SEQUENCE_RULES:
+		var withheld: Dictionary = simulate(asciis, PackedStringArray([str(rule["requires"])]))
+		if (withheld["reached"] as Dictionary).has(str(rule["item"])):
+			var msg: String = "Sequence break: %s is reachable without %s" % [rule["item"], rule["requires"]]
+			if rule.has("pending"):
+				warnings.append("%s (known, %s)" % [msg, rule["pending"]])
+			else:
+				errors.append(msg)
+	return result
+
+
+## Fixpoint over (room, entry door) reachability. Inside a room, a flood fill over non-solid cells
+## decides which doors/entities Taper can get to; `G` blocks until Ignite, `gate:E#` blocks until the
+## referenced boss/lever is resolved. The fill is optimistic about jump height (see ABILITY_GAPS).
+## `withheld` keys (e.g. "boss:boss_gravewarden", "ability:dash") are never granted.
+static func simulate(asciis: Dictionary, withheld: PackedStringArray = PackedStringArray()) -> Dictionary:
+	var reached: Dictionary = {} ## "room:<id>" / "pickup:<id>" / "boss:<type>" / "ability:<id>" / "lever:<room>:<tok>"
+	var entries: Dictionary = {"r0_01": {"spawn": true}}
+	reached["room:r0_01"] = true
+	var changed: bool = true
 	while changed:
 		changed = false
-		var ids: Array = visited.keys()
-		for room_id: String in ids:
+		for room_id: String in entries.keys():
 			var ascii: AsciiRoom = asciis.get(room_id, null)
 			if ascii == null:
 				continue
-			# Check room internal unlocks: bosses, levers, pickups
-			for tok: Variant in ascii.entities.keys():
-				var etype: String = str(ascii.entities[tok])
-				if etype == "boss_lychgate_sentinel" and not flags.has("defeated_sentinel"):
-					flags["defeated_sentinel"] = true
-					changed = true
-				elif etype == "boss_snuffer_1" and not flags.has("resolved_snuffer_1"):
-					flags["resolved_snuffer_1"] = true
-					changed = true
-				elif etype == "boss_gravewarden" and not flags.has("defeated_gravewarden"):
-					flags["defeated_gravewarden"] = true
-					changed = true
-				elif etype == "lever" and not flags.has("lever_%s" % room_id):
-					flags["lever_%s" % room_id] = true
-					changed = true
+			var reach: Dictionary = _flood_room(ascii, entries[room_id] as Dictionary, reached)
+			# Entities Taper can touch.
+			var room_boss_flag: String = ""
+			for tok: Dictionary in ascii.tokens:
+				if str(tok["type"]).begins_with("boss_") and _token_reached(tok, reach):
+					room_boss_flag = "boss:%s" % tok["type"]
+			for tok: Dictionary in ascii.tokens:
+				if not _token_reached(tok, reach):
+					continue
+				var etype: String = str(tok["type"])
+				var keys: PackedStringArray = []
+				if etype.begins_with("boss_"):
+					keys.append("boss:%s" % etype)
+				elif etype == "lever":
+					keys.append("lever:%s:%s" % [room_id, tok["token"]])
 				elif etype.begins_with("pickup:"):
-					var item_id: String = etype.trim_prefix("pickup:")
-					if room_id == "r1_07" and item_id == "dash" and not flags.has("resolved_snuffer_1"):
+					# A pickup in a boss arena is only spawned/claimable once that boss is resolved.
+					if room_boss_flag != "" and not reached.has(room_boss_flag):
 						continue
-					if not pickups.has(item_id):
-						pickups.append(item_id)
+					var item: String = etype.trim_prefix("pickup:")
+					keys.append("pickup:%s" % item)
+					if item in ["dash", "ignite"]:
+						keys.append("ability:%s" % item)
+				for key: String in keys:
+					if not withheld.has(key) and not reached.has(key):
+						reached[key] = true
 						changed = true
-					if item_id == "dash" and not abilities.has("dash"):
-						abilities["dash"] = true
-						changed = true
-					elif item_id == "ignite" and not abilities.has("ignite"):
-						abilities["ignite"] = true
-						changed = true
-
-			# Check outgoing doors with gate/ability checks
+			# Doors Taper can get through.
 			for letter: String in ascii.doors.keys():
-				var nxt: String = str(ascii.doors[letter].get("room", ""))
-				if nxt == "" or visited.has(nxt):
+				var cells: Array[Vector2i] = ascii.door_cells(letter)
+				var touched: bool = false
+				for c: Vector2i in cells:
+					if reach.has(c):
+						touched = true
+						break
+				if not touched:
 					continue
-				if room_id == "r0_07" and letter == "R" and not flags.has("defeated_sentinel"):
+				var gap_key: String = "%s:%s" % [room_id, letter]
+				if ABILITY_GAPS.has(gap_key) and not reached.has("ability:%s" % ABILITY_GAPS[gap_key]):
 					continue
-				if room_id == "r1_07" and letter == "R" and not flags.has("resolved_snuffer_1"):
+				var target: Dictionary = ascii.doors[letter] as Dictionary
+				var nxt: String = str(target.get("room", ""))
+				var nxt_door: String = str(target.get("door", ""))
+				if nxt == "":
 					continue
-				if room_id == "r1_08" and letter == "R" and not abilities.has("dash"):
-					continue
-				if room_id == "r1_17" and letter == "R" and not flags.has("lever_r1_17"):
-					continue
-				if room_id == "r1_19" and letter == "R" and not flags.has("defeated_gravewarden"):
-					continue
-				if room_id == "r1_20" and letter == "R" and not abilities.has("ignite"):
-					continue
-				visited[nxt] = true
-				changed = true
+				if not entries.has(nxt):
+					entries[nxt] = {}
+				if not (entries[nxt] as Dictionary).has(nxt_door):
+					(entries[nxt] as Dictionary)[nxt_door] = true
+					reached["room:%s" % nxt] = true
+					changed = true
+	var rooms: Array = []
+	var pickups: Array = []
+	var abilities: Array = []
+	for key: String in reached.keys():
+		if key.begins_with("room:"):
+			rooms.append(key.trim_prefix("room:"))
+		elif key.begins_with("pickup:"):
+			pickups.append(key.trim_prefix("pickup:"))
+		elif key.begins_with("ability:"):
+			abilities.append(key.trim_prefix("ability:"))
+	return {"rooms": rooms, "pickups": pickups, "abilities": abilities, "reached": reached}
 
-	for id: String in asciis.keys():
-		if not visited.has(id):
-			errors.append("Progression softlock: room '%s' is unreachable from r0_01" % id)
-	for req: String in ["pricket", "wax_shard_1", "dash", "beeswax_ring_1", "spell_shot", "wax_shard_2", "sigil_grave_seer", "bell_shard_1", "ignite"]:
-		if not pickups.has(req):
-			errors.append("Required progression/slice pickup '%s' is unreachable" % req)
 
-	return {
-		"rooms": visited.keys(),
-		"pickups": pickups,
-		"abilities": abilities.keys(),
-	}
+static func _token_reached(tok: Dictionary, reach: Dictionary) -> bool:
+	var x: int = int(tok["x"])
+	var y: int = int(tok["y"])
+	return reach.has(Vector2i(x, y)) or reach.has(Vector2i(x + 1, y))
+
+
+static func _flood_room(ascii: AsciiRoom, entry_doors: Dictionary, reached: Dictionary) -> Dictionary:
+	var blocked: Dictionary = {}
+	for tok: Dictionary in ascii.tokens:
+		var etype: String = str(tok["type"])
+		if not etype.begins_with("gate:"):
+			continue
+		var ref: String = etype.trim_prefix("gate:")
+		var open_key: String = ""
+		for other: Dictionary in ascii.tokens:
+			if str(other["token"]) == ref:
+				var otype: String = str(other["type"])
+				open_key = "boss:%s" % otype if otype.begins_with("boss_") else "lever:%s:%s" % [ascii.room_id, ref]
+		if open_key != "" and reached.has(open_key):
+			continue
+		# Gate body: the token's two cells and the row above (Gate is 16x32, EntityFactory).
+		for dx: int in [0, 1]:
+			for dy: int in [0, -1]:
+				blocked[Vector2i(int(tok["x"]) + dx, int(tok["y"]) + dy)] = true
+	var has_ignite: bool = reached.has("ability:ignite")
+	var queue: Array[Vector2i] = []
+	var seen: Dictionary = {}
+	for letter: String in entry_doors.keys():
+		if letter == "spawn":
+			for y: int in ascii.height:
+				var x: int = ascii.rows[y].find("P")
+				if x >= 0:
+					queue.append(Vector2i(x, y))
+		else:
+			queue.append_array(ascii.door_cells(letter))
+	for c: Vector2i in queue:
+		seen[c] = true
+	var head: int = 0
+	while head < queue.size():
+		var cur: Vector2i = queue[head]
+		head += 1
+		for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var n: Vector2i = cur + d
+			if n.x < 0 or n.y < 0 or n.x >= ascii.width or n.y >= ascii.height or seen.has(n):
+				continue
+			var ch: String = ascii.cell(n.x, n.y)
+			if ch == "#" or blocked.has(n) or (ch == "G" and not has_ignite):
+				continue
+			seen[n] = true
+			queue.append(n)
+	return seen
