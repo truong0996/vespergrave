@@ -170,9 +170,9 @@ func test_continuous_pogo_chain_across_spikes() -> void:
 	_player.position = Vector2(120.0, 162.0)
 	_player.velocity = Vector2.ZERO
 
-	# Perform 3 downward slashes spaced by ~38 frames (matching vy=-380 bounce airtime)
-	_play('[{"frames": 2, "input": {"move_x": 0.4, "move_y": 1, "attack": true}}, {"frames": 38, "input": {"move_x": 0.4, "move_y": 1}}, {"frames": 2, "input": {"move_x": 0.4, "move_y": 1, "attack": true}}, {"frames": 38, "input": {"move_x": 0.4, "move_y": 1}}, {"frames": 2, "input": {"move_x": 0.4, "move_y": 1, "attack": true}}, {"frames": 10, "input": {}}]')
-	await _frames(98)
+	# Perform 3 downward slashes spaced by ~29 frames (matching vy=-380 bounce airtime under D-038 gravity)
+	_play('[{"frames": 2, "input": {"move_x": 0.4, "move_y": 1, "attack": true}}, {"frames": 29, "input": {"move_x": 0.4, "move_y": 1}}, {"frames": 2, "input": {"move_x": 0.4, "move_y": 1, "attack": true}}, {"frames": 29, "input": {"move_x": 0.4, "move_y": 1}}, {"frames": 2, "input": {"move_x": 0.4, "move_y": 1, "attack": true}}, {"frames": 10, "input": {}}]')
+	await _frames(80)
 	assert_eq(pogos[0], 3, "Taper pogos 3 times continuously over spike strip")
 
 

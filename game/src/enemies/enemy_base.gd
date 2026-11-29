@@ -7,6 +7,7 @@ const COMBAT_TUNING_PATH: String = CombatTuning.PATH
 
 @export var data: EnemyData
 @export var persist_id: String = ""
+@export var is_unique: bool = false
 ## +1 facing right, -1 facing left.
 @export var facing: int = -1
 
@@ -278,7 +279,10 @@ func _on_died() -> void:
 	attack_hitbox.deactivate()
 	contact_hitbox.deactivate()
 	if persist_id != "":
-		GameState.session_kills[persist_id] = true
+		if is_unique:
+			GameState.set_flag(persist_id, true)
+		else:
+			GameState.session_kills[persist_id] = true
 	Hitstop.freeze_combat(combat_tuning.kill_enemy_hitstop, _find_player(), [self])
 	CameraRig.shake_current(get_tree(), combat_tuning.kill_screenshake_intensity, combat_tuning.kill_screenshake_duration)
 	_spawn_obols()

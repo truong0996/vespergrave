@@ -316,7 +316,8 @@ func _handle_enemy_hurtbox_overlap(target_hurtbox: Hurtbox) -> void:
 				Hitstop.freeze_combat(tuning.clash_hitstop, player, [target_hurtbox.owner_entity])
 			return
 	if target_hurtbox.receive_hit(slash_hitbox, _slash_info):
-		GameState.add_flame(tuning.flame_hit_gain)
+		if target_hurtbox.grants_flame:
+			GameState.add_flame(tuning.flame_hit_gain)
 		Hitstop.freeze_combat(tuning.hit_enemy_hitstop, player, [target_hurtbox.owner_entity])
 		if slash_dir == Vector2.DOWN and not _pogo_done:
 			_trigger_pogo()

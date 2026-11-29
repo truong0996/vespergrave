@@ -1,0 +1,81 @@
+class_name EntityFactory
+extends RefCounted
+## Spawns room entities (Altar, BreakableWall, Lever, Gate, Remnant, Enemies) from ASCII Room markers.
+## Loaded dynamically by Room._spawn_entities() so `ascii_room_importer.gd` stays autoload-free.
+
+
+static func spawn_into_room(room: Room, marker: Marker2D) -> void:
+	var entity_type: String = str(marker.get_meta(&"entity_type"))
+	var pid: String = "%s/%s" % [room.room_id, marker.name]
+
+	if entity_type == "votive_altar":
+		var altar: VotiveAltar = VotiveAltar.new()
+		altar.name = marker.name
+		altar.room_id = room.room_id
+		altar.altar_id = marker.name
+		altar.persist_id = pid
+		altar.position = marker.position
+		room.add_child(altar)
+		return
+
+	if entity_type == "breakable_wall":
+		if GameState.has_flag(pid):
+			return
+		var wall: BreakableWall = BreakableWall.new()
+		wall.name = marker.name
+		wall.persist_id = pid
+		wall.position = marker.position - Vector2(0.0, 8.0)
+		room.add_child(wall)
+		return
+
+	if entity_type == "lever":
+		var lever: Lever = Lever.new()
+		lever.name = marker.name
+		lever.persist_id = pid
+		lever.position = marker.position
+		room.add_child(lever)
+		return
+
+	if entity_type.begins_with("gate:"):
+		var flag_ref: String = _resolve_gate_flag(room, entity_type.trim_prefix("gate:"))
+		if GameState.has_flag(flag_ref):
+			return
+		var gate: Gate = Gate.new()
+		gate.name = marker.name
+		gate.required_flag = flag_ref
+		gate.position = marker.position - Vector2(0.0, 16.0)
+		room.add_child(gate)
+		return
+
+	if GameState.has_flag(pid) or GameState.session_kills.has(pid):
+		return
+	var enemy: EnemyBase = EnemyFactory.create(entity_type, pid)
+	if enemy != null:
+		var body_size: Vector2 = enemy.data.body_size if enemy.data != null else Vector2(16.0, 16.0)
+		enemy.position = marker.position - Vector2(0.0, body_size.y * 0.5)
+		room.add_child(enemy)
+
+
+static func spawn_remnant_if_needed(room: Room) -> void:
+	if GameState.remnant.is_empty():
+		return
+	if str(GameState.remnant.get("room_id", "")) != room.room_id:
+		return
+	for existing: Node in room.get_children():
+		if existing is GutteredRemnant:
+			return
+	var rem: GutteredRemnant = GutteredRemnant.new()
+	rem.obol_amount = int(GameState.remnant.get("obol", 0))
+	rem.position = Vector2(float(GameState.remnant.get("x", 0.0)), float(GameState.remnant.get("y", 0.0)))
+	room.add_child(rem)
+
+
+static func _resolve_gate_flag(room: Room, ref: String) -> String:
+	var holder: Node = room.get_node_or_null("Generated/Entities")
+	if holder != null:
+		for child: Node in holder.get_children():
+			if child.has_meta(&"ascii_token") and str(child.get_meta(&"ascii_token")) == ref:
+				return "%s/%s" % [room.room_id, child.name]
+	if ref.contains("/"):
+		return ref
+	return "%s/%s" % [room.room_id, ref]

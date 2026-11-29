@@ -191,3 +191,15 @@
 **Chưa làm / lưu ý:** chưa chơi thử bằng mắt (cần user ở Gate G2). `EmberShot` tạm mở sẵn trong `GameState.spells` cho M2 (chuyển về pickup R1 ở M4); `ParryTotem` là turret test tạm trong `t_combat`.
 **Việc tiếp theo:** **Gate G2** — user chơi thử M2 (`godot --path game -- --room=t_combat --grant=all`), phản hồi cảm giác combat/parry/pogo rồi qua M3.
 **Blocker:** cần user (G2).
+
+## 2026-11-29 (phiên 7, tiếp — G2 & M3) — Antigravity (Gemini)
+**Kết quả G2 & Tuning:** user chơi thử `t_combat`, báo combat đã tay, góp ý trọng lực hơi lơ lửng & wall jump bị hụt khi quay lại tường → chốt **D-038** (`run_speed=159`, `air_accel/decel=2600`, `jump_time_to_apex=0.33`, `gravity_fall_multiplier=1.9`, `max_fall_speed=480`, `apex_hang_gravity_multiplier=0.85`, `wall_jump_velocity=(175,-405)`, `wall_jump_input_lock=0.07`, `double_jump_velocity=-375`), cập nhật `player_tuning.tres` + `03-core-mechanics.md` + tests → **Gate G2 qua, M2 xong** (commit `507a444`).
+**Đã làm (M3 — Soulslike loop):**
+- `GameState` & `SaveSystem`: đủ field 08 §3.5/§4 (`save_1..3.json`, `version=1` + `migrate`, `effective_flame_cap()` = 66 khi có Remnant), `EventBus` signals mới.
+- Persistence & World (`src/world/`): `VotiveAltar` (`A`: thắp/nghỉ hồi Wax không hồi Flame, đặt respawn, lưu save, hồi quái thường), `GutteredRemnant` (chạm lấy lại Obol + gỡ cap 66), `BreakableWall` (`%`, `grants_flame=false`), `Lever`, `Gate`, `EntityFactory`, `EnemyBase.is_unique` (`unique_*`), `DebugTools` F7 reset flags phòng.
+- Death loop (`RoomManager.respawn_after_death()`): xử lý đủ 3 case (chết thường / hazard → safe point / phòng tag `boss` → ngoài cửa phòng boss), mất Obol, đếm deaths, tối đa 1 Remnant.
+- Obol magnet (`ObolDrop` hút trong `72 px` sau `0.3 s`), `CombatHud` khóa thanh `66..99` khi có Remnant, `TitleMenu` (Continue / New Game / 3 slot) + `PauseMenu` (Esc), 2 phòng test `t_soulslike` ↔ `t_soulslike_boss`.
+- Test: `test_save_system.gd` (3), `test_soulslike_loop.gd` (6), cập nhật nhịp pogo trong `test_enemies_and_hud.gd` theo trọng lực D-038 → toàn bộ **18/18 scripts, 174/174 tests, 1851/1851 asserts pass**. Smoke test `TitleMenu` + `t_soulslike` sạch. Quyết định D-039..D-040.
+**Chưa làm / lưu ý:** chưa chơi thử vòng lặp M3 bằng mắt (cần user ở Gate G4).
+**Việc tiếp theo:** **Gate G4** — user chơi thử M3 (`godot --path game` qua TitleMenu hoặc `godot --path game -- --room=t_soulslike --grant=all`), rồi qua **M4 — Vertical slice (graybox)**.
+**Blocker:** cần user (G4).

@@ -7,6 +7,8 @@ signal hit_received(info: DamageInfo, hitbox: Hitbox)
 const MAX_REMEMBERED_IDS: int = 32
 
 @export var invulnerable: bool = false
+## False for destructible walls/levers so hitting world props does not farm Flame.
+@export var grants_flame: bool = true
 var owner_entity: Node = null
 
 var _seen_ids: Array[int] = []

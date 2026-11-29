@@ -8,3 +8,6 @@ signal player_damaged(amount: int, info: DamageInfo)
 signal player_died
 signal parry_triggered(is_perfect: bool, world_pos: Vector2)
 signal enemy_killed(enemy: Node, obol_reward: int)
+signal remnant_changed(remnant: Dictionary)
+signal altar_rested(room_id: String, altar_id: String)
+signal persist_flag_changed(persist_id: String, value: Variant)

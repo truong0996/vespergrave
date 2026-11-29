@@ -31,6 +31,7 @@ godot --path game -- --input-script=res://tests/scripts/x.json --screenshot=user
 | F3 | teleport menu (pauses): Up/Down + Enter, or double click, picks a room spawn / door; Esc or F3 closes |
 | F4 | grant all abilities / take them all away |
 | F5 | +1000 Obol, full Flame (99) |
+| F7 | reset persistent flags and session kills for the current room, then reload it |
 | F9 | tuning panel (pauses): live-edit Player/Combat/Camera/Room tuning numbers; per-resource **Save** writes the `.tres`, **Revert** reloads it; Esc or F9 closes |
 
 Code in `src/debug/`; keys are handled by `src/autoload/debug_tools.gd`.

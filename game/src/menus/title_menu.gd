@@ -1,0 +1,157 @@
+class_name TitleMenu
+extends CanvasLayer
+## Continue / New Game / 3-slot Save Select UI (09 M3). Built in code for 640x360 viewport.
+
+signal start_requested(slot: int, is_new: bool)
+
+var _panel: VBoxContainer
+var _continue_btn: Button
+var _slot_buttons: Array[Button] = []
+var _delete_buttons: Array[Button] = []
+var _status_label: Label
+
+
+func _init() -> void:
+	layer = 50
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_build_ui()
+
+
+func _ready() -> void:
+	refresh()
+
+
+func refresh() -> void:
+	var recent: int = SaveSystem.most_recent_slot()
+	_continue_btn.disabled = (recent == 0)
+	_continue_btn.text = "Continue (Slot %d)" % recent if recent > 0 else "Continue (No Save)"
+	var slots: Array[Dictionary] = SaveSystem.list_slots()
+	for i: int in slots.size():
+		var info: Dictionary = slots[i]
+		var slot_num: int = int(info["slot"])
+		var btn: Button = _slot_buttons[i]
+		var del_btn: Button = _delete_buttons[i]
+		if bool(info.get("exists", false)):
+			var secs: int = int(info.get("play_time_sec", 0))
+			var mins: int = secs / 60
+			var rem: int = secs % 60
+			var room_str: String = str(info.get("room_id", "-"))
+			if room_str == "":
+				room_str = "start"
+			btn.text = "Slot %d: %s | Obol %d | Deaths %d | %02d:%02d" % [
+				slot_num, room_str, int(info.get("obol", 0)), int(info.get("deaths", 0)), mins, rem
+			]
+			del_btn.disabled = false
+		else:
+			btn.text = "Slot %d: [Empty - New Game]" % slot_num
+			del_btn.disabled = true
+
+
+func continue_game() -> int:
+	var recent: int = SaveSystem.most_recent_slot()
+	if recent <= 0:
+		return 0
+	if load_slot(recent):
+		return recent
+	return 0
+
+
+func load_slot(slot: int) -> bool:
+	if not SaveSystem.load_slot(slot):
+		return false
+	start_requested.emit(slot, false)
+	return true
+
+
+func start_new_game(slot: int) -> void:
+	GameState.reset_new_game(slot)
+	SaveSystem.save_slot(slot)
+	start_requested.emit(slot, true)
+
+
+func first_empty_slot() -> int:
+	for s: int in range(1, SaveSystem.SLOT_COUNT + 1):
+		if not SaveSystem.has_save(s):
+			return s
+	return 1
+
+
+func _on_new_game_pressed() -> void:
+	start_new_game(first_empty_slot())
+
+
+func _on_slot_pressed(slot: int) -> void:
+	if SaveSystem.has_save(slot):
+		load_slot(slot)
+	else:
+		start_new_game(slot)
+
+
+func delete_slot(slot: int) -> void:
+	SaveSystem.delete_slot(slot)
+	_status_label.text = "Deleted Slot %d" % slot
+	refresh()
+
+
+func _on_delete_pressed(slot: int) -> void:
+	delete_slot(slot)
+
+
+func _build_ui() -> void:
+	var bg: ColorRect = ColorRect.new()
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.color = Color("#0d0b14")
+	add_child(bg)
+
+	var center: CenterContainer = CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(center)
+
+	_panel = VBoxContainer.new()
+	_panel.custom_minimum_size = Vector2(360.0, 0.0)
+	_panel.add_theme_constant_override(&"separation", 6)
+	center.add_child(_panel)
+
+	var title: Label = Label.new()
+	title.text = "VESPERGRAVE"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override(&"font_size", 18)
+	title.add_theme_color_override(&"font_color", Color("#f2ead6"))
+	_panel.add_child(title)
+
+	_continue_btn = Button.new()
+	_continue_btn.text = "Continue"
+	_continue_btn.add_theme_font_size_override(&"font_size", 10)
+	_continue_btn.pressed.connect(continue_game)
+	_panel.add_child(_continue_btn)
+
+	var new_btn: Button = Button.new()
+	new_btn.text = "New Game (First Empty Slot)"
+	new_btn.add_theme_font_size_override(&"font_size", 10)
+	new_btn.pressed.connect(_on_new_game_pressed)
+	_panel.add_child(new_btn)
+
+	for s: int in range(1, SaveSystem.SLOT_COUNT + 1):
+		var row: HBoxContainer = HBoxContainer.new()
+		row.add_theme_constant_override(&"separation", 4)
+		_panel.add_child(row)
+
+		var slot_btn: Button = Button.new()
+		slot_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		slot_btn.add_theme_font_size_override(&"font_size", 9)
+		slot_btn.pressed.connect(_on_slot_pressed.bind(s))
+		row.add_child(slot_btn)
+		_slot_buttons.append(slot_btn)
+
+		var del_btn: Button = Button.new()
+		del_btn.text = "Del"
+		del_btn.add_theme_font_size_override(&"font_size", 9)
+		del_btn.pressed.connect(_on_delete_pressed.bind(s))
+		row.add_child(del_btn)
+		_delete_buttons.append(del_btn)
+
+	_status_label = Label.new()
+	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_status_label.add_theme_font_size_override(&"font_size", 8)
+	_status_label.add_theme_color_override(&"font_color", Color("#a38d72"))
+	_panel.add_child(_status_label)

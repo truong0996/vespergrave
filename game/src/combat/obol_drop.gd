@@ -1,11 +1,15 @@
 class_name ObolDrop
 extends CharacterBody2D
 ## Collectible Obol coin dropped when an enemy dies (03 §3.3, §8).
+## Pops outward on spawn, then homes toward Taper when within `magnet_radius` (09 M3).
 
 @export var value: int = 1
+@export var magnet_radius: float = 72.0
+@export var magnet_speed: float = 240.0
 
 var _pickup_area: Area2D
 var _frames_alive: int = 0
+var _magnetizing: bool = false
 
 
 func _ready() -> void:
@@ -38,10 +42,19 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_frames_alive += 1
-	velocity.y = minf(velocity.y + 900.0 * delta, 320.0)
-	move_and_slide()
-	if is_on_floor():
-		velocity.x = move_toward(velocity.x, 0.0, 400.0 * delta)
+	var player: Node2D = get_tree().get_first_node_in_group(&"player") as Node2D
+	if _frames_alive >= 18 and player != null:
+		var dist: float = global_position.distance_to(player.global_position)
+		if dist <= magnet_radius:
+			_magnetizing = true
+	if _magnetizing and player != null:
+		var dir: Vector2 = (player.global_position - global_position).normalized()
+		global_position += dir * magnet_speed * delta
+	else:
+		velocity.y = minf(velocity.y + 900.0 * delta, 320.0)
+		move_and_slide()
+		if is_on_floor():
+			velocity.x = move_toward(velocity.x, 0.0, 400.0 * delta)
 	if _frames_alive >= 6: # short grace period so drops spread visibly before pickup
 		for body: Node2D in _pickup_area.get_overlapping_bodies():
 			if body.is_in_group(&"player"):

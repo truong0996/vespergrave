@@ -1,0 +1,43 @@
+class_name Gate
+extends StaticBody2D
+## Persistent gate controlled by a Lever or flag (`required_flag`, 08 §3.4).
+## Automatically opens on `_ready()` or whenever `EventBus.persist_flag_changed` sets its flag.
+
+@export var required_flag: String = ""
+@export var size: Vector2 = Vector2(16.0, 32.0)
+
+var is_open: bool = false
+
+
+func _ready() -> void:
+	collision_layer = CombatLayers.LAYER_WORLD
+	collision_mask = 0
+	var col: CollisionShape2D = CollisionShape2D.new()
+	col.name = "CollisionShape2D"
+	var rect: RectangleShape2D = RectangleShape2D.new()
+	rect.size = size
+	col.shape = rect
+	add_child(col)
+
+	var visual: ColorRect = ColorRect.new()
+	visual.position = -size * 0.5
+	visual.size = size
+	visual.color = Color("#3d3020")
+	visual.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(visual)
+
+	EventBus.persist_flag_changed.connect(_on_flag_changed)
+	if required_flag != "" and GameState.has_flag(required_flag):
+		open()
+
+
+func _on_flag_changed(flag_id: String, value: Variant) -> void:
+	if flag_id == required_flag and bool(value):
+		open()
+
+
+func open() -> void:
+	if is_open:
+		return
+	is_open = true
+	queue_free()

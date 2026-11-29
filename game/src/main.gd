@@ -1,22 +1,75 @@
 extends Node2D
-## Entry scene: builds the player + camera and hands them to RoomManager, then enters the start room.
+## Entry scene: opens TitleMenu (Continue / New Game / 3 slots), or enters `--room=` directly.
 ## Debug: `-- --room=<room_id> [--door=<L|R|U|D>] [--grant=all]` (08 §7).
 
 const PLAYER_SCENE: PackedScene = preload("res://src/player/player.tscn")
 
-## Room entered when no `--room=` is given.
-@export var default_room: String = "t_flat"
+## Room entered on New Game or fallback when no `--room=` is given.
+@export var default_room: String = "t_soulslike"
+
+var _player: Player = null
+var _camera: CameraRig = null
+var _hud: CombatHud = null
+var _pause_menu: PauseMenu = null
+var _title_menu: TitleMenu = null
 
 
 func _ready() -> void:
-	var player: Player = PLAYER_SCENE.instantiate() as Player
-	add_child(player)
-	var camera: CameraRig = CameraRig.new()
-	add_child(camera)
-	var hud: CombatHud = CombatHud.new()
-	add_child(hud)
-	RoomManager.setup(self, player, camera)
-	var room_id: String = DebugTools.start_room if DebugTools.start_room != "" else default_room
-	if not RoomManager.start(room_id, DebugTools.start_door):
+	if DebugTools.start_room != "":
+		_start_world(DebugTools.start_room, DebugTools.start_door, false)
+	else:
+		_show_title_menu()
+
+
+func _show_title_menu() -> void:
+	GameState.track_play_time = false
+	_teardown_world()
+	if _title_menu == null:
+		_title_menu = TitleMenu.new()
+		_title_menu.start_requested.connect(_on_title_start_requested)
+		add_child(_title_menu)
+	_title_menu.visible = true
+	_title_menu.refresh()
+
+
+func _on_title_start_requested(_slot: int, _is_new: bool) -> void:
+	if _title_menu != null:
+		_title_menu.visible = false
+	_start_world("", "", true)
+
+
+func _start_world(room_id: String, door_id: String, use_respawn: bool) -> void:
+	_teardown_world()
+	_player = PLAYER_SCENE.instantiate() as Player
+	add_child(_player)
+	_camera = CameraRig.new()
+	add_child(_camera)
+	_hud = CombatHud.new()
+	add_child(_hud)
+	_pause_menu = PauseMenu.new()
+	_pause_menu.return_to_title_requested.connect(_show_title_menu)
+	add_child(_pause_menu)
+	RoomManager.setup(self, _player, _camera)
+	if use_respawn:
+		RoomManager.start_at_respawn(default_room)
+	elif not RoomManager.start(room_id, door_id):
 		push_error("Main: cannot start in room '%s'" % room_id)
 		RoomManager.start(default_room)
+	_hud.refresh()
+	GameState.track_play_time = true
+
+
+func _teardown_world() -> void:
+	RoomManager.teardown()
+	if _player != null:
+		_player.queue_free()
+		_player = null
+	if _camera != null:
+		_camera.queue_free()
+		_camera = null
+	if _hud != null:
+		_hud.queue_free()
+		_hud = null
+	if _pause_menu != null:
+		_pause_menu.queue_free()
+		_pause_menu = null

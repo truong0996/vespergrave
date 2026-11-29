@@ -1,30 +1,48 @@
 extends Node
-## Run state: flags, inventory, abilities, Wax, Flame, Obol, Spells (08 §3.5).
+## Run state: flags, inventory, abilities, Wax, Flame, Obol, Spells, Remnant, Respawn (08 §3.5).
 
 signal abilities_changed
 
+const BASE_FLAME_CAP: int = 99
+const REMNANT_FLAME_CAP: int = 66
+
 ## Ability ids, see `Ability`. Granted by pickups, `--grant=...` and the F4 debug key.
 var abilities: PackedStringArray = PackedStringArray()
-## Unlocked spells (`spell_id -> level`). M2 prototype starts with Ember Shot (`spell_shot: 1`)
+## Unlocked spells (`spell_id -> level`). M2/M3 prototype starts with Ember Shot (`spell_shot: 1`)
 ## until the R1 secret pickup gates it in M4.
 var spells: Dictionary = {"spell_shot": 1}
 
 var wax_max: int = 5
 var wax: int = 5
 var flame: int = 0
-var flame_cap: int = 99
+var flame_cap: int = BASE_FLAME_CAP
 var thread_count: int = 0
 var wax_shards: int = 0
 var pricket_level: int = 0
 var inches: int = 3
+var sigils_owned: PackedStringArray = PackedStringArray()
+var sigils_equipped: PackedStringArray = PackedStringArray()
 var obol: int = 0
-var session_kills: Dictionary = {}
+var remnant: Dictionary = {} ## {} or {room_id, x, y, obol}
+var respawn: Dictionary = {} ## {} or {room_id, altar_id}
+var flags: Dictionary = {} ## persist_id -> Variant
+var session_kills: Dictionary = {} ## persist_id -> true (normal enemies, cleared at Altar)
+var map_data: Dictionary = {"regions_owned": [], "rooms_visited": [], "pins": []}
+var play_time_sec: float = 0.0
+var deaths: int = 0
+var active_slot: int = 1
 var screenshake_enabled: bool = true
+var track_play_time: bool = false
 
 
 func _ready() -> void:
 	if OS.is_debug_build() and not DebugTools.grant.is_empty():
 		apply_grant_arg(DebugTools.grant)
+
+
+func _process(delta: float) -> void:
+	if track_play_time and not get_tree().paused:
+		play_time_sec += delta
 
 
 func has_ability(id: String) -> bool:
@@ -65,8 +83,6 @@ func has_all_abilities() -> bool:
 	return true
 
 
-## `--grant=all` or a comma separated list (`--grant=dash,glide`). Unknown ids are still stored
-## (later abilities are not in `Ability.ALL` yet) but reported.
 func apply_grant_arg(arg: String) -> void:
 	if arg == "all":
 		grant_all_abilities()
@@ -88,6 +104,23 @@ func get_spell_level(id: String) -> int:
 
 func grant_spell(id: String, level: int = 1) -> void:
 	spells[id] = maxi(get_spell_level(id), level)
+
+
+func effective_flame_cap() -> int:
+	if not remnant.is_empty():
+		return REMNANT_FLAME_CAP
+	return BASE_FLAME_CAP + (thread_count / 3) * 33
+
+
+func refresh_flame_cap() -> void:
+	var new_cap: int = effective_flame_cap()
+	var changed: bool = (new_cap != flame_cap)
+	flame_cap = new_cap
+	if flame > flame_cap:
+		flame = flame_cap
+		changed = true
+	if changed:
+		EventBus.flame_changed.emit(flame, flame_cap)
 
 
 func set_wax(value: int) -> void:
@@ -152,6 +185,14 @@ func lose_flame(amount: int) -> int:
 	return lost
 
 
+func set_obol(value: int) -> void:
+	var next: int = maxi(value, 0)
+	if next == obol:
+		return
+	obol = next
+	EventBus.obol_changed.emit(obol)
+
+
 func add_obol(amount: int) -> void:
 	if amount == 0:
 		return
@@ -159,9 +200,83 @@ func add_obol(amount: int) -> void:
 	EventBus.obol_changed.emit(obol)
 
 
+func set_flag(persist_id: String, value: Variant = true) -> void:
+	if persist_id == "":
+		return
+	flags[persist_id] = value
+	EventBus.persist_flag_changed.emit(persist_id, value)
+
+
+func has_flag(persist_id: String) -> bool:
+	return bool(flags.get(persist_id, false))
+
+
+func set_remnant(data: Dictionary) -> void:
+	remnant = data.duplicate(true)
+	refresh_flame_cap()
+	EventBus.remnant_changed.emit(remnant)
+
+
+func clear_remnant() -> void:
+	if remnant.is_empty():
+		return
+	remnant = {}
+	refresh_flame_cap()
+	EventBus.remnant_changed.emit(remnant)
+
+
+func recover_remnant() -> int:
+	if remnant.is_empty():
+		return 0
+	var amount: int = int(remnant.get("obol", 0))
+	clear_remnant()
+	if amount > 0:
+		add_obol(amount)
+	return amount
+
+
+func mark_room_visited(room_id: String) -> void:
+	if room_id == "":
+		return
+	var visited: Array = map_data.get("rooms_visited", [])
+	if not visited.has(room_id):
+		visited.append(room_id)
+		map_data["rooms_visited"] = visited
+
+
 func reset_combat_state() -> void:
 	wax = wax_max
 	flame = 0
+	refresh_flame_cap()
 	EventBus.wax_changed.emit(wax, wax_max)
 	EventBus.flame_changed.emit(flame, flame_cap)
 	EventBus.obol_changed.emit(obol)
+
+
+func reset_new_game(slot: int = 1) -> void:
+	active_slot = slot
+	abilities = PackedStringArray()
+	abilities_changed.emit()
+	spells = {"spell_shot": 1}
+	wax_max = 5
+	wax = 5
+	flame = 0
+	thread_count = 0
+	wax_shards = 0
+	pricket_level = 0
+	inches = 3
+	sigils_owned = PackedStringArray()
+	sigils_equipped = PackedStringArray()
+	obol = 0
+	remnant = {}
+	respawn = {}
+	flags = {}
+	session_kills = {}
+	map_data = {"regions_owned": [], "rooms_visited": [], "pins": []}
+	play_time_sec = 0.0
+	deaths = 0
+	flame_cap = BASE_FLAME_CAP
+	EventBus.wax_changed.emit(wax, wax_max)
+	EventBus.flame_changed.emit(flame, flame_cap)
+	EventBus.obol_changed.emit(obol)
+	EventBus.remnant_changed.emit(remnant)

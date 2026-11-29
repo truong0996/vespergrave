@@ -65,6 +65,8 @@ func _input(event: InputEvent) -> void:
 			GameState.add_obol(1000)
 			GameState.set_flame(GameState.flame_cap)
 			print("[DebugTools] obol=%d flame=%d" % [GameState.obol, GameState.flame])
+		KEY_F7:
+			reset_current_room_flags()
 		KEY_F9:
 			_get_tuning_panel().toggle()
 
@@ -98,6 +100,22 @@ func _get_tuning_panel() -> TuningPanel:
 			"room": load(RoomTuning.PATH) as Resource,
 		})
 	return _tuning_panel
+
+
+## F7 (08 §7): clear persistent flags and session kills belonging to the current room, then reload it.
+func reset_current_room_flags() -> void:
+	if RoomManager.current_room == null:
+		return
+	var rid: String = RoomManager.current_room.room_id
+	var prefix: String = rid + "/"
+	for key: String in GameState.flags.keys():
+		if key.begins_with(prefix):
+			GameState.flags.erase(key)
+	for key: String in GameState.session_kills.keys():
+		if key.begins_with(prefix):
+			GameState.session_kills.erase(key)
+	RoomManager.start(rid)
+	print("[DebugTools] reset flags for ", rid)
 
 
 ## F4 (08 §7): grant every ability, or take them all away if the player already has them all.

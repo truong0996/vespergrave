@@ -5,6 +5,7 @@ extends CanvasLayer
 
 var _wax_box: HBoxContainer
 var _flame_fill: ColorRect
+var _flame_cap_lock: ColorRect
 var _flame_label: Label
 var _obol_label: Label
 var _wax_segments: Array[ColorRect] = []
@@ -58,6 +59,14 @@ func _build_ui() -> void:
 	_flame_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bar_bg.add_child(_flame_fill)
 
+	_flame_cap_lock = ColorRect.new()
+	_flame_cap_lock.position = Vector2(66.0, 0.0)
+	_flame_cap_lock.size = Vector2(33.0, 6.0)
+	_flame_cap_lock.color = Color("#4b3754", 0.85)
+	_flame_cap_lock.visible = false
+	_flame_cap_lock.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar_bg.add_child(_flame_cap_lock)
+
 	for notch_x: float in [33.0, 66.0]:
 		var notch: ColorRect = ColorRect.new()
 		notch.position = Vector2(notch_x, 0.0)
@@ -95,9 +104,12 @@ func _on_wax_changed(current: int, max_value: int) -> void:
 
 
 func _on_flame_changed(current: int, cap: int) -> void:
-	var ratio: float = clampf(float(current) / float(maxi(cap, 1)), 0.0, 1.0)
+	var max_bar: int = maxi(GameState.BASE_FLAME_CAP, cap)
+	var ratio: float = clampf(float(current) / float(maxi(max_bar, 1)), 0.0, 1.0)
 	_flame_fill.size.x = roundf(99.0 * ratio)
 	_flame_fill.color = Color("#ffc857") if current >= 33 else Color("#c4501f")
+	if _flame_cap_lock != null:
+		_flame_cap_lock.visible = cap < GameState.BASE_FLAME_CAP
 	_flame_label.text = "%d/%d" % [current, cap]
 
 

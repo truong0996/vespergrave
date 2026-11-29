@@ -58,14 +58,14 @@
 - **Done khi:** đánh 3 quái "đã tay"; pogo liên tục trên chuỗi gai được; mọi số liệu từ `.tres`. ✅ **G2 qua (2026-11-29):** user chơi thử `t_combat`, báo combat đã tay và duyệt tuning trọng lực + wall jump (D-038). M2 xong.
 
 ## M3 — Soulslike loop
-- [ ] Votive Altar: thắp, nghỉ (hồi Wax, respawn point, save, hồi quái)
-- [ ] Chết → Altar, mất Obol, sinh Guttered Remnant (đủ case hazard & phòng boss — 03 §6)
-- [ ] Flame cap 66 khi có Remnant
-- [ ] Persistence `persist_id` (tường vỡ, cần gạt, quái unique)
-- [ ] SaveSystem JSON `user://` (08 §4) + Continue/New Game + 3 slot
-- [ ] Obol rơi + hút về player
-- [ ] Unit test: save/load round-trip, logic Remnant
-- **Done khi:** chết → về Altar → chạy lại lấy Remnant → thoát game → vào lại đúng trạng thái.
+- [x] Votive Altar: thắp, nghỉ (hồi Wax, respawn point, save, hồi quái) — `src/world/votive_altar.gd` (`W`/`↑` thắp/nghỉ, không hồi Flame, hồi quái thường, giữ quái unique) (2026-11-29)
+- [x] Chết → Altar, mất Obol, sinh Guttered Remnant (đủ case hazard & phòng boss — 03 §6) — `src/world/guttered_remnant.gd` + `RoomManager.respawn_after_death()` (chết thường / hazard → safe point / tag `boss` → ngoài cửa boss; tối đa 1 Remnant) (2026-11-29)
+- [x] Flame cap 66 khi có Remnant — `GameState.effective_flame_cap()` + thanh `CombatHud` khóa đoạn `66..99` (2026-11-29)
+- [x] Persistence `persist_id` (tường vỡ, cần gạt, quái unique) — `BreakableWall` (`%`), `Lever`, `Gate`, `EnemyBase.is_unique` (`unique_*`), `EntityFactory`, `DebugTools` F7 reset flags phòng (2026-11-29)
+- [x] SaveSystem JSON `user://` (08 §4) + Continue/New Game + 3 slot — `SaveSystem` (`save_1..3.json`, `version=1` + `migrate`), `TitleMenu`, `PauseMenu` (Esc) (2026-11-29)
+- [x] Obol rơi + hút về player — `ObolDrop` hút trong bán kính `72 px` sau `0.3 s` (2026-11-29)
+- [x] Unit test: save/load round-trip, logic Remnant — `test_save_system.gd` (3) + `test_soulslike_loop.gd` (6) + 2 phòng test `t_soulslike` ↔ `t_soulslike_boss` (2026-11-29)
+- **Done khi:** chết → về Altar → chạy lại lấy Remnant → thoát game → vào lại đúng trạng thái. ⏳ **Chờ Gate G4 (user chơi thử M3)** — toàn bộ 174/174 test pass.
 
 ## M4 — Vertical slice (graybox)
 - [ ] 28 phòng R0+R1 (05 §5) bằng ASCII

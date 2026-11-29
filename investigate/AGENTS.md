@@ -20,11 +20,11 @@ Bạn (Codex / Gemini / Claude / agent khác) đang tiếp tục một dự án 
 - Khi trả lời user: tiếng Việt, ngắn gọn, nói rõ cái gì là đề xuất và cái gì đã chốt.
 
 ## 3. Trạng thái hiện tại (cập nhật mỗi phiên)
-- Phase: **M0, M1, M2 xong; M3 đang làm** — Godot 4.7.2 (lệnh `godot`, xem 08 §1); `game/` có Player FSM + ability di chuyển (Flicker/Hot Wax/Ash Wings) + Combat prototype (Pricket slash A/B, pogo, Parry/Clash, Hitstop, screenshake, flash trắng, hurt/i-frames, Flame, Remelt, Ember Shot, `EnemyBase` + Gutterling/Gloam Crow/Reliquary Pilgrim + `ParryTotem` test, `CombatHud`); debug F1/F2/F3/F4/F5/F9; 6 phòng test `rooms/test/` (gồm `t_combat`).
+- Phase: **M0, M1, M2 xong; M3 code xong, chờ Gate G4** — Godot 4.7.2 (lệnh `godot`, xem 08 §1); `game/` có Player FSM + ability di chuyển + Combat prototype + Soulslike loop (`VotiveAltar`, `GutteredRemnant` đủ 3 case + Flame cap 66, `SaveSystem` JSON 3 slot, `TitleMenu`/`PauseMenu`, `BreakableWall`/`Lever`/`Gate`/`unique_*` persistence, `ObolDrop` hút về player); debug F1/F2/F3/F4/F5/F7/F9; 8 phòng test `rooms/test/` (gồm `t_combat`, `t_soulslike`, `t_soulslike_boss`).
 - Đã chốt: **Godot 4.7.x (GDScript)**, **pixel art 640×360 do AI agent vẽ**, bối cảnh **Nến Gothic (Vespergrave / Taper)**, game **12–15h**, parry bằng chém đúng lúc, phím Z/X/C (D-034), tuning trọng lực/wall-jump G2 (D-038).
 - User đã cho phép code (phiên 5: Mẫu A "làm task tiếp theo" trong backlog).
 - **Ưu tiên tiết kiệm token** (D-020): đọc đúng phần cần, không viết lại cả file khi chỉ cần sửa vài dòng.
-- M2 **xong** (G2 qua 2026-11-29). Đang làm **M3 — Soulslike loop** (09). Mọi test mới thêm vào `game/tests/` và phải pass trước khi commit.
+- M3 **code & test xong** (174/174 pass), **chờ user chơi thử Gate G4**. Việc tiếp theo sau G4: **M4 — Vertical slice (graybox)** (09). Mọi test mới thêm vào `game/tests/` và phải pass trước khi commit.
 
 ## 4. Khi tạo art
 - **Bắt buộc** đọc `11-visual-design-language.md` và làm theo `12-ai-art-pipeline.md`. Mọi asset phải qua checklist chống AI slop (11 §11) và validator.

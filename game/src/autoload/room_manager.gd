@@ -39,6 +39,8 @@ var _fade_rate: float = 0.0 ## alpha per second
 ## Bumped by teardown(): transitions that were running at that moment stop at their next await.
 var _epoch: int = 0
 var _paths: Dictionary[String, String] = {}
+## When entering a `boss`-tagged room, records the non-boss door arrival outside so death places Remnant there (03 §6).
+var last_non_boss_entry: Dictionary = {}
 
 
 func _ready() -> void:
@@ -82,6 +84,7 @@ func teardown() -> void:
 	_camera = null
 	transitioning = false
 	touched_safe_points.clear()
+	last_non_boss_entry.clear()
 	_epoch += 1
 	_fading = false
 	_fade_rect.color.a = 0.0
@@ -132,6 +135,18 @@ func start(room_id: String, door_id: String = "") -> bool:
 	return true
 
 
+## Starts gameplay at the saved Votive Altar (`GameState.respawn`), or `fallback_room` when unset.
+func start_at_respawn(fallback_room: String = "t_soulslike") -> bool:
+	if _player == null:
+		return false
+	var target_room: String = str(GameState.respawn.get("room_id", ""))
+	var target_altar: String = str(GameState.respawn.get("altar_id", ""))
+	if target_room != "" and _load_room(target_room):
+		_place_player_at_altar_or_entry(target_altar)
+		return true
+	return start(fallback_room, "")
+
+
 ## Door transition (see header). Fire and forget; `room_entered` fires when the player is placed.
 func enter(room_id: String, door_id: String) -> void:
 	if transitioning or _player == null:
@@ -142,11 +157,19 @@ func enter(room_id: String, door_id: String) -> void:
 	Hitstop.clear()
 	transitioning = true
 	var epoch: int = _epoch
+	var prev_room_id: String = current_room.room_id if current_room != null else ""
+	var prev_is_boss: bool = current_room != null and current_room.has_tag("boss")
+	var prev_exit_pos: Vector2 = _find_exit_spawn_for(room_id, door_id)
 	_player.process_mode = Node.PROCESS_MODE_DISABLED
 	await _fade(1.0, tuning.fade_out_time)
 	if epoch != _epoch:
 		return
 	_load_room(room_id)
+	if current_room.has_tag("boss"):
+		if not prev_is_boss and prev_room_id != "":
+			last_non_boss_entry = {"room_id": prev_room_id, "x": prev_exit_pos.x, "y": prev_exit_pos.y}
+	else:
+		last_non_boss_entry.clear()
 	_place_player(door_id, true)
 	_player.process_mode = Node.PROCESS_MODE_INHERIT
 	room_entered.emit(current_room, door_id)
@@ -179,28 +202,76 @@ func respawn_player() -> void:
 		transitioning = false
 
 
-## Death respawn (M2 loop until Votive Altar arrives in M3): restore full Wax, clear Flame, reload room.
+## Death respawn (03 §6): lose Obols -> spawn Guttered Remnant (boss outside door / hazard safe point / death spot),
+## restore Wax & clear Flame (cap 66), respawn at rested Votive Altar (or current room entry if none).
 func respawn_after_death() -> void:
 	if transitioning or _player == null or current_room == null:
 		return
 	Hitstop.clear()
 	transitioning = true
 	var epoch: int = _epoch
-	var room_id: String = current_room.room_id
+	var death_room: Room = current_room
+	var rem_pos_info: Dictionary = _compute_remnant_location(death_room)
 	_player.process_mode = Node.PROCESS_MODE_DISABLED
 	await _fade(1.0, tuning.fade_out_time)
 	if epoch != _epoch:
 		return
+	GameState.deaths += 1
+	var lost_obol: int = GameState.obol
+	GameState.set_obol(0)
+	rem_pos_info["obol"] = lost_obol
 	GameState.session_kills.clear()
 	GameState.set_wax(GameState.wax_max)
 	GameState.set_flame(0)
-	_load_room(room_id)
-	_place_player("", false)
+	var target_room_id: String = str(GameState.respawn.get("room_id", ""))
+	var target_altar_id: String = str(GameState.respawn.get("altar_id", ""))
+	if target_room_id == "" or find_room_path(target_room_id) == "":
+		target_room_id = death_room.room_id
+		target_altar_id = ""
+	# Load room & move player to the Altar BEFORE spawning Remnant so an in-room death doesn't
+	# overlap and auto-collect the Remnant before teleport completes.
+	GameState.clear_remnant()
+	_load_room(target_room_id)
+	_place_player_at_altar_or_entry(target_altar_id)
+	GameState.set_remnant(rem_pos_info)
+	EntityFactory.spawn_remnant_if_needed(current_room)
+	if SaveSystem.has_save(GameState.active_slot):
+		SaveSystem.save_slot()
 	_player.process_mode = Node.PROCESS_MODE_INHERIT
 	room_entered.emit(current_room, "")
 	await _fade(0.0, tuning.fade_in_time)
 	if epoch == _epoch:
 		transitioning = false
+
+
+func _compute_remnant_location(death_room: Room) -> Dictionary:
+	if death_room.has_tag("boss") and not last_non_boss_entry.is_empty():
+		return last_non_boss_entry.duplicate()
+	var pos: Vector2 = _player.last_death_pos
+	if _player.last_death_was_hazard:
+		pos = respawn_position(pos)
+	return {"room_id": death_room.room_id, "x": pos.x, "y": pos.y}
+
+
+func _find_exit_spawn_for(next_room_id: String, next_door_id: String) -> Vector2:
+	if current_room == null:
+		return Vector2.ZERO
+	for door: Door in current_room.get_doors():
+		if door.target_room_id == next_room_id and door.target_door_id == next_door_id:
+			return current_room.to_global(door.spawn_position)
+	return entry_position
+
+
+func _place_player_at_altar_or_entry(altar_id: String) -> void:
+	if altar_id != "" and current_room != null:
+		for node: Node in current_room.get_children():
+			if node is VotiveAltar and (node as VotiveAltar).altar_id == altar_id:
+				var pos: Vector2 = (node as VotiveAltar).get_respawn_position()
+				entry_position = pos
+				_player.teleport(pos, false)
+				_camera.follow(_player, _room_bounds())
+				return
+	_place_player("", false)
 
 
 ## Nearest touched safe point to `from`, else the room entry point.
@@ -259,6 +330,7 @@ func _load_room(room_id: String) -> bool:
 	current_room = scene.instantiate() as Room
 	_world.add_child(current_room)
 	_world.move_child(current_room, 0) # below the player and the camera
+	GameState.mark_room_visited(room_id)
 	touched_safe_points.clear()
 	for door: Door in current_room.get_doors():
 		door.player_entered.connect(_on_door_entered)

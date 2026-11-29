@@ -34,6 +34,8 @@ var dash_cooldown_frames: int = 0
 var air_dash_used: bool = false
 var air_jump_used: bool = false
 var hurt_knockback_dir: float = -1.0
+var last_death_was_hazard: bool = false
+var last_death_pos: Vector2 = Vector2.ZERO
 var combat: PlayerCombat = null
 
 var _states: Dictionary[StringName, PlayerState] = {}
@@ -209,6 +211,8 @@ func take_damage(info: DamageInfo) -> bool:
 		Hitstop.freeze_combat(combat_tuning.player_hurt_hitstop, self, [info.source])
 	CameraRig.shake_current(get_tree(), combat_tuning.player_hurt_screenshake_intensity, combat_tuning.player_hurt_screenshake_duration)
 	if GameState.wax <= 0:
+		last_death_was_hazard = (info.kind == DamageInfo.Kind.HAZARD)
+		last_death_pos = global_position
 		_enter_state(&"dead")
 		return true
 	var away: float = signf(global_position.x - info.origin.x)
