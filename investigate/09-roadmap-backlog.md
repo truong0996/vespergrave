@@ -35,7 +35,7 @@
 - [x] `PlayerTuning` resource (`data/tuning/player_tuning.tres`) với toàn bộ số liệu 03 §2 — `src/player/player_tuning.gd` (+ `gravity_up()/jump_velocity()/gravity_fall()` suy ra), 6 test (2026-11-29)
 - [x] `InputManager`: Input Map + joypad, rebind-ready, `InputSnapshot` mỗi `_physics_process`; hỗ trợ `--input-script` — `src/autoload/input_manager.gd`, `src/input/{input_snapshot,input_script}.gd`, 16 test; mẫu `tests/scripts/walk_right.json` (2026-11-29, D-026)
 - [x] Player FSM: Idle/Run/Jump/Fall + coyote, buffer, jump cut, apex hang — `src/player/player.gd` + `states/*.gd` + `player.tscn`; 14 test chuyển động headless (2026-11-29, D-027). Chưa có placeholder hình ảnh, chưa có ability
-- [ ] Flicker, Hot Wax (wall cling/jump), Ash Wings (double jump/glide) — bật/tắt qua F4
+- [x] Flicker, Hot Wax (wall cling/jump), Ash Wings (double jump/glide) — bật/tắt qua F4 — `Ability` + `GameState.abilities` + `--grant=`; states `flicker`/`wall_slide`/`glide` (double & wall jump qua `Player.JumpKind`); F4 trong `DebugTools`; 26 test mới (2026-11-29, D-028). Chưa có luồng khí (updraft) cho glide — cần world object, làm cùng phòng R3
 - [ ] `CameraRig`: follow, look-ahead, deadzone, room clamp, look up/down
 - [ ] `ascii_room_importer.gd` headless → `.tscn` với TileMapLayer (tối thiểu `.` `#` `=` `^` `w` `L/R/U/D` `P` `S1`), ghi vào node `Generated`
 - [ ] 5 phòng test: phẳng, bậc, gap 5/7/9 tile, tường cao, gai + nước sâu (hazard respawn)

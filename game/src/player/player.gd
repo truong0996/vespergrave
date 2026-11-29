@@ -11,6 +11,9 @@ const TUNING_PATH: String = "res://data/tuning/player_tuning.tres"
 ## this guards against ping-pong bugs.
 const MAX_TRANSITIONS_PER_FRAME: int = 4
 
+## What the next `jump` state entry should do (set by the state that requests it, reset by Jump.enter).
+enum JumpKind { GROUND, AIR, WALL }
+
 @export var tuning: PlayerTuning
 
 ## +1 = facing right, -1 = facing left.
@@ -18,6 +21,15 @@ var facing: int = 1
 var state_name: StringName = &""
 var coyote_frames_left: int = 0
 var jump_buffer_frames_left: int = 0
+var jump_kind: JumpKind = JumpKind.GROUND
+## Side of the wall we cling to / jump away from: +1 = wall on the right, -1 = on the left.
+var wall_side: int = 0
+## While > 0 horizontal input is ignored (wall jump lock).
+var input_lock_frames: int = 0
+var dash_cooldown_frames: int = 0
+## One Flicker and one double jump per airborne period; refilled on the floor (dash also on a wall).
+var air_dash_used: bool = false
+var air_jump_used: bool = false
 
 var _states: Dictionary[StringName, PlayerState] = {}
 var _state: PlayerState = null
@@ -32,6 +44,9 @@ func _ready() -> void:
 		&"run": PlayerStateRun.new(self),
 		&"jump": PlayerStateJump.new(self),
 		&"fall": PlayerStateFall.new(self),
+		&"flicker": PlayerStateFlicker.new(self),
+		&"wall_slide": PlayerStateWallSlide.new(self),
+		&"glide": PlayerStateGlide.new(self),
 	}
 	_enter_state(&"fall")
 
@@ -60,6 +75,34 @@ func coyote_available() -> bool:
 	return coyote_frames_left > 0
 
 
+func has_ability(id: String) -> bool:
+	return GameState.has_ability(id)
+
+
+## Flicker (dash) may start: ability owned, button pressed, cooldown over, and an air charge left when airborne.
+func wants_dash() -> bool:
+	if not input().dash_pressed or not has_ability(Ability.DASH) or dash_cooldown_frames > 0:
+		return false
+	return is_on_floor() or not air_dash_used
+
+
+## Double jump may start on a fresh jump press in the air (coyote jumps are normal jumps, handled first).
+func wants_air_jump() -> bool:
+	return input().jump_pressed and has_ability(Ability.DOUBLE_JUMP) and not air_jump_used and not is_on_floor()
+
+
+func wants_glide() -> bool:
+	return input().jump_pressed and has_ability(Ability.GLIDE) and not is_on_floor()
+
+
+## Hot Wax: falling, touching a wall (not standing on the floor) and holding the stick towards it.
+func wall_slide_ready() -> bool:
+	if not has_ability(Ability.WALL_CLING) or is_on_floor() or not is_on_wall() or velocity.y < 0.0:
+		return false
+	var toward: float = -get_wall_normal().x
+	return toward != 0.0 and signf(input().move_x) == signf(toward)
+
+
 ## Called by the Jump state when a jump starts: the buffered press and coyote window are spent.
 func consume_jump() -> void:
 	jump_buffer_frames_left = 0
@@ -76,8 +119,11 @@ func gravity_for(vy: float) -> float:
 
 
 ## Horizontal acceleration towards the input direction (or friction when there is none).
-func move_horizontal(delta: float, on_ground: bool) -> void:
+func move_horizontal(delta: float, on_ground: bool, max_speed: float = -1.0) -> void:
+	if input_lock_frames > 0:
+		return # wall jump: keep the kick-off velocity
 	var move_x: float = input().move_x
+	var speed: float = tuning.run_speed if max_speed < 0.0 else max_speed
 	var accel: float = tuning.ground_accel if on_ground else tuning.air_accel
 	var decel: float = tuning.ground_decel if on_ground else tuning.air_decel
 	var rate: float = accel
@@ -85,7 +131,7 @@ func move_horizontal(delta: float, on_ground: bool) -> void:
 		rate = decel
 	elif velocity.x != 0.0 and signf(velocity.x) != signf(move_x):
 		rate = decel # turning around brakes first
-	velocity.x = move_toward(velocity.x, move_x * tuning.run_speed, rate * delta)
+	velocity.x = move_toward(velocity.x, move_x * speed, rate * delta)
 	if move_x != 0.0:
 		facing = 1 if move_x > 0.0 else -1
 
@@ -113,7 +159,11 @@ func _enter_state(next: StringName) -> void:
 
 func _update_timers() -> void:
 	var ticks: int = Engine.physics_ticks_per_second
+	dash_cooldown_frames = maxi(dash_cooldown_frames - 1, 0)
+	input_lock_frames = maxi(input_lock_frames - 1, 0)
 	if is_on_floor():
+		air_dash_used = false
+		air_jump_used = false
 		coyote_frames_left = roundi(tuning.coyote_time * ticks)
 	else:
 		coyote_frames_left = maxi(coyote_frames_left - 1, 0)

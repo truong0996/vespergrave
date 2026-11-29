@@ -17,7 +17,7 @@ godot --path game -- --input-script=res://tests/scripts/x.json --screenshot=user
 | Flag | Meaning | Status |
 |---|---|---|
 | `--room=<id>` `--door=<L/R/U/D>` | start in a room / at a door | parsed (`DebugTools`); applied once `RoomManager` exists |
-| `--grant=all` | grant all abilities | parsed; applied once `GameState` has abilities |
+| `--grant=all` / `--grant=dash,glide` | grant abilities (ids in `src/player/ability.gd`) | works (`GameState`); F4 in-game toggles all |
 | `--god` | invincible | parsed |
 | `--quit-after=<n>` | quit after n physics frames | works |
 | `--input-script=<path>` | scripted input (JSON, format in `src/input/input_script.gd`; sample `tests/scripts/walk_right.json`) | works (`InputManager`) |

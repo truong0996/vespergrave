@@ -129,3 +129,11 @@
 **Còn lại M1:** Flicker/Hot Wax/Ash Wings (bật/tắt F4), CameraRig, `ascii_room_importer.gd`, 5 phòng test, chuyển phòng qua cửa, debug F1/F3/F4/F9 → rồi Gate G2 (user chơi thử).
 **Việc tiếp theo:** ability movement + cơ chế bật/tắt qua F4 (cần `GameState.abilities`).
 **Blocker:** không.
+
+## 2026-11-29 (phiên 6) — Claude Code (claude-sonnet-5-5)
+**Đã làm (M1):** ability di chuyển Flicker / Hot Wax / Ash Wings. `Ability` (id), `GameState.abilities` (+ `--grant=`), F4 trong `DebugTools`; 3 state mới `flicker`, `wall_slide`, `glide`; double jump & wall jump đi qua state `jump` với `Player.JumpKind`. Quy tắc chi tiết ở D-028. Mọi số lấy từ `PlayerTuning`.
+**Test:** thêm 26 test (`test_player_abilities.gd` 21, `test_game_state_abilities.gd` 5) → tổng **63/63 pass** headless, không warning. Đo: ground dash ≈ 66 px (thiết kế ≈ 65).
+**Phát hiện khi test:** dash từ tường khi đang giữ hướng về tường ban đầu dash *vào* tường → sửa: luôn bật ra xa tường.
+**Chưa làm / lưu ý:** chưa chơi bằng mắt (chưa có phòng/camera → xem ở G2); luồng khí cho glide chờ world object; wall cling chưa có "wall coyote" (nhảy trễ sau khi rời tường) — thêm nếu playtest thấy khó.
+**Việc tiếp theo:** `CameraRig`.
+**Blocker:** không.

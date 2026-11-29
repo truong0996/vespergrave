@@ -2,7 +2,7 @@ extends Node
 ## Debug keys and command-line hooks (08 §7). Only active in debug builds.
 ## Command-line hooks are parsed here; other systems read the public fields below
 ## (e.g. RoomManager reads start_room/start_door, GameState reads grant) as they get implemented.
-## Debug keys (F1..F9) are added in later M1 tasks.
+## Debug keys: F4 = toggle all abilities (F1/F3/F9 come in later M1 tasks).
 
 var args: Dictionary = {}
 var start_room: String = ""
@@ -38,6 +38,23 @@ func apply_args(parsed: Dictionary) -> void:
 	quit_after_frames = CmdlineArgs.get_int(args, "quit_after", -1)
 	_frames = 0
 	set_physics_process(quit_after_frames >= 0)
+
+
+func _input(event: InputEvent) -> void:
+	if not OS.is_debug_build():
+		return
+	var key: InputEventKey = event as InputEventKey
+	if key != null and key.pressed and not key.echo and key.keycode == KEY_F4:
+		toggle_all_abilities()
+
+
+## F4 (08 §7): grant every ability, or take them all away if the player already has them all.
+func toggle_all_abilities() -> void:
+	if GameState.has_all_abilities():
+		GameState.clear_abilities()
+	else:
+		GameState.grant_all_abilities()
+	print("[DebugTools] abilities: ", GameState.abilities)
 
 
 func _physics_process(_delta: float) -> void:

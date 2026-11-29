@@ -6,6 +6,8 @@ extends PlayerState
 func physics_update(delta: float) -> StringName:
 	if not player.is_on_floor():
 		return &"fall"
+	if player.wants_dash():
+		return &"flicker"
 	if player.jump_buffered():
 		return &"jump"
 	if player.input().move_x == 0.0 and player.velocity.x == 0.0:
