@@ -90,12 +90,8 @@ static func _apply_reward(id: String) -> Array[String]:
 			GameState.set_flag("bell_shard_1", true)
 			return ["BELL SHARD I", "First shard of Vespergrave reclaimed"]
 	if id.begins_with("wax_shard"):
-		GameState.wax_shards += 1
-		if GameState.wax_shards % 4 == 0:
-			GameState.wax_max = mini(GameState.wax_max + 1, 9)
-			GameState.heal_wax(1)
-			EventBus.wax_changed.emit(GameState.wax, GameState.wax_max)
-			return ["WAX SHARD (%d/4)" % (GameState.wax_shards % 4 if GameState.wax_shards % 4 != 0 else 4), "+1 Max Wax!"]
+		if GameState.grant_wax_shard():
+			return ["WAX SHARD (4/4)", "+1 Max Wax!"]
 		return ["WAX SHARD (%d/4)" % (GameState.wax_shards % 4), "Collect 4 shards to increase Max Wax"]
 	if id.begins_with("beeswax_ring"):
 		GameState.inches = mini(GameState.inches + 1, 10)

@@ -18,3 +18,27 @@ NPC_GROUT_GREET_2,"If you like throwing fireballs, check the eastern cracked wal
 NPC_SCRIBE_NAME,Charcoal Scribe,Thầy Vẽ Than
 NPC_SCRIBE_GREET_1,"I draw maps with soot from candles that finally went out. Someone ought to remember the way.","Ta vẽ bản đồ bằng muội than từ những ngọn nến đã tắt. Phải có người nhớ lối đi chứ."
 NPC_SCRIBE_GREET_2,"Take my sketches of R0 and R1 — even a faint line saves you from dying twice.","Lấy bản phác R0 và R1 đi — vài nét than cũng cứu ngươi khỏi chết oan hai lần."
+UI_BUY,Buy,Mua
+UI_SOLD,Sold,Đã bán
+SHOP_SEXTON_TITLE,The Sexton — Goods,Người Giữ Nhà Nguyện — Đồ bán
+SHOP_ENGRAVER_TITLE,The Engraver — Sigils,Thợ Khắc — Ấn Khắc
+SHOP_SCRIBE_TITLE,Charcoal Scribe — Maps,Thầy Vẽ Than — Bản Đồ
+ITEM_WAX_SHARD_NAME,Wax Shard,Mảnh Sáp
+ITEM_WAX_SHARD_DESC,4 shards forge +1 Max Wax.,4 mảnh ghép thành +1 Sáp tối đa.
+ITEM_BEESWAX_RING_NAME,Beeswax Ring,Nhẫn Sáp Ong
+ITEM_BEESWAX_RING_DESC,+1 Inch capacity for engraving Sigils.,+1 Tấc để khắc thêm Ấn.
+ITEM_SIGIL_KINDLING_NAME,Sigil of Kindling (2 Inch),Ấn Mồi Lửa (2 Tấc)
+ITEM_SIGIL_KINDLING_DESC,+4 Flame gained per hit (11 -> 15).,+4 Lửa mỗi nhát chém trúng quái (11 -> 15).
+ITEM_SIGIL_QUICK_MELT_NAME,Sigil of Quick Melt (2 Inch),Ấn Chảy Nhanh (2 Tấc)
+ITEM_SIGIL_QUICK_MELT_DESC,Remelt heals 35% faster.,Nung Sáp hồi máu nhanh hơn 35%.
+ITEM_SIGIL_LONG_SPIKE_NAME,Sigil of the Long Spike (2 Inch),Ấn Gai Dài (2 Tấc)
+ITEM_SIGIL_LONG_SPIKE_DESC,Pricket slash reach +25%.,Tầm chém Pricket tăng +25%.
+ITEM_SIGIL_GRAVE_SEER_NAME,Sigil of the Grave-Seer (1 Inch),Ấn Mắt Mộ (1 Tấc)
+ITEM_SIGIL_GRAVE_SEER_DESC,Reveals hidden walls & cracked floors on the map.,Lộ tường giả & sàn nứt trên bản đồ.
+ITEM_MAP_R0_NAME,Map: Vesper Steps (R0),Bản Đồ: Bậc Vesper (R0)
+ITEM_MAP_R0_DESC,Full charcoal sketch of Lychgate & Vesper Steps.,Bản vẽ than vùng Lychgate & Bậc Vesper.
+ITEM_MAP_R1_NAME,Map: Weeping Necropolis (R1),Bản Đồ: Nghĩa Địa Khóc (R1)
+ITEM_MAP_R1_DESC,Full charcoal sketch of Weeping Necropolis.,Bản vẽ than vùng Nghĩa Địa Khóc.
+ITEM_MAP_PINS_NAME,Graphite Pins,Ghim Than Chì
+ITEM_MAP_PINS_DESC,Place custom markers anywhere on the map.,Đặt ghim đánh dấu tùy ý trên bản đồ.
+

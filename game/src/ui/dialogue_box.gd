@@ -109,6 +109,7 @@ func _on_shop_pressed() -> void:
 	var target_npc: String = _npc_id
 	close()
 	EventBus.shop_requested.emit(target_npc)
+	ShopMenu.get_or_create(self).open_shop(target_npc)
 
 
 func _build_ui() -> void:

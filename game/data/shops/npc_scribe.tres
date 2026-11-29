@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="ShopCatalog" format=3]
+
+[ext_resource type="Script" path="res://src/ui/shop_catalog.gd" id="1_cat"]
+[ext_resource type="Script" path="res://src/ui/shop_item_data.gd" id="2_item"]
+
+[sub_resource type="Resource" id="item_map_r0"]
+script = ExtResource("2_item")
+item_id = "shop_map_r0"
+title_key = "ITEM_MAP_R0_NAME"
+desc_key = "ITEM_MAP_R0_DESC"
+price = 60
+category = "map_region"
+target_id = "r0"
+
+[sub_resource type="Resource" id="item_map_r1"]
+script = ExtResource("2_item")
+item_id = "shop_map_r1"
+title_key = "ITEM_MAP_R1_NAME"
+desc_key = "ITEM_MAP_R1_DESC"
+price = 100
+category = "map_region"
+target_id = "r1"
+
+[sub_resource type="Resource" id="item_map_pins"]
+script = ExtResource("2_item")
+item_id = "shop_map_pins"
+title_key = "ITEM_MAP_PINS_NAME"
+desc_key = "ITEM_MAP_PINS_DESC"
+price = 80
+category = "flag"
+target_id = "pins_owned"
+
+[resource]
+script = ExtResource("1_cat")
+npc_id = "npc_scribe"
+title_key = "SHOP_SCRIBE_TITLE"
+items = Array[ExtResource("2_item")]([SubResource("item_map_r0"), SubResource("item_map_r1"), SubResource("item_map_pins")])

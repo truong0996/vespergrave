@@ -200,6 +200,39 @@ func add_obol(amount: int) -> void:
 	EventBus.obol_changed.emit(obol)
 
 
+func spend_obol(amount: int) -> bool:
+	if amount <= 0:
+		return true
+	if obol < amount:
+		return false
+	obol -= amount
+	EventBus.obol_changed.emit(obol)
+	return true
+
+
+## Adds 1 Wax Shard and upgrades `wax_max` (+1, up to 9) every 4 shards. Returns true if max upgraded.
+func grant_wax_shard() -> bool:
+	wax_shards += 1
+	if wax_shards % 4 == 0:
+		wax_max = mini(wax_max + 1, 9)
+		heal_wax(1)
+		EventBus.wax_changed.emit(wax, wax_max)
+		return true
+	return false
+
+
+func has_region_map(region_id: String) -> bool:
+	var owned: Array = map_data.get("regions_owned", [])
+	return owned.has(region_id)
+
+
+func grant_region_map(region_id: String) -> void:
+	var owned: Array = map_data.get("regions_owned", [])
+	if not owned.has(region_id):
+		owned.append(region_id)
+		map_data["regions_owned"] = owned
+
+
 func set_flag(persist_id: String, value: Variant = true) -> void:
 	if persist_id == "":
 		return

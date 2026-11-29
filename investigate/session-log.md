@@ -225,3 +225,5 @@
 **Việc tiếp theo:** M4 Task 8 — NPC + dialogue box (`Sexton`, `Grout`, `Charcoal Scribe`, `Engraver`) + string table EN/VN.
 **Đã làm (M4 Task 8 — NPC + DialogueBox + EN/VN):** `data/strings/strings.csv` (+ `.translation` đăng ký `project.godot`), `DialogueBox` (`src/ui/dialogue_box.gd`), `NpcActor` (`src/world/npc_actor.gd` spawn `npc_sexton`, `npc_engraver`, `npc_grout`, `npc_scribe` kèm cờ thoại + reactive `bell_shard_1` + nút Shop qua `EventBus.shop_requested`). `test_npc_and_dialogue.gd` **2/2 pass** (26 asserts), smoke test `r0_05` sạch. Quyết định **D-047**.
 **Việc tiếp theo:** M4 Task 9 — Shop (`Sigil`, bản đồ, `Wax Shard`).
+**Đã làm (M4 Task 9 — Shop):** `ShopItemData`, `ShopCatalog` (`data/shops/npc_{sexton,engraver,scribe}.tres`), `ShopMenu` (`src/ui/shop_menu.gd`) nối trực tiếp từ `DialogueBox`; bổ sung `GameState.{spend_obol,grant_wax_shard,has_region_map,grant_region_map}`, string EN/VN cho 8 món shop. `test_shop.gd` **1/1 pass** (31 asserts). Quyết định **D-048**.
+**Việc tiếp theo:** M4 Task 10 — Sigil: 4 cái, 3 Inch, menu khắc ở Altar.

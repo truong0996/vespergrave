@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ShopCatalog" format=3]
+
+[ext_resource type="Script" path="res://src/ui/shop_catalog.gd" id="1_cat"]
+[ext_resource type="Script" path="res://src/ui/shop_item_data.gd" id="2_item"]
+
+[sub_resource type="Resource" id="item_wax"]
+script = ExtResource("2_item")
+item_id = "shop_wax_shard_1"
+title_key = "ITEM_WAX_SHARD_NAME"
+desc_key = "ITEM_WAX_SHARD_DESC"
+price = 120
+category = "wax_shard"
+target_id = "wax_shard_shop_1"
+
+[resource]
+script = ExtResource("1_cat")
+npc_id = "npc_sexton"
+title_key = "SHOP_SEXTON_TITLE"
+items = Array[ExtResource("2_item")]([SubResource("item_wax")])

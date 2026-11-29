@@ -76,7 +76,7 @@
 - [x] Mưa (RainZone + mái che, Flame drain) + coffin lift — `src/world/{rain_zone,coffin_lift}.gd`, tự gắn theo tag `"rain"` & `EntityFactory`, `Gravewarden` P3 phối hợp `RainZone.drain_rate = 4.0`, `tests/unit/test_rain_and_coffin_lift.gd` (2/2 pass) (2026-11-29)
 - [x] Pickup: Flicker, Ignite (đốt Gloam Veil), Ember Shot (phòng bí mật) — `src/world/{pickup,gloam_veil}.gd`, `Ability.IGNITE`, `GameState.spells` khởi tạo rỗng mở qua `r1_11`, `Flicker` rớt sau `Snuffer #1`, `CombatHud` banner, `test_pickups_and_gloam_veil.gd` (3/3 pass) (2026-11-29)
 - [x] NPC + dialogue box (Sexton, Grout, Charcoal Scribe, Engraver); string table EN/VN — `data/strings/strings.csv` (EN/VN), `src/ui/dialogue_box.gd`, `src/world/npc_actor.gd`, `tests/unit/test_npc_and_dialogue.gd` (2/2 pass, 26 asserts) (2026-11-29)
-- [ ] Shop (Sigil, bản đồ, Wax Shard)
+- [x] Shop (Sigil, bản đồ, Wax Shard) — `ShopItemData`/`ShopCatalog` (`data/shops/npc_{sexton,engraver,scribe}.tres`), `ShopMenu`, tích hợp `DialogueBox`, `GameState.{spend_obol,grant_wax_shard,grant_region_map}`, `tests/unit/test_shop.gd` (1/1 pass, 31 asserts) (2026-11-29)
 - [ ] Sigil: 4 cái, 3 Inch, menu khắc ở Altar
 - [ ] Bản đồ: mua map R0/R1, phòng đã qua tự hiện, vị trí người chơi, pin
 - [ ] Funeral Barge (R1 ↔ hub)

@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="ShopCatalog" format=3]
+
+[ext_resource type="Script" path="res://src/ui/shop_catalog.gd" id="1_cat"]
+[ext_resource type="Script" path="res://src/ui/shop_item_data.gd" id="2_item"]
+
+[sub_resource type="Resource" id="item_kindling"]
+script = ExtResource("2_item")
+item_id = "shop_sigil_kindling"
+title_key = "ITEM_SIGIL_KINDLING_NAME"
+desc_key = "ITEM_SIGIL_KINDLING_DESC"
+price = 220
+category = "sigil"
+target_id = "sigil_kindling"
+
+[sub_resource type="Resource" id="item_quick_melt"]
+script = ExtResource("2_item")
+item_id = "shop_sigil_quick_melt"
+title_key = "ITEM_SIGIL_QUICK_MELT_NAME"
+desc_key = "ITEM_SIGIL_QUICK_MELT_DESC"
+price = 240
+category = "sigil"
+target_id = "sigil_quick_melt"
+
+[sub_resource type="Resource" id="item_long_spike"]
+script = ExtResource("2_item")
+item_id = "shop_sigil_long_spike"
+title_key = "ITEM_SIGIL_LONG_SPIKE_NAME"
+desc_key = "ITEM_SIGIL_LONG_SPIKE_DESC"
+price = 260
+category = "sigil"
+target_id = "sigil_long_spike"
+
+[sub_resource type="Resource" id="item_ring"]
+script = ExtResource("2_item")
+item_id = "shop_beeswax_ring"
+title_key = "ITEM_BEESWAX_RING_NAME"
+desc_key = "ITEM_BEESWAX_RING_DESC"
+price = 300
+category = "beeswax_ring"
+target_id = "beeswax_ring_shop"
+
+[resource]
+script = ExtResource("1_cat")
+npc_id = "npc_engraver"
+title_key = "SHOP_ENGRAVER_TITLE"
+items = Array[ExtResource("2_item")]([SubResource("item_kindling"), SubResource("item_quick_melt"), SubResource("item_long_spike"), SubResource("item_ring")])
