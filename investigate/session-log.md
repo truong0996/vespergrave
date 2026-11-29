@@ -242,3 +242,6 @@
 **Đã làm (M4-16 — Nâng cấp 28 phòng lên quy mô Hollow Knight):** Theo góp ý Gate G4 (phương án A), viết `game/tools/build_slice_rooms.py` sinh lại toàn bộ 28 phòng R0+R1 thành mega-room đa tầng (`116–160` cột × `34–54` hàng cho phòng khám phá, trung bình `112.4` tile, 14 phòng `>= 3` màn hình); mở rộng `AsciiRoom` token `E0..Ez`/`S0..Sz`, hỗ trợ `coffin_lift:<tiles>`, tối ưu `RainZone` theo viewport camera và check mái che không giới hạn chiều cao; nâng `MapLayout`/`MapOverlay` vẽ tỉ lệ `Rect2` thực + live sub-room dot cho Taper; mở rộng `ValidateMap` kiểm tra bước leo trục `U`. Kiểm tra: `validate_map.gd` `rooms=28 reachable=28 pickups=9 errors=0`, toàn bộ suite GUT **33/33 scripts, 208/208 tests, 2959 asserts pass**, smoke test 9 phòng lớn sạch. Quyết định **D-055**.
 **Việc tiếp theo:** **Gate G4 (M4)** — user chơi thử bản nâng cấp mega-rooms (`godot --path game`), duyệt chốt M4 để chuyển sang **M5 — Art bible & golden set**.
 **Blocker:** cần user (G4).
+**Kết thúc M4 (2026-11-29):** user xác nhận chốt kết thúc **M4 — Vertical slice (graybox)** (`G4 qua`), chuyển sang **M5 — Art bible & golden set** ở phiên mới.
+**Việc tiếp theo (phiên sau):** **M5 Task 1** — tạo `game/assets/palette/vesper32.json` (+ `.gpl`, `.hex`) theo `11 §4` và bảng ký hiệu `12 §3`.
+**Blocker:** không.

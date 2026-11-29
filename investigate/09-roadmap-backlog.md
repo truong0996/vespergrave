@@ -84,7 +84,7 @@
 - [x] `validate_map.gd`: không softlock, door hợp lệ — `src/tools/validate_map.gd` (`godot -s` + `test_validate_map.gd` pass: 28 phòng R0+R1, 9 pickup, `persist_id` duy nhất, trục dọc leo được, 0 lỗi) (2026-11-29)
 - [x] Menu: pause, settings (âm lượng, rebinding, screenshake), ngôn ngữ EN/VN — `SettingsConfig` (`user://settings.cfg`), `SettingsMenu` (Master/Music/SFX, Shake, EN/VI, rebind + reset mặc định), dịch `TitleMenu`/`PauseMenu`, `Main.default_room = "r0_01"`, `tests/unit/test_settings_and_menus.gd` (2/2 pass, 19 asserts) (2026-11-29)
 - [x] Nâng cấp quy mô 28 phòng R0+R1 lên cỡ Hollow Knight (`56–160` cột × `26–54` hàng, trung bình `112.4` tile, 14 mega-room ≥3 màn hình) + `MapOverlay` tỉ lệ thực + tracker vị trí Taper trong phòng + `RainZone` camera-relative — `tools/build_slice_rooms.py`, `validate_map.gd` (`errors=0`), toàn suite **33/33 script, 208/208 test, 2959 asserts pass** (2026-11-29)
-- **Done khi:** người chơi mới chơi hết slice trong 30–45 phút không cần hướng dẫn ngoài; không bug chặn tiến trình. **Đang chờ Gate G4 — user chơi thử bản nâng cấp R0+R1 rồi qua M5.**
+- **Done khi:** người chơi mới chơi hết slice trong 30–45 phút không cần hướng dẫn ngoài; không bug chặn tiến trình. ✅ **G4 qua (2026-11-29):** user chốt kết thúc M4, chuyển sang **M5 — Art bible & golden set**. M4 xong.
 
 ## M5 — Art bible & golden set
 - [ ] `game/assets/palette/vesper32.json` (+ `.gpl`, `.hex`) theo 11 §4 và bảng ký hiệu 12 §3
