@@ -1,0 +1,89 @@
+class_name RainZone
+extends Node2D
+## Persistent R1 rainfall & shelter check (03 §5, 05 §1):
+## Drains `drain_rate` Flame/s when Taper stands outside shelter (no roof tile above).
+## Draws lightweight falling rain streaks inside `area_bounds`.
+
+@export var drain_rate: float = 2.0
+@export var area_bounds: Rect2 = Rect2(0.0, 0.0, 640.0, 352.0)
+
+var player_sheltered: bool = false
+var _drain_accum: float = 0.0
+var _drops: Array[Vector2] = []
+var _drop_speeds: Array[float] = []
+
+
+func _ready() -> void:
+	z_index = 5
+	_init_drops()
+
+
+func _init_drops() -> void:
+	_drops.clear()
+	_drop_speeds.clear()
+	var count: int = clampi(int(area_bounds.size.x / 18.0), 20, 72)
+	for i: int in count:
+		var x: float = area_bounds.position.x + fmod(float(i) * 37.3 + 11.0, maxf(area_bounds.size.x, 16.0))
+		var y: float = area_bounds.position.y + fmod(float(i) * 59.7 + 7.0, maxf(area_bounds.size.y, 16.0))
+		_drops.append(Vector2(x, y))
+		_drop_speeds.append(240.0 + float(i % 4) * 35.0)
+
+
+func _physics_process(delta: float) -> void:
+	var p: Player = get_tree().get_first_node_in_group(&"player") as Player
+	if p == null:
+		return
+	if not area_bounds.has_point(to_local(p.global_position)):
+		return
+	player_sheltered = is_point_sheltered(get_world_2d(), p.global_position, _room_top_global())
+	if player_sheltered or drain_rate <= 0.0:
+		_drain_accum = 0.0
+		return
+	_drain_accum += drain_rate * delta
+	if _drain_accum >= 1.0:
+		var whole: int = int(_drain_accum)
+		_drain_accum -= float(whole)
+		GameState.lose_flame(whole)
+
+
+func _process(delta: float) -> void:
+	var top_y: float = area_bounds.position.y
+	var bot_y: float = area_bounds.end.y
+	var left_x: float = area_bounds.position.x
+	var right_x: float = area_bounds.end.x
+	for i: int in _drops.size():
+		var pos: Vector2 = _drops[i]
+		pos.x -= 28.0 * delta
+		pos.y += _drop_speeds[i] * delta
+		if pos.y > bot_y:
+			pos.y = top_y + fmod(pos.y - bot_y, 16.0)
+			pos.x = fmod(pos.x - left_x + 48.0, maxf(right_x - left_x, 16.0)) + left_x
+		if pos.x < left_x:
+			pos.x = right_x - 2.0
+		_drops[i] = pos
+	queue_redraw()
+
+
+func _draw() -> void:
+	var color: Color = Color("#7fa2c2", 0.42 if drain_rate <= 2.5 else 0.65)
+	for pos: Vector2 in _drops:
+		draw_line(pos, pos + Vector2(-3.0, 10.0), color, 1.0)
+
+
+func _room_top_global() -> float:
+	var room: Room = get_parent() as Room
+	if room != null:
+		return room.to_global(room.bounds.position).y
+	return to_global(area_bounds.position).y
+
+
+## Shared roof detection: downward ray starting 20 px below the outer room ceiling
+## detects both solid overhangs (#) and one-way shelter roofs (m/=) on LAYER_WORLD.
+static func is_point_sheltered(world_2d: World2D, world_pos: Vector2, room_top_y: float) -> bool:
+	var ray_top: Vector2 = Vector2(world_pos.x, maxf(world_pos.y - 160.0, room_top_y + 20.0))
+	var ray_bottom: Vector2 = Vector2(world_pos.x, world_pos.y - 8.0)
+	if ray_bottom.y <= ray_top.y:
+		return false
+	var query: PhysicsRayQueryParameters2D = PhysicsRayQueryParameters2D.create(ray_top, ray_bottom, CombatLayers.LAYER_WORLD)
+	var hit: Dictionary = world_2d.direct_space_state.intersect_ray(query)
+	return not hit.is_empty()

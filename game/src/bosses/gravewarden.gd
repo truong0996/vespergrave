@@ -396,9 +396,22 @@ func _execute_open_the_graves() -> void:
 	_rain_accum = 0.0
 	_puddle_cooldown = 1.5
 	_wave_cooldown = 10.0
+	var rain_zone: RainZone = _find_rain_zone()
+	if rain_zone != null:
+		rain_zone.drain_rate = 4.0
 	_spawn_grave_gutterlings()
 	CameraRig.shake_current(get_tree(), 4.0, 0.25)
 	_enter_idle(18)
+
+
+func _find_rain_zone() -> RainZone:
+	var room: Room = get_parent() as Room
+	if room == null:
+		return null
+	for child: Node in room.get_children():
+		if child is RainZone:
+			return child as RainZone
+	return null
 
 
 func _spawn_grave_gutterlings() -> void:
@@ -439,8 +452,11 @@ func _step_p3_hazards(delta: float) -> void:
 			pud.set_meta("ttl", ttl)
 
 	var p: Player = _find_player()
-	if p != null and not _is_player_sheltered(p):
-		_rain_accum += 4.0 * delta # P3 heavy rain drains Flame -4/s outdoors (06 §5.2)
+	var rain_zone: RainZone = _find_rain_zone()
+	if rain_zone != null:
+		rain_zone.drain_rate = 4.0
+	elif p != null and not _is_player_sheltered(p):
+		_rain_accum += 4.0 * delta # Fallback if tested without RainZone (06 §5.2)
 		if _rain_accum >= 1.0:
 			var whole: int = int(_rain_accum)
 			_rain_accum -= float(whole)
@@ -461,14 +477,8 @@ func _step_p3_hazards(delta: float) -> void:
 
 func _is_player_sheltered(p: Player) -> bool:
 	var room: Room = get_parent() as Room
-	var top_limit: float = room.bounds.position.y + 24.0 if room != null else p.global_position.y - 160.0
-	var ray_top: Vector2 = Vector2(p.global_position.x, maxf(p.global_position.y - 140.0, top_limit))
-	var ray_bottom: Vector2 = Vector2(p.global_position.x, p.global_position.y - 8.0)
-	if ray_bottom.y <= ray_top.y:
-		return false
-	var query: PhysicsRayQueryParameters2D = PhysicsRayQueryParameters2D.create(ray_top, ray_bottom, CombatLayers.LAYER_WORLD)
-	var hit: Dictionary = get_world_2d().direct_space_state.intersect_ray(query)
-	return not hit.is_empty()
+	var top_y: float = room.to_global(room.bounds.position).y if room != null else p.global_position.y - 160.0
+	return RainZone.is_point_sheltered(get_world_2d(), p.global_position, top_y)
 
 
 func _spawn_gloam_puddle() -> void:

@@ -36,6 +36,13 @@ static func spawn_into_room(room: Room, marker: Marker2D) -> void:
 		room.add_child(lever)
 		return
 
+	if entity_type == "coffin_lift":
+		var lift: CoffinLift = CoffinLift.new()
+		lift.name = marker.name
+		lift.position = marker.position - Vector2(0.0, 6.0)
+		room.add_child(lift)
+		return
+
 	if entity_type.begins_with("gate:"):
 		var flag_ref: String = _resolve_gate_flag(room, entity_type.trim_prefix("gate:"))
 		if GameState.has_flag(flag_ref):
@@ -79,6 +86,18 @@ static func spawn_remnant_if_needed(room: Room) -> void:
 	rem.obol_amount = int(GameState.remnant.get("obol", 0))
 	rem.position = Vector2(float(GameState.remnant.get("x", 0.0)), float(GameState.remnant.get("y", 0.0)))
 	room.add_child(rem)
+
+
+static func setup_room_mechanics(room: Room) -> void:
+	if room.has_tag("rain"):
+		for child: Node in room.get_children():
+			if child is RainZone:
+				return
+		var rain: RainZone = RainZone.new()
+		rain.name = "RainZone"
+		rain.area_bounds = room.bounds if room.bounds.size != Vector2.ZERO else Rect2(0.0, 0.0, 640.0, 352.0)
+		rain.drain_rate = 2.0
+		room.add_child(rain)
 
 
 static func _resolve_gate_flag(room: Room, ref: String) -> String:

@@ -25,6 +25,7 @@ func _spawn_entities() -> void:
 			var marker: Marker2D = child as Marker2D
 			if marker != null and marker.has_meta(&"entity_type"):
 				factory.call("spawn_into_room", self, marker)
+	factory.call("setup_room_mechanics", self)
 	factory.call("spawn_remnant_if_needed", self)
 
 
