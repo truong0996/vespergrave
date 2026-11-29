@@ -2,7 +2,8 @@ extends Node
 ## Debug keys and command-line hooks (08 §7). Only active in debug builds.
 ## Command-line hooks are parsed here; other systems read the public fields below
 ## (e.g. RoomManager reads start_room/start_door, GameState reads grant) as they get implemented.
-## Debug keys: F4 = toggle all abilities (F1/F3/F9 come in later M1 tasks).
+## Debug keys: F1 = overlay (state + hitboxes), F3 = teleport menu, F4 = toggle all abilities, F9 = tuning panel.
+## F3/F9 pause the tree while open (their layers run in PROCESS_MODE_ALWAYS).
 
 var args: Dictionary = {}
 var start_room: String = ""
@@ -15,9 +16,13 @@ var screenshot_path: String = ""
 var quit_after_frames: int = -1
 
 var _frames: int = 0
+var _overlay: DebugOverlay = null
+var _teleport_menu: TeleportMenu = null
+var _tuning_panel: TuningPanel = null
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS # F3/F9 must still close their (pausing) windows
 	set_physics_process(false)
 	if not OS.is_debug_build():
 		return
@@ -44,8 +49,47 @@ func _input(event: InputEvent) -> void:
 	if not OS.is_debug_build():
 		return
 	var key: InputEventKey = event as InputEventKey
-	if key != null and key.pressed and not key.echo and key.keycode == KEY_F4:
-		toggle_all_abilities()
+	if key == null or not key.pressed or key.echo:
+		return
+	match key.keycode:
+		KEY_F1:
+			toggle_overlay()
+		KEY_F3:
+			_get_teleport_menu().toggle()
+		KEY_F4:
+			toggle_all_abilities()
+		KEY_F9:
+			_get_tuning_panel().toggle()
+
+
+## F1 (08 §7): player state text + outlines of the player body, hazards and doors.
+func toggle_overlay() -> bool:
+	if _overlay == null:
+		_overlay = DebugOverlay.new()
+		add_child(_overlay)
+		return true
+	_overlay.queue_free()
+	_overlay = null
+	return false
+
+
+func _get_teleport_menu() -> TeleportMenu:
+	if _teleport_menu == null:
+		_teleport_menu = TeleportMenu.new()
+		add_child(_teleport_menu)
+	return _teleport_menu
+
+
+func _get_tuning_panel() -> TuningPanel:
+	if _tuning_panel == null:
+		_tuning_panel = TuningPanel.new()
+		add_child(_tuning_panel)
+		_tuning_panel.set_resources({
+			"player": load(PlayerTuning.PATH) as Resource,
+			"camera": load(CameraRig.TUNING_PATH) as Resource,
+			"room": load(RoomTuning.PATH) as Resource,
+		})
+	return _tuning_panel
 
 
 ## F4 (08 §7): grant every ability, or take them all away if the player already has them all.

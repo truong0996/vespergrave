@@ -163,3 +163,9 @@
 **Chưa làm / lưu ý:** chưa chơi bằng mắt (cần user ở G2); chưa có damage khi chạm hazard (M2); cửa U/D đã có logic nhưng 5 phòng test chỉ có L/R; chưa có preload phòng kề (`load_threaded_request`) — phòng nhỏ nên chưa cần.
 **Việc tiếp theo:** debug F1/F3/F9, rồi dừng chờ G2.
 **Blocker:** không.
+
+## 2026-11-29 (phiên 6, tiếp 5) — Claude Code (claude-sonnet-5-5)
+**Đã làm (M1):** debug F1 (overlay state + viền hitbox/hazard/cửa), F3 (menu teleport phòng/cửa, pause), F9 (panel chỉnh tuning runtime, Save/Revert `.tres`) trong `src/debug/` + `DebugTools`; `RoomManager.list_room_ids/list_door_ids`. 10 test mới (`test_debug_panels.gd`) → tổng **139/139 pass**; chạy thử `main.tscn` headless sạch.
+**Chưa làm / lưu ý:** phần hiển thị (overlay, menu, panel) chưa nhìn bằng mắt — chỉ test logic; lệnh `godot` chỉ chạy được qua PowerShell (Bash không có trong PATH). F2 god mode / F5–F7 chưa làm (08 §7, backlog).
+**Việc tiếp theo:** **Gate G2** — user chơi thử M1.
+**Blocker:** cần user (G2).

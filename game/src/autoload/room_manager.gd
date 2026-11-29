@@ -95,6 +95,29 @@ func rescan_rooms() -> void:
 	_paths.clear()
 
 
+## All known room ids, sorted.
+func list_room_ids() -> PackedStringArray:
+	if _paths.is_empty():
+		_scan_rooms()
+	var ids: PackedStringArray = PackedStringArray(_paths.keys())
+	ids.sort()
+	return ids
+
+
+## Door ids (L/R/U/D) of a room, read from its scene without entering it.
+func list_door_ids(room_id: String) -> PackedStringArray:
+	var out: PackedStringArray = PackedStringArray()
+	var path: String = find_room_path(room_id)
+	var scene: PackedScene = load(path) as PackedScene if path != "" else null
+	if scene == null:
+		return out
+	var room: Room = scene.instantiate() as Room
+	for door: Door in room.get_doors():
+		out.append(door.door_id)
+	room.free()
+	return out
+
+
 ## Loads a room without fading and puts the player at door `door_id` or, when empty, at the room's `P` spawn.
 func start(room_id: String, door_id: String = "") -> bool:
 	if _player == null or not _load_room(room_id):

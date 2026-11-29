@@ -23,6 +23,16 @@ godot --path game -- --input-script=res://tests/scripts/x.json --screenshot=user
 | `--input-script=<path>` | scripted input (JSON, format in `src/input/input_script.gd`; sample `tests/scripts/walk_right.json`) | works (`InputManager`) |
 | `--screenshot=<path>` | viewport capture after N frames | parsed; not implemented yet |
 
+## Debug keys (debug builds only; 08 §7)
+| Key | Does |
+|---|---|
+| F1 | overlay: player state/pos/velocity/room/abilities + outlines of the player body (cyan), hazards (red), doors (green) |
+| F3 | teleport menu (pauses): Up/Down + Enter, or double click, picks a room spawn / door; Esc or F3 closes |
+| F4 | grant all abilities / take them all away |
+| F9 | tuning panel (pauses): live-edit Player/Camera/Room tuning numbers; per-resource **Save** writes the `.tres`, **Revert** reloads it; Esc or F9 closes |
+
+Code in `src/debug/`; keys are handled by `src/autoload/debug_tools.gd`.
+
 Parsing lives in `src/tools/cmdline_args.gd`; `src/autoload/debug_tools.gd` stores the result.
 
 ## Run tests (GUT 9.7.1, headless)
