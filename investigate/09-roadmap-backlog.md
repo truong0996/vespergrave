@@ -1,0 +1,117 @@
+# 09 — Roadmap & Backlog `[ĐỀ XUẤT]`
+
+> Nguyên tắc: **graybox trước, art sau** ; art chỉ sản xuất hàng loạt sau khi golden set được duyệt. Ưu tiên **tiết kiệm token** (12 §8).
+> Mỗi milestone kết thúc bằng bản chơi được + playtest + cập nhật session-log. Đánh `[x]` khi xong.
+
+## Tổng quan
+| M | Tên | Mục tiêu | Ước lượng* |
+|---|---|---|---|
+| M0 | Setup | Cài Godot 4.7, tạo project, cấu trúc thư mục, test headless chạy được, debug khung | 1–3 ngày |
+| M1 | Movement prototype | Di chuyển "đã tay" trong 5 phòng test graybox | 1–2 tuần |
+| M2 | Combat prototype | Chém, pogo, hit/hurt, 3 quái, Flame, Remelt, Ember Shot | 1–2 tuần |
+| M3 | Soulslike loop | Altar, chết/Remnant, save/load, persistence, Obol, chuyển phòng | 1–2 tuần |
+| M4 | Vertical slice (graybox) | R0 + R1 (28 phòng), 2 boss + Snuffer #1, Flicker, Ignite, map, shop, 4 Sigil, HUD, menu, mưa | 3–5 tuần |
+| M5 | Art bible & golden set | Tool art (`.pxt`, quantize, validate), palette Vesper 32, golden set (12 §2) → user duyệt | 1–2 tuần |
+| M6 | Slice art & audio | Art R0+R1 theo pipeline, Taper đủ animation, 8 quái, 2 boss, nhạc, SFX | 2–4 tuần |
+| M7 | Playtest, polish, export | 5+ người chơi thử; export Windows/Linux; Steam Deck | 2 tuần |
+| M8+ | Production | R2 → R10 (9 vùng), mỗi vùng 1 milestone (graybox → art) | ~2–4 tuần/vùng |
+\* Thô, cho solo part-time + AI agents; cập nhật sau M1.
+
+---
+
+## M0 — Setup
+- [x] Cài Godot 4.7.2-stable (08 §1), lệnh `godot`; `godot --version` → `4.7.2.stable.official.ed1daf0bf` (2026-11-29)
+- [ ] Tạo project `game/` theo cấu trúc 08 §2; project settings theo 08 §3.1 (1920×1080, canvas_items, keep, Linear, 60 ticks, physics interpolation)
+- [ ] Input Map theo 03 §10 (keyboard + joypad)
+- [ ] Collision layers đặt tên theo 08 §3.3
+- [ ] Autoload rỗng: `GameState`, `EventBus`, `RoomManager`, `SaveSystem`, `InputManager`, `Hitstop`, `DebugTools`
+- [ ] Cài GUT hoặc gdUnit4; 1 test mẫu chạy headless
+- [ ] Đọc `OS.get_cmdline_user_args()` khung (`--room`, `--grant`, `--god`, `--quit-after`)
+- [ ] `git init` + `.gitignore` cho Godot (`.godot/`, `*.import` giữ lại? → theo template chính thức: bỏ `.godot/`)
+- [ ] `game/README.md`: lệnh chạy game, chạy test, chạy importer
+- **Done khi:** `godot --headless --path game --quit` không lỗi; test mẫu pass headless; mở game thấy màn hình 1920×1080 scale đúng khi đổi kích thước cửa sổ.
+
+## M1 — Movement prototype
+- [ ] `PlayerTuning` resource (`data/tuning/player_tuning.tres`) với toàn bộ số liệu 03 §2
+- [ ] `InputManager`: Input Map + joypad, rebind-ready, `InputSnapshot` mỗi `_physics_process`; hỗ trợ `--input-script`
+- [ ] Player FSM: Idle/Run/Jump/Fall + coyote, buffer, jump cut, apex hang
+- [ ] Flicker, Hot Wax (wall cling/jump), Ash Wings (double jump/glide) — bật/tắt qua F4
+- [ ] `CameraRig`: follow, look-ahead, deadzone, room clamp, look up/down
+- [ ] `ascii_room_importer.gd` headless → `.tscn` với TileMapLayer (tối thiểu `.` `#` `=` `^` `w` `L/R/U/D` `P` `S1`), ghi vào node `Generated`
+- [ ] 5 phòng test: phẳng, bậc, gap 5/7/9 tile, tường cao, gai + nước sâu (hazard respawn)
+- [ ] Chuyển phòng qua cửa cạnh, fade, giữ vận tốc
+- [ ] Debug F1/F3/F4/F9
+- [ ] Unit test: nhảy cao ≈ 216 px (±10), nhảy xa ≈ 276 px (±15) với tuning mặc định
+- [ ] Placeholder Taper: `ColorRect`/`Polygon2D` trắng ngà 36×78 + ngọn lửa cam (chỉ hướng)
+- **Done khi:** số liệu đúng; không kẹt góc; user chơi thử và đồng ý "cảm giác ổn".
+
+## M2 — Combat prototype
+- [ ] Hitbox/Hurtbox (`Area2D`) + collision layers, `DamageInfo`, `attack_id`
+- [ ] Chém ngang/lên/xuống, luân phiên A/B, buffer, recoil, **pogo** reset dash/double jump
+- [ ] Hitstop, screenshake, flash trắng
+- [ ] Player hurt: knockback, i-frames, nhấp nháy
+- [ ] Flame (+11/hit), Remelt (giữ 0.85 s; bị đánh → hủy & mất 33)
+- [ ] Ember Shot
+- [ ] `enemy_base.gd` + Gutterling, Gloam Crow, Reliquary Pilgrim
+- [ ] **Parry bằng chém đúng lúc** (03 §3.2): cờ `parryable`, cửa sổ 6 f, Perfect Parry/Clash, đánh bật đạn, lóe ấm/khói tím telegraph
+- [ ] HUD tạm: Wax + Flame + Obol
+- **Done khi:** đánh 3 quái "đã tay"; pogo liên tục trên chuỗi gai được; mọi số liệu từ `.tres`.
+
+## M3 — Soulslike loop
+- [ ] Votive Altar: thắp, nghỉ (hồi Wax, respawn point, save, hồi quái)
+- [ ] Chết → Altar, mất Obol, sinh Guttered Remnant (đủ case hazard & phòng boss — 03 §6)
+- [ ] Flame cap 66 khi có Remnant
+- [ ] Persistence `persist_id` (tường vỡ, cần gạt, quái unique)
+- [ ] SaveSystem JSON `user://` (08 §4) + Continue/New Game + 3 slot
+- [ ] Obol rơi + hút về player
+- [ ] Unit test: save/load round-trip, logic Remnant
+- **Done khi:** chết → về Altar → chạy lại lấy Remnant → thoát game → vào lại đúng trạng thái.
+
+## M4 — Vertical slice (graybox)
+- [ ] 28 phòng R0+R1 (05 §5) bằng ASCII
+- [ ] Quái: Weeping Statue, Coffin Crawler, Censer Bearer, Gloam Rats, Lychgate Guard
+- [ ] Boss framework (arena lock, phase, stagger, HP bar, intro) + **Lychgate Sentinel** (06 §5.1)
+- [ ] **Snuffer #1** (mini)
+- [ ] **Gravewarden** (06 §5.2)
+- [ ] Mưa (RainZone + mái che, Flame drain) + coffin lift
+- [ ] Pickup: Flicker, Ignite (đốt Gloam Veil), Ember Shot (phòng bí mật)
+- [ ] NPC + dialogue box (Sexton, Grout, Charcoal Scribe, Engraver); string table EN/VN
+- [ ] Shop (Sigil, bản đồ, Wax Shard)
+- [ ] Sigil: 4 cái, 3 Inch, menu khắc ở Altar
+- [ ] Bản đồ: mua map R0/R1, phòng đã qua tự hiện, vị trí người chơi, pin
+- [ ] Funeral Barge (R1 ↔ hub)
+- [ ] Tường giả, 2 Wax Shard, 1 Beeswax Ring
+- [ ] `validate_map.gd`: không softlock, door hợp lệ
+- [ ] Menu: pause, settings (âm lượng, rebinding, screenshake), ngôn ngữ EN/VN
+- **Done khi:** người chơi mới chơi hết slice trong 30–45 phút không cần hướng dẫn ngoài; không bug chặn tiến trình.
+
+## M5 — Art bible & golden set
+- [ ] `game/assets/palette/vesper32.json` (+ `.gpl`, `.hex`) theo 11 §4 và bảng ký hiệu 12 §3
+- [ ] `game/tools/art/`: `pxt2png.py`, `png2pxt.py` (quantize OKLab, không dither), `validate_art.py` (12 §5), `contact_sheet.py`, `gradient_map.py`
+- [ ] Chọn công cụ sinh ảnh (Q20); tạo `_prompts/_style_preamble.md`
+- [ ] Golden set (12 §2): Taper idle/run/attack, Gutterling, Lychgate Guard, tileset R1, 1 phòng R1 đầy đủ, HUD, 10 glyph font, 4 icon
+- [ ] Đưa golden set vào game, chụp màn hình bằng `--screenshot`
+- [ ] User duyệt → lưu `investigate/golden-set.png`, chỉnh 11 nếu cần (decision-log)
+- **Done khi:** user duyệt golden set; mọi asset golden pass `validate_art.py`.
+
+## M6 — Slice art & audio
+- [ ] Taper đủ animation (07 §3)
+- [ ] Tileset + parallax R0, R1 (value study → gradient map, 12 §4)
+- [ ] 8 quái + Sentinel + Gravewarden + Snuffer
+- [ ] UI: HUD, menu, bản đồ than chì, font bitmap đủ dấu tiếng Việt
+- [ ] Nhạc: hub, R1, boss; SFX (07 §5.2)
+
+## M7 — Playtest & polish
+- [ ] Playtest 5+ người: chỗ chết nhiều, chỗ lạc, thời gian từng đoạn
+- [ ] Chỉnh độ khó, vị trí Altar, runback
+- [ ] Game-feel checklist (03 §11)
+- [ ] Export Windows + Linux; thử Steam Deck
+
+## Backlog (chưa xếp lịch)
+- Smoke Flicker, Glass Lantern, Censer Chain (+ swing), Comet
+- Vùng tối + Sconce + Ossuary Hound (light-hunter AI)
+- Pricket upgrade (Foundry Smith)
+- Accessibility: assist mode (Q7), giảm flash, colorblind check
+- Steam qua GodotSteam (achievements, cloud save)
+- Input replay regression tests
+- Speedrun timer

@@ -1,0 +1,73 @@
+# Session Log
+
+> Mỗi phiên làm việc (bất kể agent nào) → append 1 entry ở **cuối file** theo mẫu:
+>
+> ```
+> ## YYYY-MM-DD — <Agent/Model>
+> **Mục tiêu phiên:** ...
+> **Đã làm:** ...
+> **File thay đổi:** ...
+> **Quyết định mới:** D-xxx ... (nếu có)
+> **Việc tiếp theo:** ...
+> **Blocker / câu hỏi cho user:** ...
+> ```
+
+---
+
+## 2026-11-29 — Claude Code (claude-opus-5-5)
+**Mục tiêu phiên:** User muốn làm game metroidvania side-scrolling hơi soulslike (cảm hứng Hollow Knight), cùng thiết kế, lưu đầy đủ để chuyển sang agent khác.
+
+**Đã làm:**
+1. Tạo `investigate/` với bộ design doc đầy đủ (01–10 + decision-log, session-log, glossary, AGENTS.md; CLAUDE.md/GEMINI.md trỏ về AGENTS.md).
+2. Bản nháp đầu dùng bối cảnh dân gian Việt ("Đèn Tàn"), pixel art, Godot → hỏi user:
+   - Engine: user chọn **TypeScript + Phaser** → sau đó **đổi sang Godot** (D-013).
+   - Art: user chọn **vẽ tay HD** (không phải pixel art).
+   - Bối cảnh: user **không muốn chủ đề Việt Nam** → đưa 4 phương án, user chọn **Nến Gothic**.
+3. Viết lại toàn bộ docs theo bối cảnh mới: thành phố **Vespergrave**, nhân vật **Taper** (cây nến), tài nguyên **Flame**, máu **Wax**, tiền **Obol**, checkpoint **Votive Altar**, charm **Sigil** (dung lượng = Inch), 8 vùng, 4 Warden, rival The Snuffer, 3 ending (chủ đề: nhớ khác níu giữ).
+4. Đổi đơn vị tuning sang 1080p (collision tile 48 px; mọi số = ×3 so với bản pixel 640×360).
+5. Viết lại 08 cho Godot 4.7.2 (bản stable mới nhất, kiểm tra qua GitHub releases), gồm command-line hooks (`--room`, `--grant`, `--input-script`, `--screenshot`) để agent test tự động.
+
+**File thay đổi:** tất cả file trong `investigate/`.
+
+**Quyết định mới:** D-001→D-003, D-005, D-006, D-013 CHỐT; D-004 bị thay bởi D-013; D-007→D-012, D-014 ĐỀ XUẤT.
+
+**Việc tiếp theo:**
+1. User review 01–07, trả lời Q4, Q5, Q6, Q9, Q16 (🟠).
+2. Bắt đầu **M0**: cài Godot 4.7.2-stable (máy chưa có Godot), tạo `F:\temp\my-stuff\game\`.
+
+**Blocker / câu hỏi cho user:** Q9 (quỹ thời gian/mục tiêu) và Q16 (nguồn art vẽ tay) ảnh hưởng lớn tới scope.
+
+## 2026-11-29 (phiên 2) — Claude Code (claude-opus-5-5)
+**Mục tiêu phiên:** Ghi nhận câu trả lời Q4–Q6, Q9, Q16; xây dựng ngôn ngữ thiết kế hình ảnh chung, không "AI slop". **Chưa code.**
+
+**Đã làm:**
+1. Ghi nhận: parry bằng chém đúng lúc (D-018); chạm Remnant để lấy lại tiền (D-009); Flame = tầm nhìn chỉ trong phòng tối (D-007); game 12–15h, ưu tiên tiết kiệm token (D-016, D-020); AI agent vẽ art (D-017); đổi art từ vẽ tay HD → **pixel art 640×360** (D-015).
+2. Viết lại `03` theo đơn vị 640×360 + thêm cơ chế parry chi tiết (§3.2). Đổi đơn vị trong `05`, `06`, `08`; đánh dấu đòn ✔/✖ parry được trong `06`.
+3. Mở rộng nội dung cho 12–15h: thêm R8 Sunken Archive, R9 Undercroft Canals, R10 Ashen Orangery, ability A9 Bell Resonance, 3 boss mới, quest NPC, Sigil parry; nhịp tiến trình mới ở `04` §7.
+4. Tạo **`11-visual-design-language.md`** (art bible) và **`12-ai-art-pipeline.md`** (quy trình AI vẽ art). Viết lại `07`. Cập nhật roadmap (M5 = art bible & golden set).
+5. Nghiên cứu tham khảo: Pinterest không đọc được (cần đăng nhập/JS) → dùng bài deep dive art direction của Dead Cells & Bloodless, tranh khắc Doré, minh họa Harry Clarke, PixelLab MCP. Đã ghi từ khóa Pinterest để user tự tìm & thả ảnh vào `investigate/moodboard/`.
+
+**File thay đổi:** 01, 03, 04, 05, 06, 07, 08, 09, 10, 11 (mới), 12 (mới), README, AGENTS, decision-log, glossary.
+
+**Quyết định mới:** D-015 → D-020; D-005 bị thay bởi D-015; D-007, D-009 chuyển CHỐT.
+
+**Việc tiếp theo:**
+1. User duyệt hướng art bible (Q22) và chọn công cụ sinh ảnh (Q20).
+2. Khi user cho phép code: M0 (cài Godot 4.7.2, tạo `game/`).
+
+**Blocker / câu hỏi cho user:** Q20, Q22.
+
+## 2026-11-29 (phiên 3) — Claude Code (claude-opus-5-5)
+**Đã làm:** User duyệt art bible (Q22 → D-019 CHỐT) và chọn công cụ art hybrid, ưu tiên miễn phí (Q20 → D-021). Cài **Godot 4.7.2** qua winget; tạo shim `godot` / `godot-editor` trong `%LOCALAPPDATA%\Microsoft\WinGet\Links` vì winget không tạo được alias khi không có admin. Đã kiểm tra `godot --version` chạy được.
+**File thay đổi:** 08, 09, 10, 12, AGENTS, decision-log.
+**Việc tiếp theo:** M0 — tạo project `F:\temp\my-stuff\game\` (chờ user cho phép bắt đầu code).
+**Blocker:** không.
+
+## 2026-11-29 (phiên 4) — Claude Code (claude-opus-5-5)
+**Đã làm:**
+- Viết `WORKFLOW.md`: câu lệnh mẫu mở phiên, giao thức mỗi phiên, các Gate human-in-the-loop.
+- Tạo thư mục gốc dự án **`F:\temp\my-stuff\vespergrave\`**; copy `investigate/` vào đó (bản copy đã kiểm tra giống hệt). Thư mục cũ `F:\temp\my-stuff\investigate\` **chưa xóa được** (đang bị process khác giữ, lệnh xóa bị chặn) → user tự xóa. **Bản trong `vespergrave/` là bản chính.**
+- Thêm `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` ở thư mục gốc (trỏ về `investigate/AGENTS.md`), `.gitignore` cho Godot, `git init` (chưa commit).
+**Việc tiếp theo:** M0 — tạo project `F:\temp\my-stuff\vespergrave\game\` (chờ user cho phép bắt đầu code).
+**Blocker:** không.
+

@@ -1,0 +1,38 @@
+# AGENTS.md — Hướng dẫn cho AI agent tiếp quản
+
+Bạn (Codex / Gemini / Claude / agent khác) đang tiếp tục một dự án **thiết kế + phát triển game metroidvania 2D soulslike-lite**. User giao tiếp bằng **tiếng Việt**.
+
+## 1. Đọc gì trước
+0. `WORKFLOW.md` §3–§4 — **giao thức mỗi phiên** và các Gate cần user duyệt (bắt buộc làm theo).
+1. `README.md` — tổng quan + mục lục.
+2. `session-log.md` — **phiên gần nhất** đang làm dở cái gì.
+3. `10-open-questions.md` — câu hỏi nào đã được trả lời / còn mở.
+4. `decision-log.md` — những gì đã CHỐT (không được tự ý đổi).
+5. Các file 01–09 theo nhu cầu của task.
+
+## 2. Quy tắc bắt buộc
+- **Nguyên bản:** Game lấy cảm hứng *thể loại* (Hollow Knight, Dark Souls...). TUYỆT ĐỐI không dùng tên, nhân vật, cốt truyện, art, nhạc, layout level, hay tên kỹ năng của game có sẵn. Nếu một ý tưởng quá giống một game cụ thể, hãy đổi nó và ghi chú lý do.
+- **Không tự đổi quyết định `[CHỐT]`.** Muốn đổi → hỏi user, rồi ghi vào `decision-log.md`.
+- **Mọi quyết định mới** (dù nhỏ) → thêm entry vào `decision-log.md` (ID tăng dần `D-0xx`).
+- **Cuối mỗi phiên** → append một entry vào `session-log.md`: ngày, agent/model, đã làm gì, file đã đổi, việc tiếp theo, blocker.
+- **Số liệu tuning** (tốc độ, damage, thời gian...) lấy từ `03-core-mechanics.md`. Khi code, đặt trong file config/data (Resource `.tres` hoặc JSON), **không hardcode** trong logic.
+- **Code bằng tiếng Anh**; text hiển thị cho người chơi đi qua string table (VN + EN). Map tên VN ↔ EN ở `glossary.md`; thêm thuật ngữ mới vào đó.
+- Khi trả lời user: tiếng Việt, ngắn gọn, nói rõ cái gì là đề xuất và cái gì đã chốt.
+
+## 3. Trạng thái hiện tại (cập nhật mỗi phiên)
+- Phase: **Design xong phần lớn**; Godot 4.7.2 **đã cài** (lệnh `godot`, xem 08 §1); chưa có code.
+- Đã chốt: **Godot 4.7.x (GDScript)**, **pixel art 640×360 do AI agent vẽ**, bối cảnh **Nến Gothic (Vespergrave / Taper)**, game **12–15h**, parry bằng chém đúng lúc.
+- User **chưa muốn code** — chỉ làm design cho tới khi user nói bắt đầu.
+- **Ưu tiên tiết kiệm token** (D-020): đọc đúng phần cần, không viết lại cả file khi chỉ cần sửa vài dòng.
+- Việc tiếp theo: user duyệt art bible (Q22), chọn công cụ sinh ảnh (Q20); sau đó **M0** khi user cho phép code.
+
+## 4. Khi tạo art
+- **Bắt buộc** đọc `11-visual-design-language.md` và làm theo `12-ai-art-pipeline.md`. Mọi asset phải qua checklist chống AI slop (11 §11) và validator.
+
+## 5. Khi bắt đầu code
+- **Thư mục gốc dự án:** `F:\temp\my-stuff\vespergrave\` (git repo). Docs ở `investigate/`, code ở `game/`. Luôn mở agent ở thư mục gốc này.
+- **Godot 4.7.x, GDScript static typing.** Không dùng API Godot 3. Với API mới (TileMapLayer, physics interpolation...), kiểm tra docs đúng version.
+- Làm theo kiến trúc trong `08-tech-architecture.md` (FSM player, hitbox/hurtbox, room-based scenes, GameState flags, save JSON, command-line hooks cho test).
+- Ưu tiên **debug tools** sớm (hiện hitbox, god mode, teleport phòng, cấp ability) — giúp agent sau test nhanh.
+- Graybox phòng bằng **ASCII room format** (xem 08) trước khi làm art.
+- Mỗi task trong backlog có acceptance criteria — đánh dấu `[x]` khi xong và ghi vào session-log.
