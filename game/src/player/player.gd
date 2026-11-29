@@ -1,0 +1,129 @@
+class_name Player
+extends CharacterBody2D
+## Player body + locomotion FSM (08 §3.2). States live in src/player/states/ (one file each).
+## All numbers come from `tuning` (data/tuning/player_tuning.tres); input comes only from InputManager.snapshot.
+## The node origin is the centre of the collision box.
+
+signal state_changed(previous: StringName, current: StringName)
+
+const TUNING_PATH: String = "res://data/tuning/player_tuning.tres"
+## A state may hand over to another within the same physics frame (so input is never delayed);
+## this guards against ping-pong bugs.
+const MAX_TRANSITIONS_PER_FRAME: int = 4
+
+@export var tuning: PlayerTuning
+
+## +1 = facing right, -1 = facing left.
+var facing: int = 1
+var state_name: StringName = &""
+var coyote_frames_left: int = 0
+var jump_buffer_frames_left: int = 0
+
+var _states: Dictionary[StringName, PlayerState] = {}
+var _state: PlayerState = null
+
+
+func _ready() -> void:
+	if tuning == null:
+		tuning = load(TUNING_PATH) as PlayerTuning
+	_apply_body_size()
+	_states = {
+		&"idle": PlayerStateIdle.new(self),
+		&"run": PlayerStateRun.new(self),
+		&"jump": PlayerStateJump.new(self),
+		&"fall": PlayerStateFall.new(self),
+	}
+	_enter_state(&"fall")
+
+
+func _physics_process(delta: float) -> void:
+	_update_timers()
+	for _i: int in MAX_TRANSITIONS_PER_FRAME:
+		var next: StringName = _state.physics_update(delta)
+		if next == &"":
+			return
+		_enter_state(next)
+	push_warning("Player: too many state transitions in one frame (now %s)" % state_name)
+
+
+func input() -> InputSnapshot:
+	return InputManager.snapshot
+
+
+func jump_buffered() -> bool:
+	return jump_buffer_frames_left > 0
+
+
+func coyote_available() -> bool:
+	return coyote_frames_left > 0
+
+
+## Called by the Jump state when a jump starts: the buffered press and coyote window are spent.
+func consume_jump() -> void:
+	jump_buffer_frames_left = 0
+	coyote_frames_left = 0
+
+
+## Gravity for the current vertical velocity: rising uses gravity_up, otherwise gravity_fall;
+## near the apex (|vy| < threshold) it is reduced for a short "hang".
+func gravity_for(vy: float) -> float:
+	var g: float = tuning.gravity_up() if vy < 0.0 else tuning.gravity_fall()
+	if absf(vy) < tuning.apex_hang_threshold:
+		g *= tuning.apex_hang_gravity_multiplier
+	return g
+
+
+## Horizontal acceleration towards the input direction (or friction when there is none).
+func move_horizontal(delta: float, on_ground: bool) -> void:
+	var move_x: float = input().move_x
+	var accel: float = tuning.ground_accel if on_ground else tuning.air_accel
+	var decel: float = tuning.ground_decel if on_ground else tuning.air_decel
+	var rate: float = accel
+	if move_x == 0.0:
+		rate = decel
+	elif velocity.x != 0.0 and signf(velocity.x) != signf(move_x):
+		rate = decel # turning around brakes first
+	velocity.x = move_toward(velocity.x, move_x * tuning.run_speed, rate * delta)
+	if move_x != 0.0:
+		facing = 1 if move_x > 0.0 else -1
+
+
+## Applies gravity and moves the body. Uses trapezoidal integration (average of start/end vy)
+## so jump height matches the analytic h = v^2 / (2g) instead of drifting ~3 px low per jump.
+func integrate(delta: float) -> void:
+	var old_vy: float = velocity.y
+	var new_vy: float = minf(old_vy + gravity_for(old_vy) * delta, tuning.max_fall_speed)
+	velocity.y = (old_vy + new_vy) * 0.5
+	move_and_slide()
+	if not is_on_floor() and not is_on_ceiling():
+		velocity.y = new_vy
+
+
+func _enter_state(next: StringName) -> void:
+	var previous: StringName = state_name
+	if _state != null:
+		_state.exit()
+	state_name = next
+	_state = _states[next]
+	_state.enter(previous)
+	state_changed.emit(previous, next)
+
+
+func _update_timers() -> void:
+	var ticks: int = Engine.physics_ticks_per_second
+	if is_on_floor():
+		coyote_frames_left = roundi(tuning.coyote_time * ticks)
+	else:
+		coyote_frames_left = maxi(coyote_frames_left - 1, 0)
+	jump_buffer_frames_left = maxi(jump_buffer_frames_left - 1, 0)
+	if input().jump_pressed:
+		jump_buffer_frames_left = roundi(tuning.jump_buffer_time * ticks)
+
+
+func _apply_body_size() -> void:
+	var shape_node: CollisionShape2D = get_node_or_null("CollisionShape2D") as CollisionShape2D
+	if shape_node == null:
+		return
+	var rect: RectangleShape2D = RectangleShape2D.new()
+	rect.size = tuning.collision_size
+	shape_node.shape = rect

@@ -118,3 +118,7 @@
 **Đã làm (M1):** `PlayerTuning` (+`.tres`, 6 test); `InputSnapshot`/`InputScript`/`InputManager` + `--input-script` (16 test); sửa số liệu lỗi thời ở 09 (nhảy 72/92 px, D-025). Tổng 22 test GUT pass headless; chạy `--input-script` end-to-end OK.
 **File:** `game/src/player/player_tuning.gd`, `game/data/tuning/player_tuning.tres`, `game/src/input/*`, `game/src/autoload/input_manager.gd`, `project.godot` (DebugTools lên đầu autoload), `game/tests/**`, 09, decision-log (D-025, D-026), README.
 **Việc tiếp theo:** Player FSM Idle/Run/Jump/Fall + coyote/buffer/jump cut/apex hang.
+
+## 2026-11-29 (phiên 5, tiếp 4) — Claude Code (claude-sonnet-5-5)
+**Đã làm (M1):** Player FSM Idle/Run/Jump/Fall (`player.gd`, `states/*`, `player.tscn`) + 14 test chuyển động headless (sàn thật, điều khiển bằng InputScript). Đo: nhảy tối đa 72.33 px, nhảy ngắn 17.2 px, nhảy xa khi chạy 98.0 px (thiết kế ≈92, trong dung sai ±8 nhưng gần mép — nguyên nhân apex hang; chỉnh khi playtest nếu thấy "lơ lửng"). Tổng 36 test pass.
+**Việc tiếp theo:** placeholder Taper (hình), rồi ability movement (Flicker/Hot Wax/Ash Wings) + cơ chế bật/tắt qua F4.
