@@ -10,9 +10,13 @@ extends StaticBody2D
 var _hurtbox: Hurtbox
 var _health: Health
 var _hint_timer: float = 0.0
+var _draft_phase: float = 0.0
+var _broken: bool = false
 
 
 func _process(delta: float) -> void:
+	_draft_phase += delta * 3.0
+	queue_redraw()
 	if not GameState.has_sigil("sigil_grave_seer"):
 		return
 	var p: Player = get_tree().get_first_node_in_group(&"player") as Player
@@ -22,6 +26,14 @@ func _process(delta: float) -> void:
 	if _hint_timer <= 0.0:
 		_hint_timer = 1.2
 		CameraRig.shake_current(get_tree(), 1.0, 0.12) # Subtle Grave-Seer rumble near hidden walls (04 §3)
+
+
+func _draw() -> void:
+	# Subtle draft tell lines leaking through cracks so hidden walls are never un-hinted (05 §4.5).
+	var sway: float = sin(_draft_phase) * 2.5
+	var c: Color = Color("#d8cbb8", 0.45)
+	draw_line(Vector2(-7.0, -3.0), Vector2(-12.0 + sway, -4.0), c, 1.0)
+	draw_line(Vector2(7.0, 2.0), Vector2(12.0 - sway, 1.0), c, 1.0)
 
 
 func _ready() -> void:
@@ -77,6 +89,16 @@ func _on_hit(info: DamageInfo, _hb: Hitbox) -> void:
 
 
 func _on_broken() -> void:
+	if _broken:
+		return
+	_broken = true
 	if persist_id != "":
 		GameState.set_flag(persist_id, true)
+	var container: Node = get_parent()
+	if container != null:
+		for sibling: Node in container.get_children():
+			var other: BreakableWall = sibling as BreakableWall
+			if other != null and other != self and not other._broken:
+				if global_position.distance_to(other.global_position) <= 22.0:
+					other._on_broken()
 	queue_free()

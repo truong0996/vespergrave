@@ -233,3 +233,5 @@
 **Việc tiếp theo:** M4 Task 12 — Funeral Barge (`R1 <-> hub`).
 **Đã làm (M4 Task 12 — Funeral Barge):** `FuneralBarge` (`src/world/funeral_barge.gd`), đặt `E3=funeral_barge` ở `r0_05`, `RoomManager.travel_to_barge()`, khóa bến hub tới khi thắp ở `r1_12` rồi đi nhanh 2 chiều `r1_12 <-> r0_05`. `test_funeral_barge.gd` **1/1 pass** (15 asserts), `test_slice_rooms.gd` **3/3 pass**. Quyết định **D-051**.
 **Việc tiếp theo:** M4 Task 13 — Tường giả, 2 Wax Shard, 1 Beeswax Ring.
+**Đã làm (M4 Task 13 — Tường giả, Wax Shard, Beeswax Ring):** `BreakableWall` thêm gợi ý gió lùa (`_draw`) + tự vỡ dây chuyền các ô `%` kề nhau; xác nhận & test đủ 2 Wax Shard (`r0_04`, `r1_16`), 1 Beeswax Ring (`r1_09`). `test_secrets_and_upgrades.gd` **2/2 pass** (20 asserts), `test_soulslike_loop.gd` pass. Quyết định **D-052**.
+**Việc tiếp theo:** M4 Task 14 — `validate_map.gd`: không softlock, door hợp lệ.
