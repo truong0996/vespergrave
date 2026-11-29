@@ -1,0 +1,23 @@
+# asset: r0_tile_oneway
+# size: 64x16
+# palette: vesper32
+# type: tile
+# tags: tile, r0
+# frames: 1
+--- frame 0 ---
+0888888888888888888888888888888888888888888888800888888888888880
+0cccccccccccccccccccccccccccccccccccccccccccccc00cccccccccccccc0
+0cwwwccccwwccwccccwwwccccwwccwccccwwwccccwwccwc00cwwwccccwwccwc0
+0cccccbbccccccbcccccccbbccccccbcccccccbbccccccb00cccccbbccccccb0
+0bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb00bbbbbbbbbbbbbb0
+0000000000000000000000000000000000000000000000000000000000000000
+.bbbbbb0................m...............0bbbbbb..bbbbbb00bbbbbb.
+.bbbb0..................m.................0bbbb..bbbb0....0bbbb.
+.bbb0......................................0bbb..bbb0......0bbb.
+.bb0........................................0bb..bb0........0bb.
+.00..........................................00..00..........00.
+................................................................
+................................................................
+................................................................
+................................................................
+................................................................

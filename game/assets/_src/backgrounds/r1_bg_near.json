@@ -1,0 +1,15 @@
+{
+ "colors": [
+  "N0",
+  "N1",
+  "N2",
+  "N3",
+  "S0",
+  "S1"
+ ],
+ "dither": "none",
+ "tags": [
+  "parallax_layer",
+  "r1"
+ ]
+}

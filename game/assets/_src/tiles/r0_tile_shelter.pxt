@@ -1,0 +1,23 @@
+# asset: r0_tile_shelter
+# size: 64x16
+# palette: vesper32
+# type: tile
+# tags: tile, r0
+# frames: 1
+--- frame 0 ---
+..88888888888888888888888888888888888888888888....888888888888..
+.8cccmmc0ccccccc0ccccmmc0ccccccc0ccccmmc0ccccc8..8cccmmc0ccccc8.
+wccccccc0ccccccc0ccccccc0ccccccc0ccccccc0ccccccwwccccccc0ccccccw
+wbb0bbbb0bb0bbbb0bb0bbbb0bb0bbbb0bb0bbbb0bb0bbbwwbb0bbbb0bb0bbbw
+wccc0ccccccc0mcccccc0ccccccc0mcccccc0ccccccc0mcwwccc0ccccccc0mcw
+wccc0ccccccc0ccccccc0ccccccc0ccccccc0ccccccc0ccwwccc0ccccccc0ccw
+wbbb0bb0bbbb0bb0bbbb0bb0bbbb0bb0bbbb0bb0bbbb0bbwwbbb0bb0bbbb0bbw
+wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
+wbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbwwbbbbbbbbbbbbbbw
+0000000000000000000000000000000000000000000000000000000000000000
+0b............................................b00b............b0
+.0............................................0..0............0.
+................................................................
+................................................................
+................................................................
+................................................................

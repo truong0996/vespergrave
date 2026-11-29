@@ -341,6 +341,9 @@ def _iter_targets(inputs: list[str]) -> list[Path]:
                     continue
                 if child.name.startswith("contact_sheet"):
                     continue
+                if child.suffix.lower() == ".png" and "_src" in child.resolve().parts:
+                    continue  # grayscale value studies (12 §4); their gradient-mapped output is validated
+
                 files.append(child)
         else:
             files.append(p)

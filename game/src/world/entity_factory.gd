@@ -156,7 +156,7 @@ static func spawn_remnant_if_needed(room: Room) -> void:
 
 
 static func setup_room_mechanics(room: Room) -> void:
-	R1GoldenArt.apply_to_room(room)
+	RegionArt.apply_to_room(room)
 	if room.has_tag("rain"):
 		for child: Node in room.get_children():
 			if child is RainZone:

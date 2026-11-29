@@ -321,3 +321,13 @@
 **Kiểm tra:** `validate_art game/assets/_src` **47/47**; `tests/art` **19/19** (mới `test_taper_anims.py` 6); `build_assets --check` OK; GUT **39/39 scripts, 249/249 tests, 5302 asserts pass** (mới `test_taper_animator.gd` 10; 25 orphan có từ trước); screenshot `--input_script` ở `r1_02` (chạy, chém, nhảy) — lửa đúng đầu bấc.
 **Việc tiếp theo:** user xem contact sheet / chơi thử (G3/G2 nhẹ cho animation), rồi **M6 Task 2** — tileset + parallax R0, R1 (12 §4).
 **Blocker:** không.
+
+## Phiên tiếp — 2026-11-30 (Claude Code `claude-opus-5-5` — M6 Task 2: tileset + parallax R0, R1)
+**Đã làm:**
+- Pipeline nền (12 §4): value study grayscale `game/assets/_src/backgrounds/*.png` + sidecar `.json` (ramp ≤6 màu, dither) → `build_assets.py` gradient-map → `game/assets/backgrounds/` (có `--check`); `validate_art` bỏ qua PNG value study trong `_src`. Prompt record `_prompts/{r0,r1}_bg_*.md`.
+- 6 lớp nền: R1 far (trời + trăng lưỡi liềm + skyline lăng mái nhọn), mid (**hàng vòm nhọn** + tượng khóc trùm đầu + tường nghĩa trang, gạch bóng tay), near (hàng rào, bia nghiêng, bách chết); R0 far (trời u ám, đồi + thủy tùng, nhà nguyện xa), mid (2 cổng lychgate mái ngói, tường rêu + lan can sắt), near (bia + **sương thấp** dither alpha Bayer). Lặp ngang liền mạch (bước họa tiết chia hết 640).
+- Tile R0: 4 `.pxt` `game/assets/_src/tiles/` → `game/assets/tiles/` (đá hộc + rêu, xà gỗ có giằng, mái ngói gỗ, mũi giáo hàng rào + nước), cùng layout atlas với tile Golden R1. Dựng 1 lần bằng `tools/art/legacy/bootstrap_region_art.py` — từ giờ sửa tay nguồn.
+- Code: `R1GoldenArt` → `RegionArt` (`src/world/region_art.gd`): bảng `REGIONS` (r0, r1), `Parallax2D` (`z_index -100`, lặp 640, neo mặt đất nền theo đáy phòng), tileset cache theo vùng. Quyết định **D-069**; backlog: thêm biến thể tile, nền interior theo tag, hạt sương; xóa mục `ParallaxBackground`.
+**Kiểm tra:** `build_assets --check` OK; `validate_art _src backgrounds tiles` **61/61**; `tests/art` **26/26** (mới `test_region_art.py` 7: layout atlas, mép sáng, ≤6 màu/lớp, ≤16 màu/màn, lặp liền mạch, sidecar không ramp F/G); GUT **40/40 scripts, 253/253 tests, 5394 asserts pass** (mới `test_region_art.gd` 4; 25 orphan có từ trước); screenshot `r0_05`, `r1_02`, `r1_04` ở `game/assets/backgrounds/screenshots/`.
+**Việc tiếp theo:** user duyệt **G3** (`game/assets/backgrounds/contact_sheet_region_art.png`: R0 mới | R1 mới | R1 Golden cũ + tile 4×), rồi **M6 Task 3** — 8 quái + Sentinel + Gravewarden + Snuffer.
+**Blocker:** không (G3 chờ user).

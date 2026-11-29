@@ -106,7 +106,7 @@
 
 ## M6 — Slice art & audio
 - [x] Taper đủ animation (07 §2) — 28 strip `assets/taper/` + `anims.json`, `TaperAnimator`, lửa bám bấc, overlay parry (D-068); `test_taper_animator.gd` 10 test, `tests/art/test_taper_anims.py` 6 test. Chờ user xem `contact_sheet_taper.png` / chơi thử
-- [ ] Tileset + parallax R0, R1 (value study → gradient map, 12 §4)
+- [x] Tileset + parallax R0, R1 (value study → gradient map, 12 §4) — 4 tile `.pxt` R0 (`assets/_src/tiles/`, cùng layout atlas R1), 6 value study `assets/_src/backgrounds/*.png` + sidecar `.json` → `build_assets.py` → `assets/backgrounds/`; R1 vẽ lại vòm nhọn; `RegionArt` (`Parallax2D`, neo đáy phòng) thay `R1GoldenArt` (D-069); `test_region_art.gd` 4, `tests/art/test_region_art.py` 7. **Chờ G3:** `assets/backgrounds/contact_sheet_region_art.png` + `screenshots/`
 - [ ] 8 quái + Sentinel + Gravewarden + Snuffer
 - [ ] UI: HUD, menu, bản đồ than chì, font bitmap đủ dấu tiếng Việt
 - [ ] Nhạc: hub, R1, boss; SFX (07 §5.2)
@@ -122,12 +122,14 @@
 - Mega-room nhiều khoảng trống (vd `r1_04` 34/51 hàng trống) — rút gọn / thêm nội dung
 - Telegraph đòn quái (Censer...) chỉ nháy 6 frame cuối — kéo dài theo 03 §4
 - Map R0 chỉ bán ở R1 — thêm người bán map R0 hoặc cho sẵn
-- `ParallaxBackground` (deprecated) → `Parallax2D` (làm trong M6)
 - Taper: `grapple_throw/_pull/swing`, `swim`, `comet_charge/comet` (07 §2) — vẽ khi làm ability tương ứng (D-068)
 - Ngọn lửa Taper biểu cảm (11 §8): cỡ theo Flame, nghiêng theo vận tốc, bùng khi parry, run khi bị đánh — hiện mới bám đầu bấc
 - VFX thay programmer art: `SlashVisual`/`ParrySpark` (Polygon2D) → art chém cỡ đúng hitbox (07 §4)
 - Export (M7): thêm `assets/taper/anims.json` vào include filter (đọc bằng `FileAccess`, không phải resource)
-- Golden art còn là programmer art (`taper_run` thực chất 4 pose, vòm tròn thay vì nhọn, outline chọn lọc lỗi, Sconce chưa có `PointLight2D`) — sửa tay trên `.pxt` ở M6
+- Golden art còn là programmer art (`taper_run` thực chất 4 pose, outline chọn lọc lỗi, Sconce chưa có `PointLight2D`) — sửa tay trên `.pxt` ở M6 (vòm nhọn nền R1 đã sửa ở M6-2)
+- Tile R0/R1 lặp nhịp 16 px dễ thấy trên tường lớn — thêm biến thể (rêu, đá vỡ, hốc) + chọn ngẫu nhiên theo hash ô
+- Nền parallax theo phòng: phòng trong nhà (`r0_01` Sexton's Chapel, hầm) vẫn dùng nền ngoài trời của vùng — cần bộ nền "interior" + chọn theo tag phòng
+- R0 "sương thấp" mới là lớp nền tĩnh — thêm hạt sương trôi (như `RainZone`) nếu cần
 - Chưa có playtest người chơi mới (Done của M4); G2 cho Gravewarden, Flicker, Ignite chưa làm
 - Smoke Flicker, Glass Lantern, Censer Chain (+ swing), Comet
 - Vùng tối + Sconce + Ossuary Hound (light-hunter AI)

@@ -1,70 +1,118 @@
-class_name R1GoldenArt
+class_name RegionArt
 extends RefCounted
-## Runtime visual upgrade for Region 1 rooms using the M5 Golden Set (parallax + 28 R1 tiles).
-## Keeps GrayboxTileSet/RoomBuilder intact so graybox tests stay unaffected.
+## Runtime art for R0/R1 rooms (M6-2): 3 parallax layers (`Parallax2D`) + visual-only autotiled tile layer.
+## Keeps GrayboxTileSet/RoomBuilder (collision) intact so graybox tests stay unaffected.
+## Both regions share one atlas layout (stone 4x4, one-way/hazards/shelter 4x1), so one rule set autotiles both.
 
 const TILE: int = 16
-static var _r1_tileset: TileSet = null
+const SCREEN: Vector2 = Vector2(640.0, 360.0)
+const PARALLAX_NODE: String = "RegionParallax"
+const TILES_NODE: String = "RegionVisualTiles"
+## Draw order behind everything spawned in the room (entities use z 0..100).
+const PARALLAX_Z: int = -100
+const SKY_COLOR: Color = Color("#0d0b14")
+
+## Region id -> tile PNG prefix (+ stone|oneway|hazards|shelter.png), parallax PNG prefix (+ far|mid|near.png),
+## and the colour that fills below each layer's 360 px for tall multi-tier rooms.
+const REGIONS: Dictionary[String, Dictionary] = {
+	"r0": {
+		"tiles": "res://assets/tiles/r0_tile_",
+		"bg": "res://assets/backgrounds/r0_bg_",
+		"lower_fill": {"far": Color("#27243a"), "mid": Color("#1a1726"), "near": Color("#0d0b14")},
+	},
+	"r1": {
+		"tiles": "res://assets/_golden/r1_tile_",
+		"bg": "res://assets/backgrounds/r1_bg_",
+		"lower_fill": {"far": Color("#1a1726"), "mid": Color("#1a1726"), "near": Color("#0d0b14")},
+	},
+}
+## Layer name -> Parallax2D.scroll_scale (far moves least).
+const LAYERS: Dictionary[String, Vector2] = {
+	"far": Vector2(0.15, 0.05),
+	"mid": Vector2(0.35, 0.12),
+	"near": Vector2(0.60, 0.20),
+}
+
+static var _tilesets: Dictionary[String, TileSet] = {}
+
+
+static func region_of(room: Room) -> String:
+	if room == null:
+		return ""
+	if REGIONS.has(room.region_id):
+		return room.region_id
+	for region: String in REGIONS:
+		if room.has_tag(region):
+			return region
+	return ""
 
 
 static func apply_to_room(room: Room) -> void:
-	if room == null or (room.region_id != "r1" and not room.has_tag("r1")):
+	var region: String = region_of(room)
+	if region.is_empty():
 		return
-	if room.get_node_or_null("R1Parallax") == null:
-		_add_parallax(room)
-	_upgrade_tiles(room)
+	if room.get_node_or_null(PARALLAX_NODE) == null:
+		_add_parallax(room, region)
+	_upgrade_tiles(room, region)
 
 
-static func _add_parallax(room: Room) -> void:
-	var bg: ParallaxBackground = ParallaxBackground.new()
-	bg.name = "R1Parallax"
-	bg.layer = -10
+static func _add_parallax(room: Room, region: String) -> void:
+	var cfg: Dictionary = REGIONS[region]
+	var root: Node2D = Node2D.new()
+	root.name = PARALLAX_NODE
+	root.z_index = PARALLAX_Z
 
-	var sky_layer: ParallaxLayer = ParallaxLayer.new()
-	sky_layer.name = "SkyFill"
-	sky_layer.motion_scale = Vector2.ZERO
+	var sky: Parallax2D = Parallax2D.new()
+	sky.name = "Sky"
+	sky.scroll_scale = Vector2.ZERO
 	var sky_fill: ColorRect = ColorRect.new()
-	sky_fill.size = Vector2(640.0, 360.0)
-	sky_fill.color = Color("#0d0b14")
+	sky_fill.size = SCREEN
+	sky_fill.color = SKY_COLOR
 	sky_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	sky_layer.add_child(sky_fill)
-	bg.add_child(sky_layer)
+	sky.add_child(sky_fill)
+	root.add_child(sky)
 
-	var specs: Array[Array] = [
-		["Far", "res://assets/_golden/r1_bg_far.png", Vector2(0.15, 0.05)],
-		["Mid", "res://assets/_golden/r1_bg_mid.png", Vector2(0.35, 0.12)],
-		["Near", "res://assets/_golden/r1_bg_near.png", Vector2(0.60, 0.20)],
-	]
-	for spec: Array in specs:
-		var tex: Texture2D = GoldenTex.load_texture(str(spec[1]))
+	var lower: Dictionary = cfg["lower_fill"]
+	var anchor_y: float = bottom_anchor(room)
+	for layer_name: String in LAYERS:
+		var tex: Texture2D = GoldenTex.load_texture(str(cfg["bg"]) + layer_name + ".png")
 		if tex == null:
 			continue
-		var layer: ParallaxLayer = ParallaxLayer.new()
-		layer.name = str(spec[0])
-		layer.motion_scale = spec[2] as Vector2
-		layer.motion_mirroring = Vector2(640.0, 0.0)
+		var layer: Parallax2D = Parallax2D.new()
+		layer.name = layer_name.capitalize()
+		layer.scroll_scale = LAYERS[layer_name]
+		layer.repeat_size = Vector2(SCREEN.x, 0.0)
+		# Parallax2D draws at screen y = scroll_offset.y - camera_y * scroll_scale.y: pin each layer's ground
+		# to the screen bottom when the camera rests on the room floor (tall rooms reveal the N0 sky above).
+		layer.scroll_offset = Vector2(0.0, anchor_y * layer.scroll_scale.y)
 		var sprite: Sprite2D = Sprite2D.new()
 		sprite.centered = false
 		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		sprite.texture = tex
 		layer.add_child(sprite)
-		# Extend deep shadow below 360px for tall multi-tier R1 rooms.
+		# Safety fill below the layer (camera limits never show it when bounds are set).
 		var lower_fill: ColorRect = ColorRect.new()
-		lower_fill.position = Vector2(0.0, 360.0)
-		lower_fill.size = Vector2(640.0, 720.0)
-		lower_fill.color = Color("#0d0b14") if str(spec[0]) == "Near" else Color("#1a1726")
+		lower_fill.position = Vector2(0.0, SCREEN.y)
+		lower_fill.size = Vector2(SCREEN.x, SCREEN.y * 2.0)
+		lower_fill.color = lower[layer_name] as Color
 		lower_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		layer.add_child(lower_fill)
-		bg.add_child(layer)
+		root.add_child(layer)
 
-	room.add_child(bg)
+	room.add_child(root)
 
 
-static func _upgrade_tiles(room: Room) -> void:
+## Camera top (world y) when the view rests on the room floor.
+static func bottom_anchor(room: Room) -> float:
+	var bottom: float = room.bounds.end.y if room.bounds.size != Vector2.ZERO else SCREEN.y
+	return maxf(0.0, room.position.y + bottom - SCREEN.y)
+
+
+static func _upgrade_tiles(room: Room, region: String) -> void:
 	var tilemap: TileMapLayer = room.get_node_or_null("Generated/Tiles") as TileMapLayer
-	if tilemap == null or room.get_node_or_null("R1VisualTiles") != null:
+	if tilemap == null or room.get_node_or_null(TILES_NODE) != null:
 		return
-	var ts: TileSet = _get_or_build_tileset()
+	var ts: TileSet = get_tileset(region)
 	if ts == null:
 		return
 
@@ -77,11 +125,11 @@ static func _upgrade_tiles(room: Room) -> void:
 		return
 
 	# Keep Generated/Tiles intact (GrayboxTileSet coords + physics collision) but stop drawing it
-	# (hidden CanvasItems keep their physics), and render the R1 Golden Set on a visual-only layer.
+	# (hidden CanvasItems keep their physics), and render the region tileset on a visual-only layer.
 	tilemap.visible = false
 
 	var visual_tiles: TileMapLayer = TileMapLayer.new()
-	visual_tiles.name = "R1VisualTiles"
+	visual_tiles.name = TILES_NODE
 	visual_tiles.collision_enabled = false
 	visual_tiles.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	visual_tiles.tile_set = ts
@@ -149,13 +197,16 @@ static func _horizontal_variant(kinds: Dictionary[Vector2i, int], cell: Vector2i
 	return Vector2i(1, 0)
 
 
-static func _get_or_build_tileset() -> TileSet:
-	if _r1_tileset != null:
-		return _r1_tileset
-	var tex_stone: Texture2D = GoldenTex.load_texture("res://assets/_golden/r1_tile_stone.png")
-	var tex_oneway: Texture2D = GoldenTex.load_texture("res://assets/_golden/r1_tile_oneway.png")
-	var tex_hazards: Texture2D = GoldenTex.load_texture("res://assets/_golden/r1_tile_hazards.png")
-	var tex_shelter: Texture2D = GoldenTex.load_texture("res://assets/_golden/r1_tile_shelter.png")
+static func get_tileset(region: String) -> TileSet:
+	if _tilesets.has(region):
+		return _tilesets[region]
+	if not REGIONS.has(region):
+		return null
+	var prefix: String = str(REGIONS[region]["tiles"])
+	var tex_stone: Texture2D = GoldenTex.load_texture(prefix + "stone.png")
+	var tex_oneway: Texture2D = GoldenTex.load_texture(prefix + "oneway.png")
+	var tex_hazards: Texture2D = GoldenTex.load_texture(prefix + "hazards.png")
+	var tex_shelter: Texture2D = GoldenTex.load_texture(prefix + "shelter.png")
 	if tex_stone == null or tex_oneway == null or tex_hazards == null or tex_shelter == null:
 		return null
 
@@ -167,8 +218,8 @@ static func _get_or_build_tileset() -> TileSet:
 	_add_atlas_source(ts, 2, tex_hazards, 4, 1)
 	_add_atlas_source(ts, 3, tex_shelter, 4, 1)
 
-	_r1_tileset = ts
-	return _r1_tileset
+	_tilesets[region] = ts
+	return ts
 
 
 static func _add_atlas_source(ts: TileSet, source_id: int, tex: Texture2D, cols: int, rows: int) -> void:

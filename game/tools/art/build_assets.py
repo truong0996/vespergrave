@@ -10,6 +10,10 @@ Default mapping: every `game/assets/_src/<set>/<name>.pxt` -> `game/assets/<out>
 Animation metadata: a source with a `# loop: true|false` header is an animation strip. All strips of one
 output directory are listed in `<out>/anims.json` (frames, fps, loop, per-frame `anchor_*` points such
 as `# anchor_flame: 16,3 17,4 -` where `-` = no anchor that frame). The game reads this manifest.
+
+Parallax layers (12 §4): every `game/assets/_src/backgrounds/<name>.png` is a grayscale value study (binary
+alpha) with a sidecar `<name>.json` (`colors`: Vesper 32 IDs dark->light, `dither`: none|checker|bayer4). It is
+gradient-mapped (`gradient_map.py`) to `game/assets/backgrounds/<name>.png` and validated like any PNG.
 """
 
 from __future__ import annotations
@@ -25,10 +29,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from palette_lib import Palette, PxtAsset, parse_pxt  # noqa: E402
 from pxt2png import render_pxt_strip  # noqa: E402
 from validate_art import validate_path  # noqa: E402
+from gradient_map import apply_gradient_map  # noqa: E402
 
 ASSETS_ROOT: Path = Path(__file__).resolve().parents[2] / "assets"
 SRC_ROOT: Path = ASSETS_ROOT / "_src"
 OUT_DIR_FOR_SET: dict[str, str] = {"golden": "_golden"}
+BACKGROUND_SET: str = "backgrounds"
 
 
 def output_path_for(pxt_path: Path, src_root: Path = SRC_ROOT, assets_root: Path = ASSETS_ROOT) -> Path:
@@ -101,6 +107,7 @@ def build(check_only: bool = False, src_root: Path = SRC_ROOT, assets_root: Path
             continue
         out.parent.mkdir(parents=True, exist_ok=True)
         rendered.save(out)
+    problems.extend(build_backgrounds(palette, check_only, src_root, assets_root))
     for out_dir, entries in sorted(manifests.items()):
         manifest: Path = out_dir / "anims.json"
         text: str = _manifest_text(entries)
@@ -109,6 +116,42 @@ def build(check_only: bool = False, src_root: Path = SRC_ROOT, assets_root: Path
                 problems.append(f"{manifest.relative_to(assets_root)} is stale or missing")
             continue
         manifest.write_text(text, encoding="utf-8")
+    return problems
+
+
+def render_background(study_path: Path, palette: Palette) -> Image.Image:
+    """Gradient-map one value study with the settings from its sidecar JSON."""
+    spec: dict = json.loads(study_path.with_suffix(".json").read_text(encoding="utf-8"))
+    with Image.open(study_path) as study:
+        return apply_gradient_map(study, palette, color_ids=list(spec["colors"]), dither=str(spec.get("dither", "none")))
+
+
+def build_backgrounds(
+    palette: Palette, check_only: bool = False, src_root: Path = SRC_ROOT, assets_root: Path = ASSETS_ROOT
+) -> list[str]:
+    problems: list[str] = []
+    study_dir: Path = src_root / BACKGROUND_SET
+    if not study_dir.exists():
+        return problems
+    for study_path in sorted(study_dir.glob("*.png")):
+        if not study_path.with_suffix(".json").exists():
+            problems.append(f"{study_path.name}: missing sidecar {study_path.stem}.json")
+            continue
+        rendered: Image.Image = render_background(study_path, palette)
+        out: Path = assets_root / BACKGROUND_SET / study_path.name
+        if check_only:
+            if not out.exists():
+                problems.append(f"{study_path.name}: missing {out.relative_to(assets_root)}")
+            else:
+                with Image.open(out) as current:
+                    if not _images_equal(current, rendered):
+                        problems.append(f"{study_path.name}: {out.relative_to(assets_root)} is stale")
+            continue
+        out.parent.mkdir(parents=True, exist_ok=True)
+        rendered.save(out)
+        result = validate_path(out, palette)
+        if not result.passed:
+            problems.append(f"{out.name}: {'; '.join(result.errors)}")
     return problems
 
 

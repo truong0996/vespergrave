@@ -1,0 +1,16 @@
+# Asset Prompt: r0_bg_far
+
+- **Model / Method:** procedural grayscale value study (`tools/art/legacy/bootstrap_region_art.py`, run once) -> `build_assets.py` gradient map (sidecar `_src/backgrounds/r0_bg_far.json`)
+- **Date:** 2026-11-29
+- **Target Size:** 640x360 (1 frame, horizontal seamless)
+- **Type / Tags:** parallax_layer
+- **Shape Motif (11 §3):** steep roofs, yews
+- **Flame Faction Rule (11 §2):** unlit; no F/G ramps (R0 regional ramp, <=6 colors)
+- **Golden Reference:** `investigate/golden-set.png` (M5 R1 layers)
+- **Approved By:** pending Gate G3 (M6 Task 2)
+
+## Description
+Overcast night over Lychgate: dithered sky with woodcut cloud bands, low ridges with yews, a far chapel with plain bell-cote (no religious symbol) (opaque, seamless). Notes: low contrast N0-N2.
+
+## Source of truth
+`game/assets/_src/backgrounds/r0_bg_far.png` (value study, edit in any pixel editor) + `r0_bg_far.json`. Output: `game/assets/backgrounds/r0_bg_far.png`.
