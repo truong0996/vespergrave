@@ -354,6 +354,8 @@ func _place_player(door_id: String, keep_velocity: bool) -> void:
 		position = current_room.to_global(spawn)
 	entry_position = position
 	_player.teleport(position, keep_velocity, face)
+	if keep_velocity and door != null and door.door_id == "D" and _player.velocity.y > -240.0:
+		_player.velocity.y = -240.0 # upward pop out of a floor door so Taper clears the opening
 	_camera.follow(_player, _room_bounds())
 
 

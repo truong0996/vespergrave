@@ -204,3 +204,6 @@
 **Việc tiếp theo:** **Gate G4** — user chơi thử M3 (`godot --path game` qua TitleMenu hoặc `godot --path game -- --room=t_soulslike --grant=all`), rồi qua **M4 — Vertical slice (graybox)**.
 **Blocker:** cần user (G4).
 **Bổ sung sau góp ý G4 (M3):** thêm tụt qua one-way platform (`=`/`m`) bằng **Xuống + Nhảy** (`Player.try_drop_through()`, D-041); test `test_player_movement.gd` **16/16 pass** (thêm test tụt one-way không kích hoạt double jump và không tụt sàn đặc `#`).
+
+## 2026-11-29 (phiên 8 — M4) — Antigravity (Gemini)
+**Đã làm (M4 Task 1 — 28 phòng R0+R1):** sinh & import 28 phòng ASCII (`r0_01..r0_07`, `r1_01..r1_21`) theo 05 §5; sửa `RoomBuilder._door_arrival` cho cửa `U`/`D` khỏi chạm lại trigger (half-height 13 px) + `RoomManager` đẩy nhẹ `vy=-240` khi chui lên cửa `D`. `test_slice_rooms.gd` **3/3 pass** (432 asserts: parse, đồ thị cửa 2 chiều khép kín, BFS đủ 28 phòng, spawn không kẹt tile), smoke test `r0_01` sạch.

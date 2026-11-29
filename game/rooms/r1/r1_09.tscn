@@ -1,0 +1,121 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" path="res://src/world/room.gd" id="1_qtucg"]
+[ext_resource type="TileSet" path="res://assets/tilesets/graybox.tres" id="2_8ofd4"]
+[ext_resource type="Script" path="res://src/world/hazard.gd" id="3_4vwce"]
+[ext_resource type="Script" path="res://src/world/door.gd" id="4_q76hv"]
+[ext_resource type="Script" path="res://src/world/safe_point.gd" id="5_m4s0f"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_xa1c0"]
+size = Vector2(112, 16)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ijmoo"]
+size = Vector2(16, 32)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_4x74h"]
+size = Vector2(16, 32)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ng7at"]
+size = Vector2(64, 16)
+
+[node name="r1_09" type="Node2D" unique_id=1954460033]
+script = ExtResource("1_qtucg")
+room_id = "r1_09"
+region_id = "r1"
+room_name = "Sunken Rows II"
+tags = PackedStringArray("r1", "rain")
+bounds = Rect2(0, 0, 640, 368)
+
+[node name="Generated" type="Node2D" parent="." unique_id=1308510400]
+
+[node name="Tiles" type="TileMapLayer" parent="Generated" unique_id=2109392911]
+tile_map_data = PackedByteArray("AAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAACAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAFAAAAAAAAAAAAAAAGAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAJAAAAAAAAAAAAAAAKAAAAAAAAAAAAAAALAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAANAAAAAAAAAAAAAAAOAAAAAAAAAAAAAAAPAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAARAAAAAAAAAAAAAAASAAAAAAAAAAAAAAATAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAAVAAAAAAAAAAAAAAAWAAAAAAAAAAAAAAAXAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAAZAAAAAAAAAAAAAAAaAAAAAAAAAAAAAAAbAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAAdAAAAAAAAAAAAAAAeAAAAAAAAAAAAAAAfAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAhAAAAAAAAAAAAAAAiAAAAAAAAAAAAAAAjAAAAAAAAAAAAAAAkAAAAAAAAAAAAAAAlAAAAAAAAAAAAAAAmAAAAAAAAAAAAAAAnAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAnAAEAAAAAAAAAAAAAAAIAAAAAAAAAAAAnAAIAAAAAAAAAAAAAAAMAAAAAAAAAAAAnAAMAAAAAAAAAAAAAAAQAAAAAAAAAAAAnAAQAAAAAAAAAAAAAAAUAAAAAAAAAAAAnAAUAAAAAAAAAAAAAAAYAAAAAAAAAAAAnAAYAAAAAAAAAAAAAAAcAAAAAAAAAAAAnAAcAAAAAAAAAAAAAAAgAAAAAAAAAAAAnAAgAAAAAAAAAAAAAAAkAAAAAAAAAAAAnAAkAAAAAAAAAAAAAAAoAAAAAAAAAAAAnAAoAAAAAAAAAAAAAAAsAAAAAAAAAAAAnAAsAAAAAAAAAAAAAAAwAAAAAAAAAAAAnAAwAAAAAAAAAAAAAAA0AAAAAAAAAAAAnAA0AAAAAAAAAAAAAAA4AAAAAAAAAAAAnAA4AAAAAAAAAAAAAAA8AAAAAAAAAAAAnAA8AAAAAAAAAAAAAABAAAAAAAAAAAAAKABAAAAAFAAAAAAALABAAAAAFAAAAAAAMABAAAAAFAAAAAAANABAAAAAFAAAAAAAOABAAAAAFAAAAAAAPABAAAAAFAAAAAAAQABAAAAAFAAAAAAARABAAAAAFAAAAAAAnABAAAAAAAAAAAAAAABEAAAAAAAAAAAAnABEAAAAAAAAAAAAAABIAAAAAAAAAAAAnABIAAAAAAAAAAAAgABQAAAABAAAAAAAhABQAAAABAAAAAAAiABQAAAABAAAAAAAjABQAAAABAAAAAAAAABUAAAAAAAAAAAABABUAAAAAAAAAAAACABUAAAAAAAAAAAADABUAAAAAAAAAAAAEABUAAAAAAAAAAAAFABUAAAAAAAAAAAAGABUAAAAAAAAAAAAHABUAAAAAAAAAAAAIABUAAAAAAAAAAAAJABUAAAAAAAAAAAAKABUAAAAAAAAAAAALABUAAAAAAAAAAAAMABUAAAADAAAAAAANABUAAAADAAAAAAAOABUAAAADAAAAAAAPABUAAAADAAAAAAAQABUAAAADAAAAAAARABUAAAADAAAAAAASABUAAAADAAAAAAATABUAAAAAAAAAAAAUABUAAAAAAAAAAAAVABUAAAAAAAAAAAAWABUAAAAAAAAAAAAXABUAAAAAAAAAAAAYABUAAAAAAAAAAAAZABUAAAAAAAAAAAAaABUAAAAAAAAAAAAbABUAAAAAAAAAAAAcABUAAAAAAAAAAAAdABUAAAAAAAAAAAAeABUAAAAAAAAAAAAfABUAAAAAAAAAAAAkABUAAAAAAAAAAAAlABUAAAAAAAAAAAAmABUAAAAAAAAAAAAnABUAAAAAAAAAAAAAABYAAAAAAAAAAAABABYAAAAAAAAAAAACABYAAAAAAAAAAAADABYAAAAAAAAAAAAEABYAAAAAAAAAAAAFABYAAAAAAAAAAAAGABYAAAAAAAAAAAAHABYAAAAAAAAAAAAIABYAAAAAAAAAAAAJABYAAAAAAAAAAAAKABYAAAAAAAAAAAALABYAAAAAAAAAAAAMABYAAAAAAAAAAAANABYAAAAAAAAAAAAOABYAAAAAAAAAAAAPABYAAAAAAAAAAAAQABYAAAAAAAAAAAARABYAAAAAAAAAAAASABYAAAAAAAAAAAATABYAAAAAAAAAAAAUABYAAAAAAAAAAAAVABYAAAAAAAAAAAAWABYAAAAAAAAAAAAXABYAAAAAAAAAAAAYABYAAAAAAAAAAAAZABYAAAAAAAAAAAAaABYAAAAAAAAAAAAbABYAAAAAAAAAAAAcABYAAAAAAAAAAAAdABYAAAAAAAAAAAAeABYAAAAAAAAAAAAfABYAAAAAAAAAAAAkABYAAAAAAAAAAAAlABYAAAAAAAAAAAAmABYAAAAAAAAAAAAnABYAAAAAAAAAAAA=")
+tile_set = ExtResource("2_8ofd4")
+
+[node name="Hazards" type="Node2D" parent="Generated" unique_id=366485994]
+
+[node name="Hazard_water_deep_12_21" type="Area2D" parent="Generated/Hazards" unique_id=1317023519]
+position = Vector2(248, 344)
+collision_layer = 128
+collision_mask = 2
+script = ExtResource("3_4vwce")
+kind = &"water_deep"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Generated/Hazards/Hazard_water_deep_12_21" unique_id=977889388]
+shape = SubResource("RectangleShape2D_xa1c0")
+
+[node name="Doors" type="Node2D" parent="Generated" unique_id=1871997268]
+
+[node name="Door_L" type="Area2D" parent="Generated/Doors" unique_id=1861510001]
+position = Vector2(8, 320)
+collision_layer = 256
+collision_mask = 2
+script = ExtResource("4_q76hv")
+door_id = "L"
+target_room_id = "r1_08"
+target_door_id = "R"
+spawn_position = Vector2(24, 323)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Generated/Doors/Door_L" unique_id=1032980230]
+shape = SubResource("RectangleShape2D_ijmoo")
+
+[node name="Door_R" type="Area2D" parent="Generated/Doors" unique_id=629761272]
+position = Vector2(632, 320)
+collision_layer = 256
+collision_mask = 2
+script = ExtResource("4_q76hv")
+door_id = "R"
+target_room_id = "r1_10"
+target_door_id = "L"
+spawn_position = Vector2(616, 323)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Generated/Doors/Door_R" unique_id=1820862829]
+shape = SubResource("RectangleShape2D_4x74h")
+
+[node name="Door_D" type="Area2D" parent="Generated/Doors" unique_id=1723073569]
+position = Vector2(544, 360)
+collision_layer = 256
+collision_mask = 2
+script = ExtResource("4_q76hv")
+door_id = "D"
+target_room_id = "r1_13"
+target_door_id = "U"
+spawn_position = Vector2(544, 337)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Generated/Doors/Door_D" unique_id=1694682228]
+shape = SubResource("RectangleShape2D_ng7at")
+
+[node name="Markers" type="Node2D" parent="Generated" unique_id=1427721699]
+
+[node name="Entities" type="Node2D" parent="Generated" unique_id=1647394777]
+
+[node name="gloam_crow_27_12" type="Marker2D" parent="Generated/Entities" unique_id=844181626]
+position = Vector2(440, 208)
+metadata/entity_type = "gloam_crow"
+metadata/ascii_token = "E2"
+
+[node name="pickup_beeswax_ring_1_14_15" type="Marker2D" parent="Generated/Entities" unique_id=414514628]
+position = Vector2(232, 256)
+metadata/entity_type = "pickup:beeswax_ring_1"
+metadata/ascii_token = "E3"
+
+[node name="safe_point_4_20" type="Marker2D" parent="Generated/Entities" unique_id=2040128800]
+position = Vector2(72, 323)
+script = ExtResource("5_m4s0f")
+metadata/entity_type = "safe_point"
+metadata/ascii_token = "S1"
+
+[node name="weeping_statue_23_20" type="Marker2D" parent="Generated/Entities" unique_id=2121541635]
+position = Vector2(376, 336)
+metadata/entity_type = "weeping_statue"
+metadata/ascii_token = "E1"
+
+[node name="gloam_veil_12_14" type="Marker2D" parent="Generated/Entities" unique_id=621902056]
+position = Vector2(200, 240)
+metadata/entity_type = "gloam_veil"
+metadata/ascii_token = "G"
+
+[node name="gloam_veil_12_15" type="Marker2D" parent="Generated/Entities" unique_id=1610797021]
+position = Vector2(200, 256)
+metadata/entity_type = "gloam_veil"
+metadata/ascii_token = "G"

@@ -68,7 +68,7 @@
 - **Done khi:** chết → về Altar → chạy lại lấy Remnant → thoát game → vào lại đúng trạng thái. ✅ **G4 qua (2026-11-29):** user chơi thử M3 báo "khá tốt", thêm tụt one-way `↓ + Nhảy` (D-041) và chuyển sang M4. M3 xong.
 
 ## M4 — Vertical slice (graybox)
-- [ ] 28 phòng R0+R1 (05 §5) bằng ASCII
+- [x] 28 phòng R0+R1 (05 §5) bằng ASCII — `rooms/ascii/{r0,r1}/*.txt` → `rooms/{r0,r1}/*.tscn` (`r0_01..07`, `r1_01..21`); sửa `_door_arrival("U"/"D")` trong `RoomBuilder` + hop lên khi qua cửa `D` trong `RoomManager`; 3 test (432 asserts) trong `tests/integration/test_slice_rooms.gd` (2026-11-29)
 - [ ] Quái: Weeping Statue, Coffin Crawler, Censer Bearer, Gloam Rats, Lychgate Guard
 - [ ] Boss framework (arena lock, phase, stagger, HP bar, intro) + **Lychgate Sentinel** (06 §5.1)
 - [ ] **Snuffer #1** (mini)

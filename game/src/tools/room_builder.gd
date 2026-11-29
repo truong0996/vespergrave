@@ -152,9 +152,9 @@ static func _door_arrival(letter: String, rect: Rect2, ascii: AsciiRoom, half_he
 		"R":
 			return Vector2((ascii.width - 1.5) * TILE, rect.end.y - half_height)
 		"U":
-			return Vector2(rect.get_center().x, TILE * 1.5)
+			return Vector2(rect.get_center().x, TILE + half_height + 2.0)
 		_:
-			return Vector2(rect.get_center().x, (ascii.height - 1.5) * TILE)
+			return Vector2(rect.get_center().x, (ascii.height - 1) * TILE - half_height - 2.0)
 
 
 static func _build_markers(ascii: AsciiRoom, half_height: float) -> Node2D:

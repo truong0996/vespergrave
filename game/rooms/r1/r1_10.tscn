@@ -1,0 +1,97 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" path="res://src/world/room.gd" id="1_2x8tc"]
+[ext_resource type="TileSet" path="res://assets/tilesets/graybox.tres" id="2_4de2d"]
+[ext_resource type="Script" path="res://src/world/door.gd" id="3_0rqws"]
+[ext_resource type="Script" path="res://src/world/safe_point.gd" id="4_uwpim"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_cd5jq"]
+size = Vector2(16, 32)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_b60l8"]
+size = Vector2(16, 32)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_phhe1"]
+size = Vector2(64, 16)
+
+[node name="r1_10" type="Node2D" unique_id=1568413312]
+script = ExtResource("1_2x8tc")
+room_id = "r1_10"
+region_id = "r1"
+room_name = "Sunken Rows III"
+tags = PackedStringArray("r1", "rain")
+bounds = Rect2(0, 0, 640, 368)
+
+[node name="Generated" type="Node2D" parent="." unique_id=98679220]
+
+[node name="Tiles" type="TileMapLayer" parent="Generated" unique_id=1479648367]
+tile_map_data = PackedByteArray("AAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAACAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAFAAAAAAAAAAAAAAAGAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAJAAAAAAAAAAAAAAAKAAAAAAAAAAAAAAALAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAANAAAAAAAAAAAAAAAOAAAAAAAAAAAAAAAPAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAARAAAAAAAAAAAAAAASAAAAAAAAAAAAAAATAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAAVAAAAAAAAAAAAAAAWAAAAAAAAAAAAAAAXAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAAZAAAAAAAAAAAAAAAaAAAAAAAAAAAAAAAbAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAAdAAAAAAAAAAAAAAAeAAAAAAAAAAAAAAAfAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAhAAAAAAAAAAAAAAAiAAAAAAAAAAAAAAAjAAAAAAAAAAAAAAAkAAAAAAAAAAAAAAAlAAAAAAAAAAAAAAAmAAAAAAAAAAAAAAAnAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAnAAEAAAAAAAAAAAAAAAIAAAAAAAAAAAAnAAIAAAAAAAAAAAAAAAMAAAAAAAAAAAAnAAMAAAAAAAAAAAAAAAQAAAAAAAAAAAAnAAQAAAAAAAAAAAAAAAUAAAAAAAAAAAAnAAUAAAAAAAAAAAAAAAYAAAAAAAAAAAAnAAYAAAAAAAAAAAAAAAcAAAAAAAAAAAAnAAcAAAAAAAAAAAAAAAgAAAAAAAAAAAAnAAgAAAAAAAAAAAAAAAkAAAAAAAAAAAAnAAkAAAAAAAAAAAAAAAoAAAAAAAAAAAAnAAoAAAAAAAAAAAAAAAsAAAAAAAAAAAAnAAsAAAAAAAAAAAAAAAwAAAAAAAAAAAAnAAwAAAAAAAAAAAAAAA0AAAAAAAAAAAAnAA0AAAAAAAAAAAAAAA4AAAAAAAAAAAAnAA4AAAAAAAAAAAAAAA8AAAAAAAAAAAAnAA8AAAAAAAAAAAAAABAAAAAAAAAAAAAnABAAAAAAAAAAAAAAABEAAAAAAAAAAAAMABEAAAAFAAAAAAANABEAAAAFAAAAAAAOABEAAAAFAAAAAAAPABEAAAAFAAAAAAAQABEAAAAFAAAAAAARABEAAAAFAAAAAAAlABEAAAAAAAAAAAAnABEAAAAAAAAAAAAAABIAAAAAAAAAAAAlABIAAAAAAAAAAAAnABIAAAAAAAAAAAAcABQAAAABAAAAAAAdABQAAAABAAAAAAAeABQAAAABAAAAAAAfABQAAAABAAAAAAAAABUAAAAAAAAAAAABABUAAAAAAAAAAAACABUAAAAAAAAAAAADABUAAAAAAAAAAAAEABUAAAAAAAAAAAAFABUAAAAAAAAAAAAGABUAAAAAAAAAAAAHABUAAAAAAAAAAAAIABUAAAAAAAAAAAAJABUAAAAAAAAAAAAKABUAAAAAAAAAAAALABUAAAAAAAAAAAAMABUAAAAAAAAAAAANABUAAAAAAAAAAAAOABUAAAAAAAAAAAAPABUAAAAAAAAAAAAQABUAAAAAAAAAAAARABUAAAAAAAAAAAASABUAAAAAAAAAAAATABUAAAAAAAAAAAAUABUAAAAAAAAAAAAVABUAAAAAAAAAAAAWABUAAAAAAAAAAAAXABUAAAAAAAAAAAAYABUAAAAAAAAAAAAZABUAAAAAAAAAAAAaABUAAAAAAAAAAAAbABUAAAAAAAAAAAAgABUAAAAAAAAAAAAhABUAAAAAAAAAAAAiABUAAAAAAAAAAAAjABUAAAAAAAAAAAAkABUAAAAAAAAAAAAlABUAAAAAAAAAAAAmABUAAAAAAAAAAAAnABUAAAAAAAAAAAAAABYAAAAAAAAAAAABABYAAAAAAAAAAAACABYAAAAAAAAAAAADABYAAAAAAAAAAAAEABYAAAAAAAAAAAAFABYAAAAAAAAAAAAGABYAAAAAAAAAAAAHABYAAAAAAAAAAAAIABYAAAAAAAAAAAAJABYAAAAAAAAAAAAKABYAAAAAAAAAAAALABYAAAAAAAAAAAAMABYAAAAAAAAAAAANABYAAAAAAAAAAAAOABYAAAAAAAAAAAAPABYAAAAAAAAAAAAQABYAAAAAAAAAAAARABYAAAAAAAAAAAASABYAAAAAAAAAAAATABYAAAAAAAAAAAAUABYAAAAAAAAAAAAVABYAAAAAAAAAAAAWABYAAAAAAAAAAAAXABYAAAAAAAAAAAAYABYAAAAAAAAAAAAZABYAAAAAAAAAAAAaABYAAAAAAAAAAAAbABYAAAAAAAAAAAAgABYAAAAAAAAAAAAhABYAAAAAAAAAAAAiABYAAAAAAAAAAAAjABYAAAAAAAAAAAAkABYAAAAAAAAAAAAlABYAAAAAAAAAAAAmABYAAAAAAAAAAAAnABYAAAAAAAAAAAA=")
+tile_set = ExtResource("2_4de2d")
+
+[node name="Hazards" type="Node2D" parent="Generated" unique_id=1934175625]
+
+[node name="Doors" type="Node2D" parent="Generated" unique_id=1830208120]
+
+[node name="Door_L" type="Area2D" parent="Generated/Doors" unique_id=354954930]
+position = Vector2(8, 320)
+collision_layer = 256
+collision_mask = 2
+script = ExtResource("3_0rqws")
+door_id = "L"
+target_room_id = "r1_09"
+target_door_id = "R"
+spawn_position = Vector2(24, 323)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Generated/Doors/Door_L" unique_id=2082129569]
+shape = SubResource("RectangleShape2D_cd5jq")
+
+[node name="Door_R" type="Area2D" parent="Generated/Doors" unique_id=18762089]
+position = Vector2(632, 320)
+collision_layer = 256
+collision_mask = 2
+script = ExtResource("3_0rqws")
+door_id = "R"
+target_room_id = "r1_11"
+target_door_id = "L"
+spawn_position = Vector2(616, 323)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Generated/Doors/Door_R" unique_id=489963097]
+shape = SubResource("RectangleShape2D_b60l8")
+
+[node name="Door_D" type="Area2D" parent="Generated/Doors" unique_id=1452941458]
+position = Vector2(480, 360)
+collision_layer = 256
+collision_mask = 2
+script = ExtResource("3_0rqws")
+door_id = "D"
+target_room_id = "r1_14"
+target_door_id = "U"
+spawn_position = Vector2(480, 337)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Generated/Doors/Door_D" unique_id=1628508867]
+shape = SubResource("RectangleShape2D_phhe1")
+
+[node name="Markers" type="Node2D" parent="Generated" unique_id=1391673461]
+
+[node name="Entities" type="Node2D" parent="Generated" unique_id=821816842]
+
+[node name="safe_point_4_20" type="Marker2D" parent="Generated/Entities" unique_id=242443835]
+position = Vector2(72, 323)
+script = ExtResource("4_uwpim")
+metadata/entity_type = "safe_point"
+metadata/ascii_token = "S1"
+
+[node name="pilgrim_18_20" type="Marker2D" parent="Generated/Entities" unique_id=1301885936]
+position = Vector2(296, 336)
+metadata/entity_type = "pilgrim"
+metadata/ascii_token = "E1"
+
+[node name="breakable_wall_37_19" type="Marker2D" parent="Generated/Entities" unique_id=1138226352]
+position = Vector2(600, 320)
+metadata/entity_type = "breakable_wall"
+metadata/ascii_token = "%"
+
+[node name="breakable_wall_37_20" type="Marker2D" parent="Generated/Entities" unique_id=1189224701]
+position = Vector2(600, 336)
+metadata/entity_type = "breakable_wall"
+metadata/ascii_token = "%"
