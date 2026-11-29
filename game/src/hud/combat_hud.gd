@@ -1,0 +1,105 @@
+class_name CombatHud
+extends CanvasLayer
+## Temporary M2 HUD (09 M2, 08 §9): Wax segments, Flame bar (0..99 with 33/66 ticks), Obol count.
+## Listens to EventBus; never holds gameplay logic.
+
+var _wax_box: HBoxContainer
+var _flame_fill: ColorRect
+var _flame_label: Label
+var _obol_label: Label
+var _wax_segments: Array[ColorRect] = []
+
+
+func _init() -> void:
+	layer = 10
+	_build_ui()
+
+
+func _ready() -> void:
+	EventBus.wax_changed.connect(_on_wax_changed)
+	EventBus.flame_changed.connect(_on_flame_changed)
+	EventBus.obol_changed.connect(_on_obol_changed)
+	refresh()
+
+
+func refresh() -> void:
+	_on_wax_changed(GameState.wax, GameState.wax_max)
+	_on_flame_changed(GameState.flame, GameState.flame_cap)
+	_on_obol_changed(GameState.obol)
+
+
+func _build_ui() -> void:
+	var root: Control = Control.new()
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.position = Vector2(8.0, 6.0)
+	add_child(root)
+
+	var vbox: VBoxContainer = VBoxContainer.new()
+	vbox.add_theme_constant_override(&"separation", 3)
+	root.add_child(vbox)
+
+	_wax_box = HBoxContainer.new()
+	_wax_box.add_theme_constant_override(&"separation", 3)
+	vbox.add_child(_wax_box)
+
+	var flame_row: HBoxContainer = HBoxContainer.new()
+	flame_row.add_theme_constant_override(&"separation", 4)
+	vbox.add_child(flame_row)
+
+	var bar_bg: ColorRect = ColorRect.new()
+	bar_bg.custom_minimum_size = Vector2(99.0, 6.0)
+	bar_bg.color = Color("#1a1726")
+	bar_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	flame_row.add_child(bar_bg)
+
+	_flame_fill = ColorRect.new()
+	_flame_fill.size = Vector2(0.0, 6.0)
+	_flame_fill.color = Color("#f08a2c")
+	_flame_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar_bg.add_child(_flame_fill)
+
+	for notch_x: float in [33.0, 66.0]:
+		var notch: ColorRect = ColorRect.new()
+		notch.position = Vector2(notch_x, 0.0)
+		notch.size = Vector2(1.0, 6.0)
+		notch.color = Color("#0d0b14")
+		notch.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bar_bg.add_child(notch)
+
+	_flame_label = Label.new()
+	_flame_label.add_theme_font_size_override(&"font_size", 8)
+	_flame_label.add_theme_color_override(&"font_outline_color", Color.BLACK)
+	_flame_label.add_theme_constant_override(&"outline_size", 2)
+	flame_row.add_child(_flame_label)
+
+	_obol_label = Label.new()
+	_obol_label.add_theme_font_size_override(&"font_size", 8)
+	_obol_label.add_theme_color_override(&"font_color", Color("#a8844a"))
+	_obol_label.add_theme_color_override(&"font_outline_color", Color.BLACK)
+	_obol_label.add_theme_constant_override(&"outline_size", 2)
+	vbox.add_child(_obol_label)
+
+
+func _on_wax_changed(current: int, max_value: int) -> void:
+	while _wax_segments.size() < max_value:
+		var seg: ColorRect = ColorRect.new()
+		seg.custom_minimum_size = Vector2(6.0, 10.0)
+		seg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_wax_box.add_child(seg)
+		_wax_segments.append(seg)
+	while _wax_segments.size() > max_value:
+		var old: ColorRect = _wax_segments.pop_back()
+		old.queue_free()
+	for i: int in _wax_segments.size():
+		_wax_segments[i].color = Color("#f2ead6") if i < current else Color("#27243a")
+
+
+func _on_flame_changed(current: int, cap: int) -> void:
+	var ratio: float = clampf(float(current) / float(maxi(cap, 1)), 0.0, 1.0)
+	_flame_fill.size.x = roundf(99.0 * ratio)
+	_flame_fill.color = Color("#ffc857") if current >= 33 else Color("#c4501f")
+	_flame_label.text = "%d/%d" % [current, cap]
+
+
+func _on_obol_changed(amount: int) -> void:
+	_obol_label.text = "OBOL %d" % amount

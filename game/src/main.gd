@@ -13,6 +13,8 @@ func _ready() -> void:
 	add_child(player)
 	var camera: CameraRig = CameraRig.new()
 	add_child(camera)
+	var hud: CombatHud = CombatHud.new()
+	add_child(hud)
 	RoomManager.setup(self, player, camera)
 	var room_id: String = DebugTools.start_room if DebugTools.start_room != "" else default_room
 	if not RoomManager.start(room_id, DebugTools.start_door):

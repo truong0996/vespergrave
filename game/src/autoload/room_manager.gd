@@ -60,17 +60,22 @@ func setup(world: Node, player: Player, camera: CameraRig) -> void:
 	_camera = camera
 	if _player.get_parent() == null:
 		_world.add_child(_player)
+	if not _player.death_sequence_finished.is_connected(_on_player_death_finished):
+		_player.death_sequence_finished.connect(_on_player_death_finished)
 	set_physics_process(true)
 
 
 ## Frees the current room and forgets the world (used by tests and when returning to a menu).
 func teardown() -> void:
+	Hitstop.clear()
 	if current_room != null:
 		if current_room.get_parent() != null:
 			current_room.get_parent().remove_child(current_room)
 		current_room.free()
 		current_room = null
 	if _player != null:
+		if _player.death_sequence_finished.is_connected(_on_player_death_finished):
+			_player.death_sequence_finished.disconnect(_on_player_death_finished)
 		_player.process_mode = Node.PROCESS_MODE_INHERIT
 	_world = null
 	_player = null
@@ -82,6 +87,7 @@ func teardown() -> void:
 	_fade_rect.color.a = 0.0
 	_fade_finished.emit() # let any running transition resume and notice the new epoch
 	set_physics_process(false)
+	GameState.reset_combat_state()
 
 
 ## Scene path of a room id, or "" when no such room exists.
@@ -133,6 +139,7 @@ func enter(room_id: String, door_id: String) -> void:
 	if find_room_path(room_id) == "":
 		push_error("RoomManager.enter: unknown room '%s'" % room_id)
 		return
+	Hitstop.clear()
 	transitioning = true
 	var epoch: int = _epoch
 	_player.process_mode = Node.PROCESS_MODE_DISABLED
@@ -152,6 +159,7 @@ func enter(room_id: String, door_id: String) -> void:
 func respawn_player() -> void:
 	if transitioning or _player == null or current_room == null:
 		return
+	Hitstop.clear()
 	transitioning = true
 	var epoch: int = _epoch
 	_player.process_mode = Node.PROCESS_MODE_DISABLED
@@ -171,6 +179,30 @@ func respawn_player() -> void:
 		transitioning = false
 
 
+## Death respawn (M2 loop until Votive Altar arrives in M3): restore full Wax, clear Flame, reload room.
+func respawn_after_death() -> void:
+	if transitioning or _player == null or current_room == null:
+		return
+	Hitstop.clear()
+	transitioning = true
+	var epoch: int = _epoch
+	var room_id: String = current_room.room_id
+	_player.process_mode = Node.PROCESS_MODE_DISABLED
+	await _fade(1.0, tuning.fade_out_time)
+	if epoch != _epoch:
+		return
+	GameState.session_kills.clear()
+	GameState.set_wax(GameState.wax_max)
+	GameState.set_flame(0)
+	_load_room(room_id)
+	_place_player("", false)
+	_player.process_mode = Node.PROCESS_MODE_INHERIT
+	room_entered.emit(current_room, "")
+	await _fade(0.0, tuning.fade_in_time)
+	if epoch == _epoch:
+		transitioning = false
+
+
 ## Nearest touched safe point to `from`, else the room entry point.
 func respawn_position(from: Vector2) -> Vector2:
 	var best: Vector2 = entry_position
@@ -185,7 +217,7 @@ func respawn_position(from: Vector2) -> Vector2:
 
 func _physics_process(delta: float) -> void:
 	_advance_fade(delta)
-	if transitioning or current_room == null or _player == null:
+	if transitioning or current_room == null or _player == null or _player.state_name == &"dead":
 		return
 	if _check_doors_and_bounds():
 		return
@@ -261,8 +293,16 @@ func _on_door_entered(door: Door) -> void:
 	enter(door.target_room_id, door.target_door_id)
 
 
-func _on_hazard_touched(_hazard: Hazard) -> void:
-	respawn_player()
+func _on_hazard_touched(hazard: Hazard) -> void:
+	if transitioning or _player == null or _player.state_name == &"dead":
+		return
+	var fatal: bool = _player.apply_hazard_damage(hazard)
+	if not fatal:
+		respawn_player()
+
+
+func _on_player_death_finished() -> void:
+	respawn_after_death()
 
 
 ## Moves the black overlay to `to_alpha` in `time` seconds (physics time) and returns when it got there.

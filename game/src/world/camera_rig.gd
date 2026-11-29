@@ -19,6 +19,10 @@ var _center: Vector2 = Vector2.ZERO ## unsnapped camera centre
 var _focus_y: float = 0.0 ## vertical dead-zone tracked height
 var _look_hold_frames: int = 0
 var _look_dir: int = 0 ## -1 up, +1 down, 0 none; only active once the hold time passed
+var _shake_frames_left: int = 0
+var _shake_total_frames: int = 0
+var _shake_intensity: float = 0.0
+var shake_offset: Vector2 = Vector2.ZERO
 
 
 func _init() -> void:
@@ -28,12 +32,21 @@ func _init() -> void:
 func _ready() -> void:
 	if tuning == null:
 		tuning = load(TUNING_PATH) as CameraTuning
+	add_to_group(&"camera_rig")
 	view_size = Vector2(
 		float(ProjectSettings.get_setting("display/window/size/viewport_width", 640)),
 		float(ProjectSettings.get_setting("display/window/size/viewport_height", 360)))
 	position_smoothing_enabled = false
 	process_physics_priority = 100 # after the player moved this frame
 	make_current()
+
+
+static func shake_current(tree: SceneTree, intensity: float, duration: float) -> void:
+	if tree == null:
+		return
+	var rig: CameraRig = tree.get_first_node_in_group(&"camera_rig") as CameraRig
+	if rig != null:
+		rig.shake(intensity, duration)
 
 
 func _physics_process(_delta: float) -> void:
@@ -58,11 +71,25 @@ func snap_to_target() -> void:
 	_focus_y = p.y
 	_look_hold_frames = 0
 	_look_dir = 0
+	_shake_frames_left = 0
+	_shake_intensity = 0.0
+	shake_offset = Vector2.ZERO
 	_center = _clamp_center(Vector2(p.x + target.facing * tuning.look_ahead, p.y))
 	global_position = _center.round()
 
 
+## Triggers pixel-snapped screenshake (respects GameState.screenshake_enabled).
+func shake(intensity: float, duration: float) -> void:
+	if not GameState.screenshake_enabled or intensity <= 0.0 or duration <= 0.0:
+		return
+	var frames: int = maxi(roundi(duration * Engine.physics_ticks_per_second), 1)
+	_shake_intensity = maxf(_shake_intensity, intensity)
+	_shake_frames_left = maxi(_shake_frames_left, frames)
+	_shake_total_frames = maxi(_shake_total_frames, _shake_frames_left)
+
+
 func step() -> void:
+	_update_shake()
 	if target == null:
 		return
 	var p: Vector2 = target.global_position
@@ -70,7 +97,19 @@ func step() -> void:
 	_update_look()
 	var want: Vector2 = Vector2(p.x + target.facing * tuning.look_ahead, _focus_y + _look_dir * tuning.look_pan)
 	_center = _center.lerp(_clamp_center(want), tuning.follow_lerp)
-	global_position = _clamp_center(_center).round()
+	global_position = (_clamp_center(_center) + shake_offset).round()
+
+
+func _update_shake() -> void:
+	if _shake_frames_left <= 0:
+		shake_offset = Vector2.ZERO
+		_shake_intensity = 0.0
+		_shake_total_frames = 0
+		return
+	var ratio: float = float(_shake_frames_left) / float(maxi(_shake_total_frames, 1))
+	var amp: float = _shake_intensity * ratio
+	shake_offset = Vector2(roundf(randf_range(-amp, amp)), roundf(randf_range(-amp, amp)))
+	_shake_frames_left -= 1
 
 
 func _update_deadzone(player_y: float) -> void:

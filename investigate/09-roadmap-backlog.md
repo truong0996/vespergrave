@@ -46,16 +46,16 @@
 - **Done khi:** số liệu đúng; không kẹt góc; user chơi thử và đồng ý "cảm giác ổn". ✅ **G2 qua (2026-11-29):** user chơi thử, báo "mọi thứ mượt" (sau khi sửa bug cửa + đổi phím D-034). M1 xong.
 
 ## M2 — Combat prototype
-- [ ] Hitbox/Hurtbox (`Area2D`) + collision layers, `DamageInfo`, `attack_id`
-- [ ] Chém ngang/lên/xuống, luân phiên A/B, buffer, recoil, **pogo** reset dash/double jump
-- [ ] Hitstop, screenshake, flash trắng
-- [ ] Player hurt: knockback, i-frames, nhấp nháy
-- [ ] Flame (+11/hit), Remelt (giữ 0.85 s; bị đánh → hủy & mất 33)
-- [ ] Ember Shot
-- [ ] `enemy_base.gd` + Gutterling, Gloam Crow, Reliquary Pilgrim
-- [ ] **Parry bằng chém đúng lúc** (03 §3.2): cờ `parryable`, cửa sổ 6 f, Perfect Parry/Clash, đánh bật đạn, lóe ấm/khói tím telegraph
-- [ ] HUD tạm: Wax + Flame + Obol
-- **Done khi:** đánh 3 quái "đã tay"; pogo liên tục trên chuỗi gai được; mọi số liệu từ `.tres`.
+- [x] Hitbox/Hurtbox (`Area2D`) + collision layers, `DamageInfo`, `attack_id` — `src/combat/{combat_layers,damage_info,hitbox,hurtbox,health}.gd` + `CombatTuning` (`data/tuning/combat_tuning.tres`), 5 test (`test_combat_core.gd`) (2026-11-29)
+- [x] Chém ngang/lên/xuống, luân phiên A/B, buffer, recoil, **pogo** reset dash/double jump — `src/player/player_combat.gd`, pogo trên quái & gai (`t_combat`/`t_hazards`)
+- [x] Hitstop, screenshake, flash trắng — `Hitstop` (autoload, không dùng `time_scale`; `InputManager` latch input trong hitstop), `CameraRig.shake`, `HitFlash` shader (2026-11-29)
+- [x] Player hurt: knockback, i-frames, nhấp nháy — `PlayerStateHurt` + `PlayerStateDead` + `RoomManager` hazard 1 dmg & death respawn + F2 god mode (2026-11-29)
+- [x] Flame (+11/hit), Remelt (giữ 0.85 s; bị đánh → hủy & mất 33) — `GameState` + `PlayerStateRemelt` + tap-vs-hold trên nút `cast` (`L`) (2026-11-29)
+- [x] Ember Shot — `Projectile` (`src/combat/projectile.gd`), 15 dmg, xuyên 1 quái, mở sẵn `spell_shot: 1` cho prototype M2 (sẽ chuyển sang pickup ở R1 tại M4) (2026-11-29)
+- [x] `enemy_base.gd` + Gutterling, Gloam Crow, Reliquary Pilgrim — `src/enemies/{enemy_base,enemy_data,enemy_factory,gutterling,gloam_crow,pilgrim}.gd` + `data/enemies/*.tres` + `ObolDrop` + `Room` tự spawn `E#` (2026-11-29)
+- [x] **Parry bằng chém đúng lúc** (03 §3.2): cờ `parryable`, cửa sổ 6 f, Perfect Parry/Clash, đánh bật đạn, lóe ấm/khói tím telegraph — Perfect Parry trên Gloam Crow swoop & `Projectile`/`ParryTotem` (phòng `t_combat`); Reliquary Pilgrim dùng khói tím không parry được (2026-11-29)
+- [x] HUD tạm: Wax + Flame + Obol — `src/hud/combat_hud.gd` nối `EventBus`, gắn trong `main.tscn`/`main.gd` (2026-11-29)
+- **Done khi:** đánh 3 quái "đã tay"; pogo liên tục trên chuỗi gai được; mọi số liệu từ `.tres`. ⏳ **Chờ Gate G2 (user chơi thử M2)** — toàn bộ 165/165 test headless pass (`t_combat` có 3 quái + `ParryTotem` + chuỗi gai pogo).
 
 ## M3 — Soulslike loop
 - [ ] Votive Altar: thắp, nghỉ (hồi Wax, respawn point, save, hồi quái)

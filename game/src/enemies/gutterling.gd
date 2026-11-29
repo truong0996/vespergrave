@@ -1,0 +1,58 @@
+class_name Gutterling
+extends EnemyBase
+## Gutterling / Nến Rỉ (`gutterling`, 06 §2):
+## Melting candle walker (8 HP, 40 px/s) that turns at walls/ledges and leaves fading wax drops.
+
+const TRAIL_INTERVAL_FRAMES: int = 18
+var _trail_timer: int = 0
+
+
+func _build_visuals() -> void:
+	super._build_visuals()
+	# Melting wax body: pale decayed wax + Gloam flame
+	body_poly.color = Color("#a38d72")
+	var hx: float = data.body_size.x * 0.5
+	var hy: float = data.body_size.y * 0.5
+	body_poly.polygon = PackedVector2Array([
+		Vector2(-hx * 0.7, -hy), Vector2(hx * 0.6, -hy * 0.8),
+		Vector2(hx, hy), Vector2(-hx, hy),
+	])
+
+
+func ai_step(delta: float) -> void:
+	apply_gravity(delta)
+	if is_on_wall() or is_ledge_ahead(data.body_size.x * 0.5 + 4.0):
+		facing = -facing
+	velocity.x = facing * data.move_speed
+	move_and_slide()
+	if is_on_floor():
+		_trail_timer += 1
+		if _trail_timer >= TRAIL_INTERVAL_FRAMES:
+			_trail_timer = 0
+			_spawn_wax_trail()
+
+
+func _spawn_wax_trail() -> void:
+	var container: Node = get_parent()
+	if container == null:
+		return
+	var dot: WaxTrailDot = WaxTrailDot.new()
+	dot.global_position = global_position + Vector2(0.0, data.body_size.y * 0.5 - 1.0)
+	container.add_child(dot)
+
+
+class WaxTrailDot:
+	extends Polygon2D
+	var _frames: int = 40
+
+	func _init() -> void:
+		color = Color("#6b5a4a", 0.7)
+		polygon = PackedVector2Array([
+			Vector2(-3, -1), Vector2(3, -1), Vector2(3, 1), Vector2(-3, 1),
+		])
+
+	func _physics_process(_delta: float) -> void:
+		_frames -= 1
+		color.a = 0.7 * float(_frames) / 40.0
+		if _frames <= 0:
+			queue_free()

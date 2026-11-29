@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="CombatTuning" format=3]
+
+[ext_resource type="Script" path="res://src/combat/combat_tuning.gd" id="1_ct"]
+
+[resource]
+script = ExtResource("1_ct")
+slash_startup_time = 0.033
+slash_active_time = 0.083
+slash_cooldown = 0.36
+slash_buffer_time = 0.15
+slash_horiz_size = Vector2(40, 26)
+slash_vert_size = Vector2(28, 40)
+slash_horiz_offset = 20.0
+slash_up_offset = -22.0
+slash_down_offset = 22.0
+slash_knockback = 120.0
+slash_knockback_duration = 0.1
+slash_recoil_speed = 60.0
+slash_recoil_duration = 0.08
+pogo_velocity = -380.0
+pricket_damages = PackedInt32Array(4, 6, 8, 10, 12)
+hit_enemy_hitstop = 0.04
+hit_enemy_flash_time = 0.06
+kill_enemy_hitstop = 0.08
+kill_screenshake_intensity = 2.0
+kill_screenshake_duration = 0.12
+player_hurt_hitstop = 0.08
+player_hurt_screenshake_intensity = 3.5
+player_hurt_screenshake_duration = 0.18
+player_hurt_knockback = Vector2(180, -200)
+player_hurt_lock_time = 0.15
+player_iframe_time = 1.0
+player_blink_interval_frames = 3
+player_death_duration = 1.2
+parry_window_frames = 6
+parry_flame_gain = 22
+parry_hitstop = 0.12
+parry_screenshake_intensity = 3.0
+parry_screenshake_duration = 0.15
+parry_stun_small = 1.0
+parry_boss_stagger = 25
+parry_projectile_damage_mult = 2
+clash_knockback_speed = 60.0
+clash_knockback_duration = 0.1
+clash_hitstop = 0.05
+flame_max = 99
+flame_hit_gain = 11
+remelt_cost = 33
+remelt_hold_time = 0.85
+remelt_tap_threshold = 0.15
+remelt_heal_amount = 1
+ember_shot_cost = 33
+ember_shot_damage_lv1 = 15
+ember_shot_damage_lv2 = 25
+ember_shot_pierce_lv1 = 1
+ember_shot_speed = 320.0
+ember_shot_lifetime = 1.2
+ember_shot_size = Vector2(14, 10)

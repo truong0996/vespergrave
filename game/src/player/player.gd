@@ -5,8 +5,10 @@ extends CharacterBody2D
 ## The node origin is the centre of the collision box.
 
 signal state_changed(previous: StringName, current: StringName)
+signal death_sequence_finished
 
 const TUNING_PATH: String = PlayerTuning.PATH
+const COMBAT_TUNING_PATH: String = CombatTuning.PATH
 ## A state may hand over to another within the same physics frame (so input is never delayed);
 ## this guards against ping-pong bugs.
 const MAX_TRANSITIONS_PER_FRAME: int = 4
@@ -15,6 +17,7 @@ const MAX_TRANSITIONS_PER_FRAME: int = 4
 enum JumpKind { GROUND, AIR, WALL }
 
 @export var tuning: PlayerTuning
+@export var combat_tuning: CombatTuning
 
 ## +1 = facing right, -1 = facing left.
 var facing: int = 1
@@ -30,6 +33,8 @@ var dash_cooldown_frames: int = 0
 ## One Flicker and one double jump per airborne period; refilled on the floor (dash also on a wall).
 var air_dash_used: bool = false
 var air_jump_used: bool = false
+var hurt_knockback_dir: float = -1.0
+var combat: PlayerCombat = null
 
 var _states: Dictionary[StringName, PlayerState] = {}
 var _state: PlayerState = null
@@ -38,8 +43,11 @@ var _state: PlayerState = null
 func _ready() -> void:
 	if tuning == null:
 		tuning = load(TUNING_PATH) as PlayerTuning
+	if combat_tuning == null:
+		combat_tuning = load(COMBAT_TUNING_PATH) as CombatTuning
 	_apply_body_size()
 	add_to_group(&"player")
+	combat = PlayerCombat.new(self, combat_tuning)
 	_states = {
 		&"idle": PlayerStateIdle.new(self),
 		&"run": PlayerStateRun.new(self),
@@ -48,14 +56,23 @@ func _ready() -> void:
 		&"flicker": PlayerStateFlicker.new(self),
 		&"wall_slide": PlayerStateWallSlide.new(self),
 		&"glide": PlayerStateGlide.new(self),
+		&"remelt": PlayerStateRemelt.new(self),
+		&"hurt": PlayerStateHurt.new(self),
+		&"dead": PlayerStateDead.new(self),
 	}
 	_enter_state(&"fall")
 
 
 func _physics_process(delta: float) -> void:
 	_update_timers()
+	if combat != null:
+		combat.step()
+	if Hitstop.is_frozen():
+		return
 	for _i: int in MAX_TRANSITIONS_PER_FRAME:
 		var next: StringName = _state.physics_update(delta)
+		if Hitstop.is_frozen():
+			return
 		if next == &"":
 			_update_visual()
 			return
@@ -121,8 +138,8 @@ func gravity_for(vy: float) -> float:
 
 ## Horizontal acceleration towards the input direction (or friction when there is none).
 func move_horizontal(delta: float, on_ground: bool, max_speed: float = -1.0) -> void:
-	if input_lock_frames > 0:
-		return # wall jump: keep the kick-off velocity
+	if input_lock_frames > 0 or (combat != null and combat.recoil_frames > 0):
+		return # wall jump or slash recoil: preserve kick-off velocity
 	var move_x: float = input().move_x
 	var speed: float = tuning.run_speed if max_speed < 0.0 else max_speed
 	var accel: float = tuning.ground_accel if on_ground else tuning.air_accel
@@ -133,7 +150,7 @@ func move_horizontal(delta: float, on_ground: bool, max_speed: float = -1.0) -> 
 	elif velocity.x != 0.0 and signf(velocity.x) != signf(move_x):
 		rate = decel # turning around brakes first
 	velocity.x = move_toward(velocity.x, move_x * speed, rate * delta)
-	if move_x != 0.0:
+	if move_x != 0.0 and (combat == null or not combat.is_slashing()):
 		facing = 1 if move_x > 0.0 else -1
 
 
@@ -165,7 +182,57 @@ func teleport(to: Vector2, keep_velocity: bool, face: int = 0) -> void:
 	air_dash_used = false
 	air_jump_used = false
 	wall_side = 0
+	if combat != null:
+		combat.reset_action_state()
 	_enter_state(&"fall")
+
+
+func request_state(next: StringName) -> void:
+	if _states.has(next):
+		_enter_state(next)
+
+
+## Applies non-hazard or hazard damage to Taper (03 §3.4, §5). Returns true when damage was taken.
+func take_damage(info: DamageInfo) -> bool:
+	if DebugTools.god_mode or state_name == &"dead" or info == null or info.amount <= 0:
+		return false
+	if combat != null and combat.iframe_frames > 0:
+		return false
+	if state_name == &"remelt":
+		# Getting hit during Remelt cancels it AND loses 33 Flame (03 §5).
+		GameState.lose_flame(combat_tuning.remelt_cost)
+	if combat != null:
+		combat.reset_action_state()
+	GameState.damage_wax(info.amount)
+	EventBus.player_damaged.emit(info.amount, info)
+	if info.kind != DamageInfo.Kind.HAZARD:
+		Hitstop.freeze_combat(combat_tuning.player_hurt_hitstop, self, [info.source])
+	CameraRig.shake_current(get_tree(), combat_tuning.player_hurt_screenshake_intensity, combat_tuning.player_hurt_screenshake_duration)
+	if GameState.wax <= 0:
+		_enter_state(&"dead")
+		return true
+	var away: float = signf(global_position.x - info.origin.x)
+	if away == 0.0:
+		away = signf(info.direction.x)
+	if away == 0.0:
+		away = -float(facing)
+	hurt_knockback_dir = away
+	if combat != null:
+		combat.start_iframes()
+	if info.kind != DamageInfo.Kind.HAZARD:
+		_enter_state(&"hurt")
+	return true
+
+
+## Hazard hit (03 §3.4): 1 damage (unless god mode or already in i-frames) and returns true if fatal.
+func apply_hazard_damage(hazard: Node = null) -> bool:
+	if DebugTools.god_mode or state_name == &"dead":
+		return false
+	if combat != null and combat.iframe_frames > 0:
+		return GameState.wax <= 0
+	var info: DamageInfo = DamageInfo.create(1, hazard, Vector2.UP, 0.0, DamageInfo.Kind.HAZARD, false)
+	take_damage(info)
+	return GameState.wax <= 0
 
 
 func _enter_state(next: StringName) -> void:

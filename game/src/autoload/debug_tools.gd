@@ -54,10 +54,17 @@ func _input(event: InputEvent) -> void:
 	match key.keycode:
 		KEY_F1:
 			toggle_overlay()
+		KEY_F2:
+			god_mode = not god_mode
+			print("[DebugTools] god_mode: ", god_mode)
 		KEY_F3:
 			_get_teleport_menu().toggle()
 		KEY_F4:
 			toggle_all_abilities()
+		KEY_F5:
+			GameState.add_obol(1000)
+			GameState.set_flame(GameState.flame_cap)
+			print("[DebugTools] obol=%d flame=%d" % [GameState.obol, GameState.flame])
 		KEY_F9:
 			_get_tuning_panel().toggle()
 
@@ -86,6 +93,7 @@ func _get_tuning_panel() -> TuningPanel:
 		add_child(_tuning_panel)
 		_tuning_panel.set_resources({
 			"player": load(PlayerTuning.PATH) as Resource,
+			"combat": load(CombatTuning.PATH) as Resource,
 			"camera": load(CameraRig.TUNING_PATH) as Resource,
 			"room": load(RoomTuning.PATH) as Resource,
 		})

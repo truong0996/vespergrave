@@ -11,6 +11,34 @@ extends Node2D
 @export var bounds: Rect2 = Rect2()
 
 
+func _ready() -> void:
+	_spawn_entities()
+
+
+func _spawn_entities() -> void:
+	var holder: Node = get_node_or_null("Generated/Entities")
+	if holder == null:
+		return
+	var game_state: Node = get_node_or_null("/root/GameState")
+	var factory: GDScript = null
+	for child: Node in holder.get_children():
+		var marker: Marker2D = child as Marker2D
+		if marker == null or not marker.has_meta(&"entity_type"):
+			continue
+		var entity_type: String = str(marker.get_meta(&"entity_type"))
+		var pid: String = "%s/%s" % [room_id, marker.name]
+		if game_state != null and (game_state.get("session_kills") as Dictionary).has(pid):
+			continue
+		if factory == null:
+			factory = load("res://src/enemies/enemy_factory.gd") as GDScript
+		var enemy: Node2D = factory.call("create", entity_type, pid) as Node2D
+		if enemy != null:
+			var data: Resource = enemy.get("data") as Resource
+			var body_size: Vector2 = data.get("body_size") if data != null else Vector2(16.0, 16.0)
+			enemy.position = marker.position - Vector2(0.0, body_size.y * 0.5)
+			add_child(enemy)
+
+
 func has_tag(tag: String) -> bool:
 	return tags.has(tag)
 

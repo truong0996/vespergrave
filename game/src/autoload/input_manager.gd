@@ -9,6 +9,12 @@ var snapshot: InputSnapshot = InputSnapshot.new()
 
 var _script: InputScript = null
 var _finished_emitted: bool = false
+var _latched_jump: bool = false
+var _latched_attack: bool = false
+var _latched_dash: bool = false
+var _latched_cast: bool = false
+var _latched_grapple: bool = false
+var _latched_interact: bool = false
 
 
 func _ready() -> void:
@@ -50,7 +56,32 @@ func advance() -> InputSnapshot:
 			script_finished.emit()
 	else:
 		snapshot = _poll_real_input()
+		if Hitstop.is_frozen():
+			# Latch button edges during hitstop so inputs are never swallowed (03 §11).
+			_latched_jump = _latched_jump or snapshot.jump_pressed
+			_latched_attack = _latched_attack or snapshot.attack_pressed
+			_latched_dash = _latched_dash or snapshot.dash_pressed
+			_latched_cast = _latched_cast or snapshot.cast_pressed
+			_latched_grapple = _latched_grapple or snapshot.grapple_pressed
+			_latched_interact = _latched_interact or snapshot.interact_pressed
+		else:
+			snapshot.jump_pressed = snapshot.jump_pressed or _latched_jump
+			snapshot.attack_pressed = snapshot.attack_pressed or _latched_attack
+			snapshot.dash_pressed = snapshot.dash_pressed or _latched_dash
+			snapshot.cast_pressed = snapshot.cast_pressed or _latched_cast
+			snapshot.grapple_pressed = snapshot.grapple_pressed or _latched_grapple
+			snapshot.interact_pressed = snapshot.interact_pressed or _latched_interact
+			_clear_latched()
 	return snapshot
+
+
+func _clear_latched() -> void:
+	_latched_jump = false
+	_latched_attack = false
+	_latched_dash = false
+	_latched_cast = false
+	_latched_grapple = false
+	_latched_interact = false
 
 
 func _poll_real_input() -> InputSnapshot:

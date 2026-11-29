@@ -18,7 +18,7 @@ godot --path game -- --input-script=res://tests/scripts/x.json --screenshot=user
 |---|---|---|
 | `--room=<id>` `--door=<L/R/U/D>` | start in a room / at a door | parsed (`DebugTools`); applied once `RoomManager` exists |
 | `--grant=all` / `--grant=dash,glide` | grant abilities (ids in `src/player/ability.gd`) | works (`GameState`); F4 in-game toggles all |
-| `--god` | invincible | parsed |
+| `--god` | invincible | works (`Player.take_damage`) |
 | `--quit-after=<n>` | quit after n physics frames | works |
 | `--input-script=<path>` | scripted input (JSON, format in `src/input/input_script.gd`; sample `tests/scripts/walk_right.json`) | works (`InputManager`) |
 | `--screenshot=<path>` | viewport capture after N frames | parsed; not implemented yet |
@@ -26,10 +26,12 @@ godot --path game -- --input-script=res://tests/scripts/x.json --screenshot=user
 ## Debug keys (debug builds only; 08 §7)
 | Key | Does |
 |---|---|
-| F1 | overlay: player state/pos/velocity/room/abilities + outlines of the player body (cyan), hazards (red), doors (green) |
+| F1 | overlay: player state/pos/velocity/wax/flame/obol/room/abilities + outlines of player body/hurtbox/slash, hazards, doors, enemy hitboxes |
+| F2 | toggle god mode |
 | F3 | teleport menu (pauses): Up/Down + Enter, or double click, picks a room spawn / door; Esc or F3 closes |
 | F4 | grant all abilities / take them all away |
-| F9 | tuning panel (pauses): live-edit Player/Camera/Room tuning numbers; per-resource **Save** writes the `.tres`, **Revert** reloads it; Esc or F9 closes |
+| F5 | +1000 Obol, full Flame (99) |
+| F9 | tuning panel (pauses): live-edit Player/Combat/Camera/Room tuning numbers; per-resource **Save** writes the `.tres`, **Revert** reloads it; Esc or F9 closes |
 
 Code in `src/debug/`; keys are handled by `src/autoload/debug_tools.gd`.
 

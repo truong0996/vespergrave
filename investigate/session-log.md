@@ -179,3 +179,15 @@
 **Kết quả:** user chơi thử M1, báo "mọi thứ mượt" → **Gate G2 qua, M1 xong** (141/141 test pass). Phím mặc định Z dash / X nhảy / C chém (D-034). Chưa push.
 **Việc tiếp theo:** M2 — Combat prototype (Hitbox/Hurtbox, chém, pogo...).
 **Blocker:** không.
+
+## 2026-11-29 (phiên 7) — Antigravity (Gemini)
+**Đã làm (M2 — Combat prototype):**
+- Core combat (`src/combat/`): `CombatLayers`, `CombatTuning` (`data/tuning/combat_tuning.tres`), `DamageInfo` (`attack_id` dedup), `Hitbox`, `Hurtbox`, `Health`, `HitFlash` shader, `Projectile`, `ObolDrop`, `ParryTotem` (test projectile).
+- Player combat (`src/player/player_combat.gd` + `states/player_state_{hurt,dead,remelt}.gd`): chém ngang/lên/xuống (startup 2f, active 5f, cooldown 0.36s, buffer 0.15s, luân phiên A/B), recoil, **pogo** (`vy=-380`, reset dash & double jump trên quái & gai), Perfect Parry (cửa sổ 6f, +22 Flame, hitstop 0.12s, choáng 1s, đánh bật đạn ×2 dmg, reset dash/jump) / Clash (0 Flame, đẩy lùi, hitstop 0.05s), Hurt (`±180, -200`, lock 0.15s, i-frames 1s nhấp nháy), Dead (1.2s → reload phòng), Flame (+11/hit), Remelt (giữ `L` 0.85s → +1 Wax/-33 Flame; bị đánh → hủy & mất 33), Ember Shot (nhấn nhanh `L` → 15 dmg, xuyên 1 quái).
+- Autoload & debug: `Hitstop` (freeze bằng `instance_id` + `InputManager` latch input trong lúc hitstop), `CameraRig.shake()`, `EventBus` signals, `GameState` Wax/Flame/Obol/Spells, `RoomManager` (hazard 1 dmg + death respawn), `DebugTools` F2 (god mode) / F5 (+1000 Obol, full Flame) / F9 (thêm `combat`) / F1 (vẽ hurtbox/slash/enemy hitbox).
+- Quái (`src/enemies/` + `data/enemies/*.tres`): `EnemyBase`, `Gutterling` (8 HP, 40 px/s, 2 Obol), `GloamCrow` (8 HP, telegraph lóe ấm 0.5s, lao 260 px/s parry được, 3 Obol), `ReliquaryPilgrim` (12 HP, khiên trước chặn chém ngang, chém sau/trên + pogo được, slam khói tím không parry được, 4 Obol). `Room._ready()` tự spawn entity `E#` theo `EnemyFactory`.
+- HUD & phòng test: `CombatHud` (Wax + Flame + Obol nghe `EventBus`), `rooms/ascii/test/t_combat.txt` → `t_combat.tscn`.
+- Test: thêm `test_combat_core.gd` (5), `test_player_combat.gd` (12), `test_enemies_and_hud.gd` (7) → tổng **165/165 pass** (1759 asserts); chạy headless `t_combat` sạch. Quyết định D-035..D-037.
+**Chưa làm / lưu ý:** chưa chơi thử bằng mắt (cần user ở Gate G2). `EmberShot` tạm mở sẵn trong `GameState.spells` cho M2 (chuyển về pickup R1 ở M4); `ParryTotem` là turret test tạm trong `t_combat`.
+**Việc tiếp theo:** **Gate G2** — user chơi thử M2 (`godot --path game -- --room=t_combat --grant=all`), phản hồi cảm giác combat/parry/pogo rồi qua M3.
+**Blocker:** cần user (G2).

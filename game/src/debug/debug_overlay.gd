@@ -45,9 +45,11 @@ static func describe(player: Player) -> String:
 		return "no player"
 	var room_id: String = RoomManager.current_room.room_id if RoomManager.current_room != null else "-"
 	var abilities: String = ",".join(GameState.abilities) if not GameState.abilities.is_empty() else "-"
-	return "state %s  facing %d  floor %s\npos %.1f, %.1f  vel %.1f, %.1f\nroom %s  abilities %s\nfps %d" % [
+	return "state %s  facing %d  floor %s\npos %.1f, %.1f  vel %.1f, %.1f\nwax %d/%d  flame %d/%d  obol %d%s\nroom %s  abilities %s\nfps %d" % [
 		player.state_name, player.facing, str(player.is_on_floor()),
 		player.global_position.x, player.global_position.y, player.velocity.x, player.velocity.y,
+		GameState.wax, GameState.wax_max, GameState.flame, GameState.flame_cap, GameState.obol,
+		" [GOD]" if DebugTools.god_mode else "",
 		room_id, abilities, Engine.get_frames_per_second()]
 
 
@@ -63,6 +65,12 @@ class ShapeDrawer:
 	func _draw() -> void:
 		var player: Node = get_parent()
 		_outline(player.get_node_or_null("CollisionShape2D") as CollisionShape2D, DebugOverlay.COLOR_PLAYER)
+		var hurt: Hurtbox = player.get_node_or_null("PlayerHurtbox") as Hurtbox
+		if hurt != null:
+			_outline(hurt.get_node_or_null("CollisionShape2D") as CollisionShape2D, Color(1.0, 0.9, 0.25))
+		var slash: Hitbox = player.get_node_or_null("SlashHitbox") as Hitbox
+		if slash != null and slash.active:
+			_outline(slash.get_node_or_null("CollisionShape2D") as CollisionShape2D, Color(1.0, 0.65, 0.15))
 		var room: Room = RoomManager.current_room
 		if room == null:
 			return
@@ -70,6 +78,9 @@ class ShapeDrawer:
 			_outline(hazard.get_node_or_null("CollisionShape2D") as CollisionShape2D, DebugOverlay.COLOR_HAZARD)
 		for door: Door in room.get_doors():
 			_outline(door.get_node_or_null("CollisionShape2D") as CollisionShape2D, DebugOverlay.COLOR_DOOR)
+		for hb: Node in get_tree().get_nodes_in_group(&"debug_enemy_hitbox"):
+			if hb is Hitbox and (hb as Hitbox).active:
+				_outline(hb.get_node_or_null("CollisionShape2D") as CollisionShape2D, Color(1.0, 0.2, 0.8))
 
 	func _outline(shape_node: CollisionShape2D, color: Color) -> void:
 		if shape_node == null:
