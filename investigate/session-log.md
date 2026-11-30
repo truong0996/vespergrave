@@ -352,3 +352,12 @@
 **Chưa làm / lưu ý:** VFX HD đặt cạnh sprite pixel 640×360 cũ nên tạm lệch độ nét (hết khi có art HD). Chưa có hit-VFX cho quái chết/boss riêng, chưa VFX cho Remelt/cast/wall-slide/land. UI "đơn điệu": chưa làm, chờ art từ Gemini (PROMPTS §5). Palette Vesper 32 hạ thành "màu gốc" và việc viết lại 11/12 cho HD vẫn **ĐỀ XUẤT** (D-071).
 **Việc tiếp theo:** user duyệt (G3) **Taper anchor** (`art-inbox/00_style_anchor/3d0fb387-….jpg`) và sheet 10 pose (`art-inbox/01_taper/cf7c2e83-….jpg`, 5×2, nền xanh; đã bỏ vào cuối phiên, chưa xử lý). Agent xoá nền, cắt pose, canh đường chân, tích hợp vào `TaperAnimator`; rồi quái, boss; sau đó UI/VFX đợt 2 và task M6-4 (HUD/menu/bản đồ/font) theo art HD.
 **Blocker:** chờ user duyệt anchor/pose (G3).
+
+
+## Phiên tiếp — 2026-11-30 (Gemini — art-inbox HD assets: 8 quái + Sentinel + AI Studio prompts)
+**Đã làm:**
+- Gen 3 pose sheet quái (`art-inbox/02_enemies/{gloam_crow,gutterling,lychgate_guard}_sheet_v1.png`) trước khi chạm quota 5h của `generate_image`.
+- Soạn bộ prompt trọn gói cho Google AI Studio tại `art-inbox/AI_STUDIO_PROMPTS.md`.
+- User gen thêm và lưu đủ 5 quái còn lại (`art-inbox/02_enemies/{censer_bearer,coffin_crawler,gloam_rat,pilgrim,weeping_statue}_sheet_v1.jpg`) và trọn bộ 3 pose Lychgate Sentinel (`art-inbox/03_bosses/sentinel_{idle,telegraph,attack}_v1.jpg`).
+**Việc tiếp theo:** Gen tiếp 2 boss còn lại (`snuffer`, `gravewarden` trong `03_bosses/`), bộ UI (`04_ui_vfx/`), nền parallax R0/R1 (`05_environment/`), rồi duyệt G3 và tách nền/cắt frame tích hợp vào `game/`.
+**Blocker:** không.

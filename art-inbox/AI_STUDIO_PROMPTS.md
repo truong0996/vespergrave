@@ -1,0 +1,351 @@
+# Hướng dẫn & Prompt trọn gói cho Google AI Studio
+
+File này tổng hợp **prompt copy-paste 1 lần** (đã gộp sẵn Style Preamble + mô tả chi tiết + quy chuẩn nền/góc nhìn) cho toàn bộ phần art còn thiếu trong `art-inbox/`, tối ưu cho giao diện **chat nối tiếp** trên Google AI Studio.
+
+> **Ảnh style anchor chuẩn dùng để đính kèm:**
+> [3d0fb387-8392-40ad-883b-61c10f7f38f7.jpg](00_style_anchor/3d0fb387-8392-40ad-883b-61c10f7f38f7.jpg)
+
+---
+
+## Cách thao tác nhanh trên Google AI Studio
+
+1. Chọn model sinh ảnh trong AI Studio (ví dụ dòng Gemini / Nano Banana có hỗ trợ đính kèm ảnh tham chiếu).
+2. **Kiểm tra nhanh mỗi ảnh sinh ra trước khi tải về:**
+   - Nét mực đen đậm, có gạch bóng ngang kiểu tranh khắc gỗ (woodcut/Doré) trong vùng tối, đúng chất ảnh anchor.
+   - **Quái & Boss:** quay sang **PHẢI**, nhìn ngang **trực giao** (không góc 3/4), **TUYỆT ĐỐI KHÔNG CÓ lửa/ánh sáng màu cam hoặc vàng** (chỉ dùng tím xám Gloam).
+   - Nền xanh lá phẳng `#00FF00` (trừ `ui_title_logo_bg` và 2 lớp nền xa `r0_bg_far`, `r1_bg_far`).
+   - Nếu ảnh hơi sai (vd: có lửa cam, quay nhầm trái, chạm mép): **nhắn sửa ngay trong chính chat đó** bằng các câu mẫu ở cuối file thay vì mở chat mới.
+
+### Bảng tiến độ hiện tại
+- **Đã có:** Taper anchor (`00_style_anchor/`), Taper 10-pose sheet (`01_taper/`), `gloam_crow_sheet_v1.png`, `gutterling_sheet_v1.png`, `lychgate_guard_sheet_v1.png` (`02_enemies/`).
+- **Cần làm tiếp:**
+  1. `02_enemies/` — **5 quái còn lại** (+ prompt sửa v2 tùy chọn cho Gutterling / Lychgate Guard).
+  2. `03_bosses/` — **3 boss × 3 pose = 9 ảnh**.
+  3. `04_ui_vfx/` — **5 ảnh UI**.
+  4. `05_environment/` — **6 lớp nền parallax R0 & R1**.
+
+---
+
+## Phần 1 — 5 Quái còn lại (`02_enemies/`)
+
+> **Thiết lập cho mỗi quái:** Mở **1 chat mới cho mỗi con** → Đính kèm ảnh anchor Taper → Chọn **Aspect Ratio `16:9`** → Dán 1 block prompt dưới đây → Lưu ảnh vào `art-inbox/02_enemies/<tên_file>_v1.png`.
+
+### 1.1 Reliquary Pilgrim → `02_enemies/pilgrim_sheet_v1.png`
+```text
+Use the attached image ONLY as a style reference (bold dark ink outline, subtle Gustave Dore horizontal hatching in deep shadows, soft painterly woodcut shading); this is a different, hostile character.
+
+STYLE & VIEW: Hand-painted 2D gothic metroidvania game art ("Vespergrave", woodcut by candlelight). Strict orthographic side view, ALL 3 poses facing RIGHT, no perspective, no 3/4 view, lit softly from above-front. NOT pixel art, NOT 3D render, NOT glossy.
+
+CHARACTER: "Reliquary Pilgrim", a hunched hooded figure in a long weathered cold blue-grey travel robe (#3e4657, #545e6f, #8c96a3) with a tall pointed lancet-arch hood. He hugs a large ornate dark wood-and-bronze reliquary box (#3d3020, #6e5634, #a8844a) in front of his chest as a shield (box facing right). His face is hidden inside the hood shadow with only one tiny desaturated violet-grey ember-eye (#9a84a0). No real-world religious symbols or crosses.
+
+PALETTE RULE: Hostile creature — ANY glow or ember MUST be desaturated violet-grey Gloam (#4b3754, #6e5578, #9a84a0). NEVER use any orange, yellow, or warm fire.
+
+LAYOUT & OUTPUT: Wide 16:9 horizontal pose sheet with 3 poses side by side, equal spacing, same character scale, same ground baseline, left to right:
+1) Idle: walking slowly hunched forward hugging the reliquary box.
+2) Attack telegraph: reliquary box raised slightly and braced back in anticipation.
+3) Attack active: reliquary box thrust sharply forward in a heavy shove.
+Background MUST be perfectly flat solid pure green (#00FF00), no ground, no cast shadow, no gradient, no grid lines, no boxes, no text, no watermark. Generous green margin around all 3 poses.
+```
+
+### 1.2 Weeping Statue → `02_enemies/weeping_statue_sheet_v1.png`
+```text
+Use the attached image ONLY as a style reference (bold dark ink outline, subtle Gustave Dore horizontal hatching in deep shadows, soft painterly woodcut shading); this is a different, hostile character.
+
+STYLE & VIEW: Hand-painted 2D gothic metroidvania game art ("Vespergrave", woodcut by candlelight). Strict orthographic side view, ALL 3 poses facing RIGHT, no perspective, no 3/4 view, lit softly from above-front. NOT pixel art, NOT 3D render, NOT glossy.
+
+CHARACTER: "Weeping Statue", a stone graveyard mourner statue in a long draped stone robe, veiled head bowed, made of weathered cold grey stone (#3e4657, #545e6f, #8c96a3, #b0b7bd) with subtle patches of muted green moss (#4a5a3a). No real-world religious symbols.
+
+PALETTE RULE: Hostile creature — ANY cracks, glow, or smoke MUST be desaturated violet-grey Gloam (#4b3754, #6e5578, #9a84a0). NEVER use any orange, yellow, or warm light.
+
+LAYOUT & OUTPUT: Wide 16:9 horizontal pose sheet with 3 poses side by side, equal spacing, same character scale, same ground baseline, left to right:
+1) Idle: perfectly still ordinary veiled statue with stone hands covering its bowed face.
+2) Attack telegraph: cracks of desaturated violet-grey light spreading across the stone, hands starting to lower from the face.
+3) Attack active: stone arms swung forward in a heavy sweeping blow, hood pulled back slightly revealing an empty hollow dark face with desaturated violet-grey smoke streaming from the eyes.
+Background MUST be perfectly flat solid pure green (#00FF00), no ground, no cast shadow, no gradient, no grid lines, no boxes, no text, no watermark. Generous green margin around all 3 poses.
+```
+
+### 1.3 Coffin Crawler → `02_enemies/coffin_crawler_sheet_v1.png`
+```text
+Use the attached image ONLY as a style reference (bold dark ink outline, subtle Gustave Dore horizontal hatching in deep shadows, soft painterly woodcut shading); this is a different, hostile character.
+
+STYLE & VIEW: Hand-painted 2D gothic metroidvania game art ("Vespergrave", woodcut by candlelight). Strict orthographic side view, ALL 3 poses facing RIGHT, no perspective, no 3/4 view, lit softly from above-front. NOT pixel art, NOT 3D render, NOT glossy.
+
+CHARACTER: "Coffin Crawler", a narrow weathered wooden-and-bronze coffin (#3d3020, #6b5a4a, #6e5634) moving horizontally on many thin pale bone/wax hand-like legs underneath (#d4c3a3, #a38d72). Desaturated violet-grey smoke (#6e5578, #9a84a0) leaks from the lid crack, with a tiny cold violet-grey eye glinting inside. No real-world religious symbols.
+
+PALETTE RULE: Hostile creature — ANY glow or smoke MUST be desaturated violet-grey Gloam (#4b3754, #6e5578, #9a84a0). NEVER use any orange or yellow.
+
+LAYOUT & OUTPUT: Wide 16:9 horizontal pose sheet with 3 poses side by side, equal spacing, same scale, same ground baseline, left to right:
+1) Idle: scuttling slowly right with the lid slightly cracked open.
+2) Attack telegraph: lid cracked wide open and shaking, pale legs braced low.
+3) Attack active: charging fast and low to the right, lid snapped shut, legs in rapid running stride.
+Background MUST be perfectly flat solid pure green (#00FF00), no ground, no cast shadow, no gradient, no grid lines, no boxes, no text, no watermark. Generous green margin around all 3 poses.
+```
+
+### 1.4 Censer Bearer → `02_enemies/censer_bearer_sheet_v1.png`
+```text
+Use the attached image ONLY as a style reference (bold dark ink outline, subtle Gustave Dore horizontal hatching in deep shadows, soft painterly woodcut shading); this is a different, hostile character.
+
+STYLE & VIEW: Hand-painted 2D gothic metroidvania game art ("Vespergrave", woodcut by candlelight). Strict orthographic side view, ALL 3 poses facing RIGHT, no perspective, no 3/4 view, lit softly from above-front. NOT pixel art, NOT 3D render, NOT glossy.
+
+CHARACTER: "Censer Bearer", a lanky stooped figure in a ragged near-black dark robe (#1a1726, #27243a, #3e4657) with a tall pointed shadowed hood and long thin arms, holding a long chain with a swinging tarnished bronze censer (thurible, #3d3020, #6e5634, #a8844a) that leaks desaturated violet-grey smoke.
+
+PALETTE RULE: CRITICAL — Hostile creature. The censer smoke AND burning coals MUST glow desaturated violet-grey (#4b3754, #6e5578, #9a84a0). NEVER use orange, yellow, or red fire/coals.
+
+LAYOUT & OUTPUT: Wide 16:9 horizontal pose sheet with 3 poses side by side, equal spacing, same scale, same ground baseline, left to right:
+1) Idle: stooped and swaying gently, holding the hanging censer by its chain.
+2) Attack telegraph: swinging the bronze censer high in a wide arc overhead.
+3) Attack active: long arm thrown forward swinging the censer forward and releasing a burning desaturated violet-grey glowing coal in an arc.
+Background MUST be perfectly flat solid pure green (#00FF00), no ground, no cast shadow, no gradient, no grid lines, no boxes, no text, no watermark. Generous green margin around all 3 poses.
+```
+
+### 1.5 Gloam Rat → `02_enemies/gloam_rat_sheet_v1.png`
+```text
+Use the attached image ONLY as a style reference (bold dark ink outline, subtle Gustave Dore horizontal hatching in deep shadows, soft painterly woodcut shading); this is a different, hostile character.
+
+STYLE & VIEW: Hand-painted 2D gothic metroidvania game art ("Vespergrave", woodcut by candlelight). Strict orthographic side view, ALL 3 poses facing RIGHT, no perspective, no 3/4 view, lit softly from above-front. NOT pixel art, NOT 3D render, NOT glossy.
+
+CHARACTER: "Gloam Rat", a small sleazy rat made of melted dirty wax and dark soot (#6b5a4a, #a38d72, #27243a, #1a1726), sleek low body, thin tail, pale desaturated violet-grey glowing eyes (#9a84a0), thin wisps of violet-grey smoke rising from its eroded back.
+
+PALETTE RULE: Hostile creature — ANY eye glow or smoke MUST be desaturated violet-grey Gloam. NEVER use orange or yellow.
+
+LAYOUT & OUTPUT: Wide 16:9 horizontal pose sheet with 3 poses side by side, equal spacing, same scale, same ground baseline, left to right:
+1) Idle: crouched low, sniffing forward.
+2) Attack telegraph: coiled tight in a low crouch ready to spring.
+3) Attack active: sprinting leap forward horizontally with jaws open.
+Background MUST be perfectly flat solid pure green (#00FF00), no ground, no cast shadow, no gradient, no grid lines, no boxes, no text, no watermark. Generous green margin around all 3 poses.
+```
+
+*(Tùy chọn — nếu muốn gen lại bản sạch hơn cho 2 quái đã có `v1`)*:
+- **Gutterling v2:** Đính kèm [gutterling_sheet_v1.png](02_enemies/gutterling_sheet_v1.png) và nhắn: `Edit this sprite sheet: keep the exact same style, palette, and pose 1 crawling wax-stump shape, but change poses 2 and 3 so the creature stays a low crawling melted candle stump with stubby melted wax drip-legs instead of standing human-like legs and arms. Keep two tiny hollow dark eyes on all 3 poses and keep the flat #00FF00 green background.`
+- **Lychgate Guard v2:** Đính kèm [lychgate_guard_sheet_v1.png](02_enemies/lychgate_guard_sheet_v1.png) và nhắn: `Edit this sprite sheet: keep the exact same woodcut style and armour, but make these fixes across all 3 poses: (1) remove all soft violet halo/fog bleeding onto the #00FF00 green background so edges are crisp ink outlines; (2) change the helmet visor to a single narrow vertical slit with faint violet glow inside; (3) make the tower shield a clean flat-topped rectangle; (4) remove the extra hook on the butt end of the halberd in pose 2; (5) add slightly more top/bottom green margin.`
+
+---
+
+## Phần 2 — 3 Boss (`03_bosses/`, mỗi boss 1 chat, 3 lượt nối tiếp)
+
+> **Mẹo AI Studio để 3 pose của 1 boss giống hệt nhau:**
+> - Mở **1 chat cho mỗi boss**, chọn **Aspect Ratio `1:1`**.
+> - **Lượt 1:** Đính kèm ảnh **Taper anchor** + dán prompt `idle`. Chọn/lưu bản đẹp nhất.
+> - **Lượt 2 (trong cùng chat):** Nếu AI Studio tự nhớ ảnh vừa tạo thì chỉ cần dán prompt `telegraph` (chắc ăn hơn thì đính kèm thêm chính ảnh `idle` vừa tải về) + chọn `1:1`.
+> - **Lượt 3 (trong cùng chat):** Dán prompt `attack` + chọn `1:1`.
+
+### 2.1 Boss 1: Lychgate Sentinel
+
+**Lượt 1 (`03_bosses/sentinel_idle_v1.png`) — Đính kèm Taper anchor:**
+```text
+Use the attached image ONLY as a style reference (bold dark ink outline, subtle Gustave Dore horizontal hatching in deep shadows, soft painterly woodcut shading); this is a different, massive hostile boss character.
+
+STYLE & VIEW: Hand-painted 2D gothic metroidvania boss art ("Vespergrave", woodcut by candlelight). Strict orthographic side view, facing RIGHT, no perspective, no 3/4 view, lit softly from above-front. NOT pixel art, NOT 3D render, NOT glossy.
+
+CHARACTER: "Lychgate Sentinel", a huge stone-and-iron knight statue guarding a cemetery gate. Tall lancet-arched armour, heavy pauldrons, weathered cold blue-grey stone (#3e4657, #545e6f, #8c96a3, #b0b7bd) with patches of moss (#4a5a3a) and rusted dark iron (#1a1726, #3d3020, #6e5634). Instead of a helmet, its head is a dead black iron lantern (unlit, cold, cracked glass). It carries a huge mace shaped like a heavy hanging iron lantern on a chain-handle.
+POSE (Idle): Standing heavy and imposing, mace resting downward on the ground beside him.
+
+OUTPUT: Square 1:1 image, boss centred filling about 80% of the image height with generous empty margin on all sides. Perfectly flat solid pure green background (#00FF00), no ground, no cast shadow, no gradient, no text, no watermark. Never use orange or yellow.
+```
+
+**Lượt 2 (`03_bosses/sentinel_telegraph_v1.png`) — Cùng chat (đính kèm `sentinel_idle` vừa tạo nếu cần):**
+```text
+Keep the exact same Lychgate Sentinel boss character, proportions, armour details, stone/iron colours, and woodcut ink style from the previous image. Only change the pose, keeping strict orthographic side view facing RIGHT.
+
+POSE (Attack Telegraph): Both arms raising the huge lantern-mace high overhead, heavy armoured body leaning backward in windup anticipation. The lantern head remains cold/cracked with faint desaturated violet-grey Gloam (#6e5578, #9a84a0) stirring inside. Never use orange or yellow.
+
+OUTPUT: Square 1:1 image, same character scale and ground baseline, centred with generous margin on all sides, flat solid pure green background (#00FF00), no ground, no shadow, no text.
+```
+
+**Lượt 3 (`03_bosses/sentinel_attack_v1.png`) — Cùng chat:**
+```text
+Keep the exact same Lychgate Sentinel boss character, proportions, armour details, and woodcut ink style from the previous images. Only change the pose, keeping strict orthographic side view facing RIGHT.
+
+POSE (Attack Active): Huge lantern-mace slammed forcefully downward in front of him, body lunging forward with heavy weight. Both his iron lantern head and the lantern-mace now blaze inside with desaturated violet-grey Gloam fire (#4b3754, #6e5578, #9a84a0) — strictly violet-grey, NEVER orange or yellow.
+
+OUTPUT: Square 1:1 image, same character scale and ground baseline, centred with generous margin on all sides, flat solid pure green background (#00FF00), no ground slabs, no cast shadow, no text.
+```
+
+---
+
+### 2.2 Boss 2: The Snuffer
+
+**Lượt 1 (`03_bosses/snuffer_idle_v1.png`) — Đính kèm Taper anchor:**
+```text
+Use the attached image ONLY as a style reference (bold dark ink outline, subtle Gustave Dore horizontal hatching in deep shadows, soft painterly woodcut shading); this is a different, hostile boss character.
+
+STYLE & VIEW: Hand-painted 2D gothic metroidvania boss art ("Vespergrave", woodcut by candlelight). Strict orthographic side view, facing RIGHT, no perspective, no 3/4 view, lit softly from above-front. NOT pixel art, NOT 3D render, NOT glossy.
+
+CHARACTER: "The Snuffer", a fast, lean, predatory duelist in a long near-black storm coat (#0d0b14, #1a1726, #27243a) with a high collar, face hidden in shadow under a tall cone-shaped hat. He wields a long-handled candle snuffer (a long dark bronze/iron pole ending in a bell-shaped metal cone cap, #3d3020, #6e5634, #a8844a) as a polearm. IMPORTANT READABILITY: give the dark coat and hat crisp subtle lighter cold blue-grey rim highlights along the edges (#6d7889, #8c96a3) so silhouettes read clearly against dark scenes.
+POSE (Idle): Relaxed upright duelist stance, long candle-snuffer polearm held diagonally across his body.
+
+OUTPUT: Square 1:1 image, boss centred filling about 80% of the image height with generous empty margin on all sides. Perfectly flat solid pure green background (#00FF00), no ground, no cast shadow, no gradient, no text, no watermark. Never use orange or yellow.
+```
+
+**Lượt 2 (`03_bosses/snuffer_telegraph_v1.png`) — Cùng chat:**
+```text
+Keep the exact same The Snuffer boss character, lean proportions, tall cone hat, dark storm coat with cold blue-grey rim highlights, and long bell-capped candle snuffer polearm from the previous image. Strict orthographic side view facing RIGHT.
+
+POSE (Attack Telegraph / Parry Stance): Coiled defensive-aggressive parry stance, long candle-snuffer polearm held nearly vertically across his body in front of him, subtle desaturated violet-grey Gloam glint (#9a84a0) on the metal cone cap. Never use orange or yellow.
+
+OUTPUT: Square 1:1 image, same character scale and ground baseline, centred with generous margin on all sides, flat solid pure green background (#00FF00), no ground, no cast shadow, no text.
+```
+
+**Lượt 3 (`03_bosses/snuffer_attack_v1.png`) — Cùng chat:**
+```text
+Keep the exact same The Snuffer boss character, lean proportions, tall cone hat, dark storm coat with cold blue-grey rim highlights, and long bell-capped candle snuffer polearm from the previous images. Strict orthographic side view facing RIGHT.
+
+POSE (Attack Active): Agile forward lunge, storm coat billowing back, both hands thrusting the long candle-snuffer polearm horizontally forward with the metal cone cap leading to snuff out his target. Never use orange or yellow.
+
+OUTPUT: Square 1:1 image, same character scale and ground baseline, centred with generous margin on all sides, flat solid pure green background (#00FF00), no ground, no cast shadow, no text.
+```
+
+---
+
+### 2.3 Boss 3: The Gravewarden
+
+**Lượt 1 (`03_bosses/gravewarden_idle_v1.png`) — Đính kèm Taper anchor:**
+```text
+Use the attached image ONLY as a style reference (bold dark ink outline, subtle Gustave Dore horizontal hatching in deep shadows, soft painterly woodcut shading); this is a different, massive hostile boss character.
+
+STYLE & VIEW: Hand-painted 2D gothic metroidvania boss art ("Vespergrave", woodcut by candlelight). Strict orthographic side view, facing RIGHT, no perspective, no 3/4 view, lit softly from above-front. NOT pixel art, NOT 3D render, NOT glossy.
+
+CHARACTER: "The Gravewarden", a giant gravedigger, hunched and enormous, wearing a heavy mud-stained dark coat (#27243a, #3e4657, #6b5a4a, #3d3020) and a wide-brimmed hat, carrying a huge heavy iron gravedigger's shovel (#545e6f, #8c96a3). A storm lantern hangs from his belt, its glass glowing with trapped desaturated violet-grey Gloam light (#4b3754, #6e5578, #9a84a0). CRITICAL: lantern light MUST be violet-grey Gloam, NEVER orange or yellow. Wet, muddy, rain-soaked texture.
+POSE (Idle): Enormous hunched silhouette leaning heavily on the huge upright shovel beside him.
+
+OUTPUT: Square 1:1 image, boss centred filling about 80% of the image height with generous empty margin on all sides. Perfectly flat solid pure green background (#00FF00), no ground, no cast shadow, no gradient, no text, no watermark.
+```
+
+**Lượt 2 (`03_bosses/gravewarden_telegraph_v1.png`) — Cùng chat:**
+```text
+Keep the exact same The Gravewarden boss character, enormous hunched proportions, wide-brimmed hat, muddy long coat, belt lantern glowing desaturated violet-grey (never orange/yellow), and huge shovel from the previous image. Strict orthographic side view facing RIGHT.
+
+POSE (Attack Telegraph): Huge shovel swung far back behind him with both hands in a heavy windup, a few dark mud droplets flinging off the blade.
+
+OUTPUT: Square 1:1 image, same character scale and ground baseline, centred with generous margin on all sides, flat solid pure green background (#00FF00), no ground, no cast shadow, no text.
+```
+
+**Lượt 3 (`03_bosses/gravewarden_attack_v1.png`) — Cùng chat:**
+```text
+Keep the exact same The Gravewarden boss character, enormous hunched proportions, wide-brimmed hat, muddy long coat, belt lantern glowing desaturated violet-grey (never orange/yellow), and huge shovel from the previous images. Strict orthographic side view facing RIGHT.
+
+POSE (Attack Active): Wide, devastating horizontal sweep of the huge shovel forward in front of him, massive body twisted forward into the swing.
+
+OUTPUT: Square 1:1 image, same character scale and ground baseline, centred with generous margin on all sides, flat solid pure green background (#00FF00), no ground, no cast shadow, no text.
+```
+
+---
+
+## Phần 3 — Bộ UI Gothic (`04_ui_vfx/`)
+
+> **Thiết lập:** Mở **1 chat UI chung** (để đồng bộ chất đồng/khắc gỗ), đính kèm **Taper anchor** ở lượt 1.
+> - 4 món đầu chọn **Aspect Ratio `1:1`**, nền xanh `#00FF00`.
+> - Món thứ 5 (`ui_title_logo_bg`) chọn **Aspect Ratio `16:9`**, **KHÔNG** dùng nền xanh.
+
+### 3.1 Bình lửa HUD → `04_ui_vfx/ui_flame_vessel_v1.png` (`1:1`)
+```text
+Use the attached image ONLY as a style reference (bold dark ink outline, subtle Gustave Dore horizontal hatching, hand-painted woodcut gothic game art); this is a UI HUD icon.
+
+SUBJECT: A crystal bell-shaped glass vessel with an ornate tarnished dark-bronze rim (#3d3020, #6e5634, #a8844a) and small hanging bronze chains. The glass interior MUST be completely empty and dark/translucent-grey (NO flame, NO orange glow inside — the flame will be drawn separately by code). Subtle engraved hatching lines, gothic and elegant.
+VIEW & OUTPUT: Strict front orthographic view, centred in a 1:1 square image with generous margin, perfectly flat solid pure green background (#00FF00), no text, no watermark.
+```
+
+### 3.2 Thanh đoạn máu sáp → `04_ui_vfx/ui_wax_segments_v1.png` (`1:1` hoặc `16:9` đều được, giữ tỷ lệ ngang rộng)
+```text
+Use the exact same hand-painted woodcut gothic UI art style and dark ink line weight.
+
+SUBJECT: A horizontal row of 5 small ivory wax candle-stub segments (#d4c3a3, #f2ead6) sitting inside an ornate dark-bronze frame (#3d3020, #6e5634, #a8844a) with pointed gothic lancet-arch ends. Show 4 wax segments filled and the rightmost 1 segment empty/hollow dark recess. No flame, no orange glow.
+VIEW & OUTPUT: Strict front orthographic view, horizontally centred, perfectly flat solid pure green background (#00FF00), no text, no watermark.
+```
+
+### 3.3 Khung bảng UI → `04_ui_vfx/ui_panel_frame_v1.png` (`1:1`)
+```text
+Use the exact same hand-painted woodcut gothic UI art style and dark ink line weight.
+
+SUBJECT: An ornate gothic UI dialogue/menu panel frame. Thin elegant tarnished bronze border (#3d3020, #6e5634, #a8844a) with a subtle pointed lancet-arch top accent, small bell ornaments at the corners, and delicate engraved line work. The interior of the panel MUST be completely empty, filled only with flat plain aged parchment/wax colour (#d4c3a3) — no text, no icons, no illustrations inside.
+VIEW & OUTPUT: Strict symmetrical front view, centred in a 1:1 square image with generous margin, perfectly flat solid pure green background (#00FF00) OUTSIDE the frame only (keep the interior flat parchment #d4c3a3, NOT green).
+```
+
+### 3.4 Hoa văn góc UI → `04_ui_vfx/ui_corner_ornament_v1.png` (`1:1`)
+```text
+Use the exact same hand-painted woodcut gothic UI art style and dark ink line weight.
+
+SUBJECT: A single isolated tarnished bronze gothic corner ornament (#3d3020, #6e5634, #a8844a) featuring a stylized dead-vine curl and tiny bell motif, designed for top-left corner framing (90-degree L-shaped bracket silhouette). No real-world religious symbols.
+VIEW & OUTPUT: Strict front view, centred in a 1:1 square image with generous margin, perfectly flat solid pure green background (#00FF00), no text, no watermark.
+```
+
+### 3.5 Nền màn hình Title → `04_ui_vfx/ui_title_logo_bg_v1.png` (`16:9`, **KHÔNG nền xanh**)
+```text
+Use the exact same hand-painted woodcut gothic art style ("Vespergrave", Gustave Dore engraving meets candlelight, NOT pixel art, NOT 3D render).
+
+SUBJECT: A wide dark atmospheric title-screen backdrop: a lone gothic lychgate stone cemetery gate in a foggy night graveyard, silhouettes of crooked yew trees and leaning tombstones, cold blue-grey stone and deep near-black night (#0d0b14, #1a1726, #3e4657, #545e6f, #8c96a3), subtle engraved horizontal woodcut hatching in deep shadows. One tiny, lonely warm orange candle flame (#f08a2c, #ffc857) flickers on a small pricket beside the gate, casting faint warm light on the wet stone.
+LAYOUT & OUTPUT: Wide 16:9 composition, leave calm darker empty sky/space in the upper-left or upper-centre for title typography. NO green background, NO characters, NO text, NO logo, NO watermark, NO UI.
+```
+
+---
+
+## Phần 4 — Nền Môi trường R0 & R1 (`05_environment/`, mỗi vùng 1 chat)
+
+> **Thiết lập:** Chọn **Aspect Ratio `16:9`** cho cả 6 ảnh.
+> - **Mẹo nối liền (seamless horizontal):** Trong cả 6 ảnh yêu cầu chiều ngang lặp mượt không có cột/cây bị cắt cụt ở sát mép trái/phải.
+> - Lớp `far` = cảnh trời đầy đủ (**không** nền xanh); lớp `mid` và `near` = nền xanh `#00FF00` để tách lớp parallax đè lên trên.
+
+### 4.1 Vùng R0 — Lychgate (Cổng Nghĩa Trang, 1 chat 3 lượt)
+
+**Lượt 1 (`05_environment/r0_bg_far_v1.png`) — Đính kèm Taper anchor:**
+```text
+Use the attached image ONLY as a style reference (hand-painted woodcut gothic art, subtle Gustave Dore horizontal hatching in deep shadows, NOT pixel art, NOT 3D render).
+
+SUBJECT: 2D metroidvania far-background parallax layer for "R0 Lychgate" (cemetery outskirts at dusk/night). Overcast gloomy twilight blue-grey sky (#0d0b14, #1a1726, #27243a, #3e4657), distant rolling hills, silhouettes of old yew trees (#4a5a3a muted dark moss-grey) and a small distant gothic chapel roof spire on the horizon. Low contrast, atmospheric depth, no outlines, no characters, no warm orange light.
+VIEW & OUTPUT: Strict side-view 2D game background, wide 16:9, designed to tile seamlessly left-to-right horizontally. Full sky and distant terrain (NO green background), no text, no watermark.
+```
+
+**Lượt 2 (`05_environment/r0_bg_mid_v1.png`) — Cùng chat:**
+```text
+Keep the exact same woodcut gothic painting style and muted cold blue-grey + dark moss palette for "R0 Lychgate", matching the horizon height of the previous image.
+
+SUBJECT: 2D metroidvania mid-ground parallax layer: two weathered timber-and-stone lychgate arches with wooden shingle roofs connected by a mossy stone cemetery wall (#3e4657, #545e6f, #4a5a3a) and wrought-iron railings (#1a1726). Strict orthographic side view, wide 16:9, seamlessly repeating left-to-right horizontally (nothing cut awkwardly at left/right edges).
+OUTPUT: Place ONLY the mid-ground structures along the lower two-thirds of the 16:9 frame; the empty sky/gaps above and between railings MUST be perfectly flat solid pure green (#00FF00) for chroma-key layering. No characters, no ground shadow, no text.
+```
+
+**Lượt 3 (`05_environment/r0_bg_near_v1.png`) — Cùng chat:**
+```text
+Keep the exact same woodcut gothic painting style and muted cold blue-grey + dark moss palette for "R0 Lychgate".
+
+SUBJECT: 2D metroidvania near-foreground parallax silhouette layer: sparse weathered leaning headstones, dead grass tufts, and a wooden fence post along the very bottom third of the 16:9 frame, cold dark blue-grey (#1a1726, #27243a, #3e4657). Strict orthographic side view, wide 16:9, seamlessly repeating left-to-right.
+OUTPUT: Perfectly flat solid pure green background (#00FF00) everywhere above and between the sparse bottom elements (do NOT paint soft translucent fog over the green — keep sharp edges for clean chroma-key). No characters, no text.
+```
+
+### 4.2 Vùng R1 — Weeping Necropolis (Nghĩa Địa Mưa Rơi, 1 chat 3 lượt)
+
+**Lượt 1 (`05_environment/r1_bg_far_v1.png`) — Đính kèm Taper anchor:**
+```text
+Use the attached image ONLY as a style reference (hand-painted woodcut gothic art, subtle Gustave Dore horizontal hatching in deep shadows, NOT pixel art, NOT 3D render).
+
+SUBJECT: 2D metroidvania far-background parallax layer for "R1 Weeping Necropolis". Dark cold night sky (#0d0b14, #1a1726, #27243a) with a pale cold crescent moon (#b0b7bd) high in the sky, and a distant jagged gothic skyline of pointed-arch mausoleum roofs and tall spires in low-contrast cold blue-grey (#3e4657, #545e6f). Subtle woodcut hatching in deep shadows. No characters, no warm orange light, no purple neon.
+VIEW & OUTPUT: Strict side-view 2D game background, wide 16:9, designed to tile seamlessly left-to-right horizontally. Full night sky (NO green background), no text, no watermark.
+```
+
+**Lượt 2 (`05_environment/r1_bg_mid_v1.png`) — Cùng chat:**
+```text
+Keep the exact same woodcut gothic painting style and cold blue-grey stone palette for "R1 Weeping Necropolis".
+
+SUBJECT: 2D metroidvania mid-ground parallax layer: an arcade of tall gothic pointed lancet arches (colonnade with wrought-iron bars) and two shrouded weeping mourner statues perched on a weathered cemetery wall (#3e4657, #545e6f, #6d7889) with subtle engraved horizontal hatching in the arch recesses. Strict orthographic side view, wide 16:9, seamlessly repeating left-to-right.
+OUTPUT: The sky and open arch interiors MUST be perfectly flat solid pure green (#00FF00) for chroma-key layering over the far sky. No characters, no rain streaks, no text.
+```
+
+**Lượt 3 (`05_environment/r1_bg_near_v1.png`) — Cùng chat:**
+```text
+Keep the exact same woodcut gothic painting style and cold blue-grey stone palette for "R1 Weeping Necropolis".
+
+SUBJECT: 2D metroidvania near-foreground parallax silhouette layer: a tall gothic wrought-iron cemetery fence with spear tips, tilted weathered gravestones, and a crooked bare dead cypress silhouette along the bottom/sides (#1a1726, #27243a, #3e4657). Strict orthographic side view, wide 16:9, seamlessly repeating left-to-right with open space in the middle.
+OUTPUT: Perfectly flat solid pure green background (#00FF00) everywhere behind and between the iron bars and stones. Crisp edges, no translucent fog, no rain, no characters, no text.
+```
+
+---
+
+## Câu sửa nhanh khi AI Studio gen lệch (copy dán thẳng vào cùng chat)
+
+- **Lỡ vẽ lửa/mắt màu cam hoặc vàng trên quái/boss:**
+  `Fix: remove ALL warm orange, yellow, or red colours/glows completely. Replace them with desaturated cold violet-grey Gloam (#6e5578, #9a84a0). Keep everything else identical.`
+- **Bị góc 3/4 hoặc quay nhầm sang trái:**
+  `Fix: make it a strict flat 2D orthographic side view facing RIGHT (profile view), keeping the exact same character design, woodcut style, and flat #00FF00 green background.`
+- **Nền xanh bị loang gradient hoặc có bóng đổ dưới chân:**
+  `Fix: remove all ground shadows, floor planes, fog, and gradients. The entire background must be a uniform flat solid chroma-key green (#00FF00).`
+- **Tỉ lệ nhân vật các pose bị to/nhỏ khác nhau:**
+  `Keep the exact same character height, head size, and ground baseline as the attached reference image; only change the pose.`
