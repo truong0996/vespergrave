@@ -5,6 +5,9 @@ extends Node2D
 ## Layers: soft glow -> coloured body (fades towards the inner edge) -> thin hot core on the outer edge.
 ## Also used (with stone colours and a short span) for the air-displacement arcs of a dash.
 
+## Twice the minimum triangle area (px^2) worth drawing.
+const MIN_TRI_AREA2: float = 0.02
+
 var center: Vector2 = Vector2.ZERO
 var a_start: float = -1.0
 var a_end: float = 1.0
@@ -122,6 +125,15 @@ func _crescent(tail: float, head: float, r: float, thick: float, outer: Color, i
 		o_cols.append(oc)
 		i_cols.append(inner)
 	for j: int in STEPS:
-		draw_polygon(
-			PackedVector2Array([outer_pts[j], outer_pts[j + 1], inner_pts[j + 1], inner_pts[j]]),
-			PackedColorArray([o_cols[j], o_cols[j + 1], i_cols[j + 1], i_cols[j]]))
+		# Two triangles per segment: the tail tip (inner == outer), flat ellipses and zero thickness make
+		# zero-area quads, which `draw_polygon` cannot triangulate.
+		_tri(outer_pts[j], outer_pts[j + 1], inner_pts[j + 1], o_cols[j], o_cols[j + 1], i_cols[j + 1])
+		_tri(outer_pts[j], inner_pts[j + 1], inner_pts[j], o_cols[j], i_cols[j + 1], i_cols[j])
+
+
+## Gouraud triangle; skipped when degenerate (near-zero area or non-finite) instead of erroring in the renderer.
+func _tri(a: Vector2, b: Vector2, c: Vector2, ca: Color, cb: Color, cc: Color) -> void:
+	var cross: float = (b - a).cross(c - a)
+	if not is_finite(cross) or absf(cross) < MIN_TRI_AREA2:
+		return
+	draw_polygon(PackedVector2Array([a, b, c]), PackedColorArray([ca, cb, cc]))

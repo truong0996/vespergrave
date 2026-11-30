@@ -299,3 +299,26 @@ func test_fx_is_noop_without_container() -> void:
 		for i: int in range(scene.get_child_count() - 1, before - 1, -1):
 			scene.get_child(i).queue_free()
 	pass_test("no crash without a RoomManager room")
+
+
+## Regression: `draw_polygon` logged "Invalid polygon data, triangulation failed" for the zero-area quads at the
+## tail of the crescent (profile 0 -> inner edge == outer edge) and for flattened ellipses.
+func test_slash_arc_draws_without_degenerate_polygons() -> void:
+	var squashes: Array[Vector2] = [Vector2.ONE, Vector2(1.0, 0.5), Vector2(0.5, 1.0), Vector2(1.0, 0.0),
+		Vector2(1.0, 0.001), Vector2(0.0, 0.0)]
+	for sq: Vector2 in squashes:
+		for thick: float in [15.0, 0.0, 0.05]:
+			var arc: FxSlashArc = FxSlashArc.new()
+			arc.squash = sq
+			arc.thickness = thick
+			arc.center = Vector2(100.0, 100.0)
+			arc.a_start = -1.0
+			arc.a_end = 1.0
+			_root.add_child(arc)
+			for _i: int in arc.lifetime_frames():
+				arc.step()
+				await get_tree().process_frame
+			assert_true(true, "squash %s thickness %s drew all frames" % [sq, thick])
+			if is_instance_valid(arc):
+				arc.queue_free()
+

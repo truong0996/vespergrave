@@ -1088,6 +1088,29 @@
      1920,
      1080
     ]
+   },
+   "hud_vessel": {
+    "file": "art-inbox/04_ui_vfx/ui_flame_vessel_v1.jpg",
+    "width_units": 36
+   },
+   "hud_wax_frame": {
+    "file": "art-inbox/04_ui_vfx/ui_wax_segments_v1.jpg",
+    "width_units": 84
+   },
+   "hud_wax_niche_empty": {
+    "file": "art-inbox/04_ui_vfx/ui_wax_segments_v1.jpg",
+    "ref_width_units": 84,
+    "width_units": 84,
+    "crop": [
+     722,
+     75,
+     868,
+     398
+    ]
+   },
+   "hud_corner": {
+    "file": "art-inbox/04_ui_vfx/ui_corner_ornament_v1.jpg",
+    "width_units": 26
    }
   }
  }

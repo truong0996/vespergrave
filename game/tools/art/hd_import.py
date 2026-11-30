@@ -37,6 +37,7 @@ KEY_LO = 40  # G - max(R, B) at or below this is fully opaque
 KEY_HI = 100  # ... at or above this is fully transparent
 DESPILL_RADIUS = 4
 BLOCK = 4  # connected components run on a BLOCK x downsampled mask
+DENSITY = 3  # output px per world unit (D-071)
 SHEET_BG = (26, 23, 38)  # #1a1726, Vesper N1 (contact sheets)
 
 
@@ -373,6 +374,14 @@ def build_ui(name: str, cfg: dict, out_dir: Path) -> Path:
         img = raw.convert("RGB")
     if cfg.get("size"):
         img = resize(img, tuple(cfg["size"]))
+    if cfg.get("width_units"):
+        # HUD sprite: the WHOLE trimmed image is `ref_width_units` world units wide at 3 px/unit (drawn 1:1 on the
+        # 1080p screen by a Control scaled 1/3); `crop` (trimmed-image px) is applied after scaling.
+        factor = cfg.get("ref_width_units", cfg["width_units"]) * DENSITY / img.width
+        crop = [round(v * factor) for v in cfg["crop"]] if cfg.get("crop") else None
+        img = resize(img, (round(img.width * factor), round(img.height * factor)))
+        if crop:
+            img = img.crop(tuple(crop))
     out = out_dir / f"{name}.png"
     img.save(out, optimize=True)
     return out
