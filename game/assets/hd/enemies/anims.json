@@ -1,0 +1,342 @@
+{
+ "censer_bearer_idle": {
+  "texture": "censer_bearer_idle.png",
+  "frames": 1,
+  "fps": 5,
+  "loop": true,
+  "anchor_foot": [
+   [
+    73,
+    96
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true
+ },
+ "censer_bearer_telegraph": {
+  "texture": "censer_bearer_telegraph.png",
+  "frames": 3,
+  "fps": 8,
+  "loop": false,
+  "anchor_foot": [
+   [
+    73,
+    96
+   ],
+   [
+    73,
+    96
+   ],
+   [
+    73,
+    96
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true
+ },
+ "censer_bearer_throw": {
+  "texture": "censer_bearer_throw.png",
+  "frames": 2,
+  "fps": 12,
+  "loop": false,
+  "anchor_foot": [
+   [
+    73,
+    96
+   ],
+   [
+    73,
+    96
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true
+ },
+ "coffin_crawler_charge": {
+  "texture": "coffin_crawler_charge.png",
+  "frames": 1,
+  "fps": 16,
+  "loop": true,
+  "anchor_foot": [
+   [
+    55,
+    77
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true
+ },
+ "coffin_crawler_crawl": {
+  "texture": "coffin_crawler_crawl.png",
+  "frames": 1,
+  "fps": 8,
+  "loop": true,
+  "anchor_foot": [
+   [
+    55,
+    77
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true
+ },
+ "coffin_crawler_stunned": {
+  "texture": "coffin_crawler_stunned.png",
+  "frames": 1,
+  "fps": 6,
+  "loop": true,
+  "anchor_foot": [
+   [
+    55,
+    77
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true
+ },
+ "coffin_crawler_telegraph": {
+  "texture": "coffin_crawler_telegraph.png",
+  "frames": 1,
+  "fps": 14,
+  "loop": true,
+  "anchor_foot": [
+   [
+    55,
+    77
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true
+ },
+ "gloam_crow_fly": {
+  "texture": "gloam_crow_fly.png",
+  "frames": 1,
+  "fps": 10,
+  "loop": true,
+  "anchor_foot": [
+   [
+    17,
+    40
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true
+ },
+ "gloam_crow_swoop": {
+  "texture": "gloam_crow_swoop.png",
+  "frames": 1,
+  "fps": 12,
+  "loop": true,
+  "anchor_foot": [
+   [
+    17,
+    40
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true
+ },
+ "gloam_crow_telegraph": {
+  "texture": "gloam_crow_telegraph.png",
+  "frames": 1,
+  "fps": 12,
+  "loop": true,
+  "anchor_foot": [
+   [
+    17,
+    40
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true
+ },
+ "gloam_rat_run": {
+  "texture": "gloam_rat_run.png",
+  "frames": 2,
+  "fps": 8,
+  "loop": true,
+  "anchor_foot": [
+   [
+    35,
+    29
+   ],
+   [
+    35,
+    29
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true
+ },
+ "gutterling_walk": {
+  "texture": "gutterling_walk.png",
+  "frames": 1,
+  "fps": 6,
+  "loop": true,
+  "anchor_foot": [
+   [
+    38,
+    54
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true
+ },
+ "lychgate_guard_idle": {
+  "texture": "lychgate_guard_idle.png",
+  "frames": 1,
+  "fps": 6,
+  "loop": true,
+  "anchor_foot": [
+   [
+    64,
+    130
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true
+ },
+ "lychgate_guard_telegraph": {
+  "texture": "lychgate_guard_telegraph.png",
+  "frames": 1,
+  "fps": 8,
+  "loop": false,
+  "anchor_foot": [
+   [
+    64,
+    130
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true
+ },
+ "lychgate_guard_thrust": {
+  "texture": "lychgate_guard_thrust.png",
+  "frames": 1,
+  "fps": 8,
+  "loop": false,
+  "anchor_foot": [
+   [
+    64,
+    130
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true
+ },
+ "pilgrim_slam": {
+  "texture": "pilgrim_slam.png",
+  "frames": 2,
+  "fps": 8,
+  "loop": false,
+  "anchor_foot": [
+   [
+    50,
+    94
+   ],
+   [
+    50,
+    94
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true
+ },
+ "pilgrim_telegraph": {
+  "texture": "pilgrim_telegraph.png",
+  "frames": 1,
+  "fps": 8,
+  "loop": true,
+  "anchor_foot": [
+   [
+    50,
+    94
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true
+ },
+ "pilgrim_walk": {
+  "texture": "pilgrim_walk.png",
+  "frames": 1,
+  "fps": 8,
+  "loop": true,
+  "anchor_foot": [
+   [
+    50,
+    94
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true
+ },
+ "weeping_statue_crack": {
+  "texture": "weeping_statue_crack.png",
+  "frames": 3,
+  "fps": 8,
+  "loop": false,
+  "anchor_foot": [
+   [
+    43,
+    88
+   ],
+   [
+    43,
+    88
+   ],
+   [
+    43,
+    88
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true
+ },
+ "weeping_statue_dormant": {
+  "texture": "weeping_statue_dormant.png",
+  "frames": 1,
+  "fps": 6,
+  "loop": true,
+  "anchor_foot": [
+   [
+    43,
+    88
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true
+ },
+ "weeping_statue_stalk": {
+  "texture": "weeping_statue_stalk.png",
+  "frames": 1,
+  "fps": 6,
+  "loop": true,
+  "anchor_foot": [
+   [
+    43,
+    88
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true
+ },
+ "weeping_statue_swipe": {
+  "texture": "weeping_statue_swipe.png",
+  "frames": 2,
+  "fps": 10,
+  "loop": false,
+  "anchor_foot": [
+   [
+    43,
+    88
+   ],
+   [
+    43,
+    88
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true
+ }
+}

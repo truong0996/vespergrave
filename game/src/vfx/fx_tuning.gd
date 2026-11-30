@@ -54,6 +54,17 @@ static var _cached: FxTuning = null
 ## Stone sparks when a swing is blocked by a shield.
 @export var clang_spark_count: int = 9
 
+# --- Candle flame on Taper's wick (HD art, D-071) ---
+## Flame height / half-width above the wick tip, world px.
+@export var candle_flame_height: float = 9.0
+@export var candle_flame_width: float = 2.6
+## Max sideways lean of the tip (world px) at full run speed; the flame trails against the motion.
+@export var candle_flame_lean: float = 3.5
+## Relative height flicker (0.1 = +-10%).
+@export var candle_flame_flicker: float = 0.12
+## Soft warm halo radius, world px.
+@export var candle_flame_glow_radius: float = 9.0
+
 
 static func load_default() -> FxTuning:
 	if _cached == null:

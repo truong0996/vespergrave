@@ -5,9 +5,12 @@ extends Node
 ## The owner calls `play(&"walk")` whenever its AI state changes; this node advances frames on every physics
 ## tick (also during stun/knockback, when the owner's `ai_step` is skipped) and pins the strip's `anchor_foot`
 ## pixel to the body's bottom-centre. Sprites are drawn facing RIGHT; `EnemyBase.visual.scale.x` mirrors them.
+## D-071: `ArtMode.dir_for()` swaps in the HD strips (`assets/hd/...`, entry `scale` = 1/density, linear filter).
 
 const ENEMY_DIR: String = "res://assets/enemies/"
 const BOSS_DIR: String = "res://assets/bosses/"
+## Moonlight rim width on HD strips, texels (HitFlash shader).
+const RIM_PX: float = 2.5
 
 static var _manifests: Dictionary[String, Dictionary] = {}
 
@@ -35,17 +38,20 @@ static func attach(enemy: EnemyBase, dir: String, strip_prefix: String, track_fl
 	anim.name = "EnemyAnim"
 	anim.owner_enemy = enemy
 	anim.prefix = strip_prefix
-	anim._dir = dir
-	anim._meta = load_manifest(dir)
+	anim._dir = ArtMode.dir_for(dir, strip_prefix)
+	anim._meta = load_manifest(anim._dir)
 	if anim._meta.is_empty():
 		push_warning("EnemyAnim: missing %sanims.json (run tools/art/build_assets.py)" % dir)
 		anim.free()
 		return null
 	anim.sprite = Sprite2D.new()
 	anim.sprite.name = "Sprite"
-	anim.sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	anim.sprite.texture_filter = (CanvasItem.TEXTURE_FILTER_LINEAR if ArtMode.is_hd_path(anim._dir)
+			else CanvasItem.TEXTURE_FILTER_NEAREST)
 	anim.sprite.centered = false
 	HitFlash.attach_material(anim.sprite)
+	if ArtMode.is_hd_path(anim._dir):
+		HitFlash.set_rim(anim.sprite, RIM_PX)
 	enemy.visual.add_child(anim.sprite)
 	enemy.visual.move_child(anim.sprite, enemy.body_poly.get_index() + 1)
 	enemy.sprite_node = anim.sprite
@@ -128,7 +134,12 @@ func anchor_local(key: String) -> Variant:
 	var a: Variant = anchor(key)
 	if a == null:
 		return null
-	return (a as Vector2) + sprite.offset + sprite.position
+	return ((a as Vector2) + sprite.offset) * sprite.scale + sprite.position
+
+
+## Texture px -> world units of the current strip (1 for pixel strips, 1/density for HD).
+func strip_scale() -> float:
+	return float(_entry().get("scale", 1.0))
 
 
 func _physics_process(_delta: float) -> void:
@@ -179,6 +190,8 @@ func _apply() -> void:
 		var p: Variant = (points as Array)[0]
 		if p is Array and (p as Array).size() >= 2:
 			foot = Vector2(float((p as Array)[0]), float((p as Array)[1]) + 1.0)
+	var s: float = strip_scale()
+	sprite.scale = Vector2(s, s)
 	sprite.position = Vector2(0.0, owner_enemy.data.body_size.y * 0.5)
 	sprite.offset = -foot
 	_apply_frame()

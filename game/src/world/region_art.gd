@@ -75,7 +75,8 @@ static func _add_parallax(room: Room, region: String) -> void:
 	var lower: Dictionary = cfg["lower_fill"]
 	var anchor_y: float = bottom_anchor(room)
 	for layer_name: String in LAYERS:
-		var tex: Texture2D = GoldenTex.load_texture(str(cfg["bg"]) + layer_name + ".png")
+		var tex_path: String = ArtMode.file_for(str(cfg["bg"]) + layer_name + ".png")
+		var tex: Texture2D = GoldenTex.load_texture(tex_path)
 		if tex == null:
 			continue
 		var layer: Parallax2D = Parallax2D.new()
@@ -89,6 +90,10 @@ static func _add_parallax(room: Room, region: String) -> void:
 		sprite.centered = false
 		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		sprite.texture = tex
+		if ArtMode.is_hd_path(tex_path):
+			# HD layer (D-071): 1920x1080 texture drawn over the same 640x360 world span.
+			sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+			sprite.scale = SCREEN / tex.get_size()
 		layer.add_child(sprite)
 		# Safety fill below the layer (camera limits never show it when bounds are set).
 		var lower_fill: ColorRect = ColorRect.new()

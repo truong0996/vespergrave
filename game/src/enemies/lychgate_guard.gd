@@ -30,7 +30,11 @@ func _build_visuals() -> void:
 		Vector2(hx + 5.0, hy * 0.8), Vector2(hx - 2.0, hy * 0.8),
 	])
 	visual.add_child(_shield_poly)
-	var tex: Texture2D = GoldenTex.load_texture("res://assets/_golden/lychgate_guard.png")
+	if ArtMode.hd():
+		_attach_anim("lychgate_guard") # HD strips (D-071); falls back to the Golden Set sprite below
+		if anim != null:
+			_shield_poly.visible = false
+	var tex: Texture2D = null if anim != null else GoldenTex.load_texture("res://assets/_golden/lychgate_guard.png")
 	if tex != null:
 		sprite_node = Sprite2D.new()
 		sprite_node.name = "Sprite"
@@ -45,6 +49,15 @@ func _build_visuals() -> void:
 		var gloam: CanvasItem = visual.get_node_or_null("GloamFlame") as CanvasItem
 		if gloam != null:
 			gloam.visible = false
+
+
+func _desired_anim() -> StringName:
+	match ai_state:
+		State.TELEGRAPH:
+			return &"telegraph"
+		State.THRUST, State.STUCK:
+			return &"thrust"
+	return &"idle"
 
 
 func is_attack_shielded(attack_dir: Vector2, attacker_pos: Vector2) -> bool:
@@ -77,7 +90,7 @@ func on_attack_interrupted() -> void:
 
 func ai_step(delta: float) -> void:
 	_anim_frames += 1
-	if sprite_node != null:
+	if anim == null and sprite_node != null:
 		match ai_state:
 			State.PATROL:
 				sprite_node.frame = (_anim_frames / 10) % 2

@@ -14,6 +14,8 @@ const COMBAT_TUNING_PATH: String = CombatTuning.PATH
 const MAX_TRANSITIONS_PER_FRAME: int = 4
 ## Taper strip frames are 32x32, drawn with the soles on the collision box bottom.
 const SPRITE_OFFSET: Vector2 = Vector2(0.0, -3.0)
+## Body bottom in Visual space (collision 12x26 centred): HD frames put their foot pixel here.
+const FOOT_Y: float = 13.0
 ## Parry burst centre inside `taper_parry_flash` frames (pixels, top-left origin).
 const PARRY_FLASH_CENTER: Vector2i = Vector2i(25, 19)
 
@@ -50,6 +52,8 @@ var _states: Dictionary[StringName, PlayerState] = {}
 var _state: PlayerState = null
 var _taper_sprite: Sprite2D = null
 var _flame_sprite: Sprite2D = null
+## HD wick flame (D-071) replacing the pixel flame sprite when the HD strips are loaded.
+var _hd_flame: FxCandleFlame = null
 var _parry_flash: Sprite2D = null
 var _parry_flash_tex: Texture2D = null
 var _parry_flash_ticks: int = 0
@@ -333,6 +337,9 @@ func _setup_visuals() -> void:
 		_taper_sprite.name = "TaperSprite"
 		_taper_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		_taper_sprite.position = SPRITE_OFFSET
+		if animator.hd:
+			_taper_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+			_taper_sprite.position = Vector2(0.0, FOOT_Y)
 		visual_root.add_child(_taper_sprite)
 		_apply_animator_frame()
 		var body_rect: CanvasItem = visual_root.get_node_or_null("Body") as CanvasItem
@@ -351,7 +358,12 @@ func _setup_visuals() -> void:
 
 	var flame_node: CanvasItem = visual_root.get_node_or_null("Flame") as CanvasItem
 	var tex_flame: Texture2D = GoldenTex.load_texture("res://assets/_golden/taper_flame.png")
-	if flame_node != null and tex_flame != null:
+	if flame_node != null and animator.hd:
+		flame_node.self_modulate.a = 0.0
+		_hd_flame = FxCandleFlame.new()
+		_hd_flame.name = "HdFlame"
+		flame_node.add_child(_hd_flame)
+	elif flame_node != null and tex_flame != null:
 		flame_node.self_modulate.a = 0.0
 		_flame_sprite = Sprite2D.new()
 		_flame_sprite.name = "FlameSprite"
@@ -411,6 +423,12 @@ func _apply_animator_frame() -> void:
 		if anchor == null:
 			# Placeholder fallback (no strips) / wick not visible (melted): keep the flame beside the head.
 			flame.position.x = 4.0 * facing
+		elif animator.hd:
+			# HD frame: foot pixel (w/2, h) sits on FOOT_Y; flip_h mirrors around the frame centre.
+			var a: Vector2i = anchor
+			var fs: Vector2i = animator.frame_size()
+			var s: float = animator.sprite_scale()
+			flame.position = Vector2((float(a.x) - float(fs.x) * 0.5) * s * facing, (float(a.y) - float(fs.y)) * s + FOOT_Y)
 		else:
 			# Strip pixel (x, y) -> Visual space; mirrored strips put pixel x at -(x - 15) + ... (flip_h).
 			var a: Vector2i = anchor
@@ -422,6 +440,9 @@ func _apply_animator_frame() -> void:
 		# Hidden while the wick is melted away (death puddle); death state also hides the whole node.
 		_flame_sprite.visible = anchor != null or animator == null or not animator.is_ready()
 		# Never scale pixel art at runtime (11 §6: no mixels).
+	if _hd_flame != null:
+		_hd_flame.visible = anchor != null
+		_hd_flame.lean = velocity.x / maxf(tuning.run_speed, 1.0) if tuning != null else 0.0
 	if _taper_sprite == null or animator == null:
 		return
 	_taper_sprite.flip_h = facing < 0
@@ -429,6 +450,10 @@ func _apply_animator_frame() -> void:
 	if tex != null and _taper_sprite.texture != tex:
 		_taper_sprite.texture = tex
 		_taper_sprite.hframes = animator.hframes()
+		if animator.hd:
+			var s: float = animator.sprite_scale()
+			_taper_sprite.scale = Vector2(s, s)
+			_taper_sprite.offset = Vector2(0.0, -float(animator.frame_size().y) * 0.5)
 	_taper_sprite.frame = clampi(animator.frame, 0, _taper_sprite.hframes - 1)
 
 

@@ -21,6 +21,7 @@ godot --path game -- --input-script=res://tests/scripts/x.json --screenshot=user
 | `--god` | invincible | works (`Player.take_damage`) |
 | `--quit-after=<n>` | quit after n physics frames | works |
 | `--input-script=<path>` | scripted input (JSON, format in `src/input/input_script.gd`; sample `tests/scripts/walk_right.json`) | works (`InputManager`) |
+| `--pixel-art` | use the old M6 pixel strips/backgrounds instead of the HD art (D-071) | works (`ArtMode`) |
 | `--screenshot=<path>` | viewport capture after N frames | parsed; not implemented yet |
 
 ## Debug keys (debug builds only; 08 §7)
@@ -45,6 +46,16 @@ godot --headless --path game -s res://addons/gut/gut_cmdln.gd -gexit   # all tes
 godot --headless --path game -s res://addons/gut/gut_cmdln.gd -gtest=res://tests/unit/test_cmdline_args.gd -gexit   # one file
 ```
 Tests live in `tests/unit/` and `tests/integration/`, files named `test_*.gd`, `extends GutTest`.
+
+## Import HD art (D-071)
+Raw Gemini images live in `<repo>/art-inbox/` (outside Godot). `game/assets/_src/hd/hd_art.json` maps them to poses,
+animation strips, backgrounds and UI; the importer keys the #00FF00 background, slices pose sheets and writes
+`assets/hd/{taper,enemies,bosses,backgrounds,ui}/` + `anims.json`. Review sheets: `assets/hd/review/` (`.gdignore`).
+```
+python3 game/tools/art/hd_import.py            # everything (~1 min)
+python3 game/tools/art/hd_import.py taper ui   # only these sets
+godot --headless --path game --import          # then re-import
+```
 
 ## Run the ASCII room importer
 ```

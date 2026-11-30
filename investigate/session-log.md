@@ -361,3 +361,14 @@
 - User gen thêm và lưu đủ 5 quái còn lại (`art-inbox/02_enemies/{censer_bearer,coffin_crawler,gloam_rat,pilgrim,weeping_statue}_sheet_v1.jpg`) và trọn bộ 3 pose Lychgate Sentinel (`art-inbox/03_bosses/sentinel_{idle,telegraph,attack}_v1.jpg`).
 **Việc tiếp theo:** Gen tiếp 2 boss còn lại (`snuffer`, `gravewarden` trong `03_bosses/`), bộ UI (`04_ui_vfx/`), nền parallax R0/R1 (`05_environment/`), rồi duyệt G3 và tách nền/cắt frame tích hợp vào `game/`.
 **Blocker:** không.
+
+## Phiên tiếp — 2026-11-30 (Claude Code `claude-opus-5-5` — Art HD Gemini vào game, D-072)
+**Đã làm:**
+- `game/tools/art/hd_import.py` (thuần PIL) + `game/assets/_src/hd/hd_art.json`: tách nền xanh, cắt pose sheet theo thành phần liên thông, scale = chiều cao sprite pixel × 3, ghép strip (chân giữa-đáy), `anims.json` cùng key + cùng thời lượng one-shot với bản pixel. Xuất `game/assets/hd/{taper,enemies,bosses,backgrounds,ui}/`; sheet duyệt ở `game/assets/hd/review/` (`.gdignore`).
+- Taper: anchor + sheet 10 pose → 27 strip, đầu bấc dò tự động (`detect_wick`); lửa = `FxCandleFlame` (code, số liệu `candle_flame_*` trong `fx_tuning.tres`). Quái/boss: 8 quái + 3 boss, mọi strip state AI có bản HD; Gutterling + Lychgate Guard chuyển sang `EnemyAnim`; anchor đèn Sentinel/Gravewarden; rim light ánh trăng (shader `HitFlash`, `rim_px`) cho quái HD.
+- Nền R0/R1: 1920×1080 tileable (cross-fade), mid/near thu ½ + hạ sáng theo chiều sâu; xoá tay ngang thánh giá trên bia `r1_bg_near` (AGENTS §2). UI: 5 ảnh tách nền ở `assets/hd/ui/` (chưa nối HUD — M6-4).
+- `ArtMode` (`src/world/art_mode.gd`): HD mặc định, `-- --pixel-art` quay về pixel. Sửa `TaperAnimator`, `Player`, `EnemyAnim`, `RegionArt`.
+- Docs: D-072, 09 (mục M6 mới + backlog art HD), README (lệnh import, `--pixel-art`), AGENTS §3.
+**Kiểm tra:** GUT **43 scripts, 291/291 test, 5948 assert pass** (mới `test_hd_art.gd` 7 + 1 test HD trong `test_taper_animator`; sửa `test_player_movement` lửa → kiểm tra đối xứng gương); `python -m unittest discover -s game/tests/art` **40/40** (mới `test_hd_art.py` 6). Screenshot thật ở `game/assets/hd/review/screenshots/` (r0_06, r0_07, r1_04, r1_07, r1_19; cửa sổ bị giới hạn 1280×720 trên máy này).
+**Việc tiếp theo:** user duyệt **G3** art HD; nếu OK → M6-4 UI (HUD/menu dùng `assets/hd/ui/`), xin ảnh tileset HD + pose Taper bổ sung (wall-slide, glide, cast, death, rest, run thêm 2 pose) + Snuffer telegraph mới.
+**Blocker:** chờ G3.

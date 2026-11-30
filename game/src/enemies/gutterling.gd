@@ -18,7 +18,9 @@ func _build_visuals() -> void:
 		Vector2(-hx * 0.7, -hy), Vector2(hx * 0.6, -hy * 0.8),
 		Vector2(hx, hy), Vector2(-hx, hy),
 	])
-	var tex: Texture2D = GoldenTex.load_texture("res://assets/_golden/gutterling_walk.png")
+	if ArtMode.hd():
+		_attach_anim("gutterling") # HD strips (D-071); falls back to the Golden Set sprite below
+	var tex: Texture2D = null if anim != null else GoldenTex.load_texture("res://assets/_golden/gutterling_walk.png")
 	if tex != null:
 		sprite_node = Sprite2D.new()
 		sprite_node.name = "Sprite"
@@ -36,7 +38,7 @@ func _build_visuals() -> void:
 
 func ai_step(delta: float) -> void:
 	_anim_frames += 1
-	if sprite_node != null:
+	if anim == null and sprite_node != null:
 		sprite_node.frame = (_anim_frames / 7) % 4
 	apply_gravity(delta)
 	if is_on_wall() or is_ledge_ahead_of_body():
@@ -48,6 +50,10 @@ func ai_step(delta: float) -> void:
 		if _trail_timer >= TRAIL_INTERVAL_FRAMES:
 			_trail_timer = 0
 			_spawn_wax_trail()
+
+
+func _desired_anim() -> StringName:
+	return &"walk"
 
 
 func _spawn_wax_trail() -> void:

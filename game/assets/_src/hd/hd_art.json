@@ -1,0 +1,1094 @@
+{
+ "_doc": "HD art import config (D-071). Run: python game/tools/art/hd_import.py [set...]. Heights are output px at `density` px per world unit (3 = 1080p over the 640x360 base); ref_height = old pixel sprite height x 3. `flame` anchors are in source-image px.",
+ "density": 3,
+ "contact_dir": "assets/hd/review",
+ "character_sets": {
+  "taper": {
+   "out": "assets/hd/taper",
+   "prefix": "taper",
+   "sources": [
+    {
+     "file": "art-inbox/00_style_anchor/3d0fb387-8392-40ad-883b-61c10f7f38f7.jpg",
+     "poses": [
+      "idle"
+     ],
+     "ref_pose": "idle",
+     "ref_height": 87
+    },
+    {
+     "file": "art-inbox/01_taper/cf7c2e83-0c0f-4b0a-87b5-1d01e8f5073c.jpg",
+     "layout": [
+      5,
+      2
+     ],
+     "poses": [
+      "run_contact",
+      "run_passing",
+      "jump_up",
+      "fall",
+      "slash_windup",
+      "slash_active",
+      "slash_follow",
+      "dash",
+      "hurt",
+      "land"
+     ],
+     "ref_pose": "run_passing",
+     "ref_height": 84
+    }
+   ],
+   "anims": {
+    "idle": {
+     "poses": [
+      "idle"
+     ],
+     "fps": 12,
+     "loop": true
+    },
+    "run": {
+     "poses": [
+      "run_contact",
+      "run_passing"
+     ],
+     "fps": 8,
+     "loop": true
+    },
+    "run_start": {
+     "poses": [
+      "run_passing",
+      "run_passing"
+     ],
+     "fps": 12,
+     "loop": false
+    },
+    "run_stop": {
+     "poses": [
+      "land",
+      "land",
+      "idle"
+     ],
+     "fps": 12,
+     "loop": false
+    },
+    "jump_up": {
+     "poses": [
+      "jump_up"
+     ],
+     "fps": 12,
+     "loop": true
+    },
+    "jump_apex": {
+     "poses": [
+      "fall"
+     ],
+     "fps": 12,
+     "loop": true
+    },
+    "jump_fall": {
+     "poses": [
+      "fall"
+     ],
+     "fps": 12,
+     "loop": true
+    },
+    "double_jump": {
+     "poses": [
+      "jump_up",
+      "jump_up",
+      "jump_up",
+      "jump_up"
+     ],
+     "fps": 16,
+     "loop": false
+    },
+    "wall_jump": {
+     "poses": [
+      "jump_up",
+      "jump_up",
+      "jump_up"
+     ],
+     "fps": 12,
+     "loop": false
+    },
+    "wall_slide": {
+     "poses": [
+      "fall"
+     ],
+     "fps": 12,
+     "loop": true
+    },
+    "glide": {
+     "poses": [
+      "fall"
+     ],
+     "fps": 12,
+     "loop": true
+    },
+    "land": {
+     "poses": [
+      "land",
+      "land",
+      "idle"
+     ],
+     "fps": 12,
+     "loop": false
+    },
+    "attack_side_a": {
+     "poses": [
+      "slash_windup",
+      "slash_active",
+      "slash_active",
+      "slash_follow"
+     ],
+     "fps": 22,
+     "loop": false
+    },
+    "attack_side_b": {
+     "poses": [
+      "slash_windup",
+      "slash_active",
+      "slash_follow",
+      "slash_follow"
+     ],
+     "fps": 22,
+     "loop": false
+    },
+    "attack_up": {
+     "poses": [
+      "slash_windup",
+      "jump_up",
+      "jump_up",
+      "idle"
+     ],
+     "fps": 22,
+     "loop": false
+    },
+    "attack_down": {
+     "poses": [
+      "jump_up",
+      "fall",
+      "fall",
+      "land"
+     ],
+     "fps": 22,
+     "loop": false
+    },
+    "cast": {
+     "poses": [
+      "slash_windup",
+      "slash_windup",
+      "slash_active",
+      "slash_active",
+      "idle"
+     ],
+     "fps": 20,
+     "loop": false
+    },
+    "dash": {
+     "poses": [
+      "dash",
+      "dash",
+      "dash",
+      "dash"
+     ],
+     "fps": 20,
+     "loop": false
+    },
+    "hurt": {
+     "poses": [
+      "hurt",
+      "hurt"
+     ],
+     "fps": 12,
+     "loop": false
+    },
+    "death": {
+     "poses": [
+      "hurt",
+      "hurt",
+      "hurt",
+      "hurt",
+      "land",
+      "land",
+      "land",
+      "land",
+      "land",
+      "land"
+     ],
+     "fps": 12,
+     "loop": false,
+     "no_flame": [
+      "land"
+     ]
+    },
+    "item_get": {
+     "poses": [
+      "jump_up",
+      "jump_up",
+      "jump_up",
+      "jump_up"
+     ],
+     "fps": 12,
+     "loop": false
+    },
+    "look_up": {
+     "poses": [
+      "idle",
+      "idle"
+     ],
+     "fps": 12,
+     "loop": false
+    },
+    "look_down": {
+     "poses": [
+      "land",
+      "land"
+     ],
+     "fps": 12,
+     "loop": false
+    },
+    "rest": {
+     "poses": [
+      "land",
+      "land",
+      "land",
+      "land"
+     ],
+     "fps": 12,
+     "loop": false
+    },
+    "rest_loop": {
+     "poses": [
+      "land"
+     ],
+     "fps": 4,
+     "loop": true
+    },
+    "remelt": {
+     "poses": [
+      "land"
+     ],
+     "fps": 12,
+     "loop": true
+    },
+    "remelt_end": {
+     "poses": [
+      "land",
+      "land",
+      "idle"
+     ],
+     "fps": 12,
+     "loop": false
+    }
+   },
+   "flame": "wick",
+   "sheet_zoom": 3
+  },
+  "gutterling": {
+   "out": "assets/hd/enemies",
+   "prefix": "gutterling",
+   "sources": [
+    {
+     "file": "art-inbox/02_enemies/gutterling_sheet_v1.png",
+     "layout": [
+      3,
+      1
+     ],
+     "poses": [
+      "walk",
+      "crouch",
+      "lunge"
+     ],
+     "ref_pose": "walk",
+     "ref_height": 51
+    }
+   ],
+   "anims": {
+    "walk": {
+     "poses": [
+      "walk"
+     ],
+     "fps": 6,
+     "loop": true
+    }
+   }
+  },
+  "lychgate_guard": {
+   "out": "assets/hd/enemies",
+   "prefix": "lychgate_guard",
+   "sources": [
+    {
+     "file": "art-inbox/02_enemies/lychgate_guard_sheet_v1.png",
+     "layout": [
+      3,
+      1
+     ],
+     "poses": [
+      "idle",
+      "telegraph",
+      "attack"
+     ],
+     "ref_pose": "idle",
+     "ref_height": 129
+    }
+   ],
+   "anims": {
+    "idle": {
+     "poses": [
+      "idle"
+     ],
+     "fps": 6,
+     "loop": true
+    },
+    "telegraph": {
+     "poses": [
+      "telegraph"
+     ],
+     "fps": 8,
+     "loop": false
+    },
+    "thrust": {
+     "poses": [
+      "attack"
+     ],
+     "fps": 8,
+     "loop": false
+    }
+   }
+  },
+  "censer_bearer": {
+   "out": "assets/hd/enemies",
+   "prefix": "censer_bearer",
+   "sources": [
+    {
+     "file": "art-inbox/02_enemies/censer_bearer_sheet_v1.jpg",
+     "layout": [
+      3,
+      1
+     ],
+     "poses": [
+      "idle",
+      "telegraph",
+      "attack"
+     ],
+     "ref_pose": "idle",
+     "ref_height": 84
+    }
+   ],
+   "anims": {
+    "idle": {
+     "poses": [
+      "idle"
+     ],
+     "fps": 5,
+     "loop": true
+    },
+    "telegraph": {
+     "poses": [
+      "telegraph",
+      "telegraph",
+      "telegraph"
+     ],
+     "fps": 8,
+     "loop": false
+    },
+    "throw": {
+     "poses": [
+      "attack",
+      "attack"
+     ],
+     "fps": 12,
+     "loop": false
+    }
+   }
+  },
+  "coffin_crawler": {
+   "out": "assets/hd/enemies",
+   "prefix": "coffin_crawler",
+   "sources": [
+    {
+     "file": "art-inbox/02_enemies/coffin_crawler_sheet_v1.jpg",
+     "layout": [
+      3,
+      1
+     ],
+     "poses": [
+      "idle",
+      "telegraph",
+      "attack"
+     ],
+     "ref_pose": "idle",
+     "ref_height": 60,
+     "patches": [
+      {
+       "type": "erase_rows",
+       "rows": [
+        535,
+        540
+       ]
+      }
+     ],
+     "erode": false
+    }
+   ],
+   "anims": {
+    "crawl": {
+     "poses": [
+      "idle"
+     ],
+     "fps": 8,
+     "loop": true
+    },
+    "telegraph": {
+     "poses": [
+      "telegraph"
+     ],
+     "fps": 14,
+     "loop": true
+    },
+    "charge": {
+     "poses": [
+      "attack"
+     ],
+     "fps": 16,
+     "loop": true
+    },
+    "stunned": {
+     "poses": [
+      "telegraph"
+     ],
+     "fps": 6,
+     "loop": true
+    }
+   }
+  },
+  "gloam_crow": {
+   "out": "assets/hd/enemies",
+   "prefix": "gloam_crow",
+   "foot": "center",
+   "sources": [
+    {
+     "file": "art-inbox/02_enemies/gloam_crow_sheet_v1.png",
+     "layout": [
+      3,
+      1
+     ],
+     "poses": [
+      "idle",
+      "telegraph",
+      "attack"
+     ],
+     "ref_pose": "idle",
+     "ref_height": 39,
+     "erode": false
+    }
+   ],
+   "anims": {
+    "fly": {
+     "poses": [
+      "idle"
+     ],
+     "fps": 10,
+     "loop": true
+    },
+    "telegraph": {
+     "poses": [
+      "telegraph"
+     ],
+     "fps": 12,
+     "loop": true
+    },
+    "swoop": {
+     "poses": [
+      "attack"
+     ],
+     "fps": 12,
+     "loop": true
+    }
+   }
+  },
+  "gloam_rat": {
+   "out": "assets/hd/enemies",
+   "prefix": "gloam_rat",
+   "sources": [
+    {
+     "file": "art-inbox/02_enemies/gloam_rat_sheet_v1.jpg",
+     "layout": [
+      3,
+      1
+     ],
+     "poses": [
+      "idle",
+      "telegraph",
+      "attack"
+     ],
+     "ref_pose": "idle",
+     "ref_height": 27
+    }
+   ],
+   "anims": {
+    "run": {
+     "poses": [
+      "idle",
+      "attack"
+     ],
+     "fps": 8,
+     "loop": true
+    }
+   }
+  },
+  "pilgrim": {
+   "out": "assets/hd/enemies",
+   "prefix": "pilgrim",
+   "sources": [
+    {
+     "file": "art-inbox/02_enemies/pilgrim_sheet_v1.jpg",
+     "layout": [
+      3,
+      1
+     ],
+     "poses": [
+      "idle",
+      "telegraph",
+      "attack"
+     ],
+     "ref_pose": "idle",
+     "ref_height": 93
+    }
+   ],
+   "anims": {
+    "walk": {
+     "poses": [
+      "idle"
+     ],
+     "fps": 8,
+     "loop": true
+    },
+    "telegraph": {
+     "poses": [
+      "telegraph"
+     ],
+     "fps": 8,
+     "loop": true
+    },
+    "slam": {
+     "poses": [
+      "attack",
+      "attack"
+     ],
+     "fps": 8,
+     "loop": false
+    }
+   }
+  },
+  "weeping_statue": {
+   "out": "assets/hd/enemies",
+   "prefix": "weeping_statue",
+   "sources": [
+    {
+     "file": "art-inbox/02_enemies/weeping_statue_sheet_v1.jpg",
+     "layout": [
+      3,
+      1
+     ],
+     "poses": [
+      "idle",
+      "telegraph",
+      "attack"
+     ],
+     "ref_pose": "idle",
+     "ref_height": 87
+    }
+   ],
+   "anims": {
+    "dormant": {
+     "poses": [
+      "idle"
+     ],
+     "fps": 6,
+     "loop": true
+    },
+    "stalk": {
+     "poses": [
+      "telegraph"
+     ],
+     "fps": 6,
+     "loop": true
+    },
+    "crack": {
+     "poses": [
+      "idle",
+      "telegraph",
+      "telegraph"
+     ],
+     "fps": 8,
+     "loop": false
+    },
+    "swipe": {
+     "poses": [
+      "attack",
+      "attack"
+     ],
+     "fps": 10,
+     "loop": false
+    }
+   }
+  },
+  "sentinel": {
+   "out": "assets/hd/bosses",
+   "prefix": "sentinel",
+   "sources": [
+    {
+     "file": "art-inbox/03_bosses/sentinel_idle_v1.jpg",
+     "poses": [
+      "idle"
+     ],
+     "ref_pose": "idle",
+     "ref_height": 162,
+     "flame": {
+      "idle": [
+       813,
+       255
+      ]
+     }
+    },
+    {
+     "file": "art-inbox/03_bosses/sentinel_telegraph_v1.jpg",
+     "poses": [
+      "telegraph"
+     ],
+     "scale_as": "idle",
+     "flame": {
+      "telegraph": [
+       825,
+       272
+      ]
+     }
+    },
+    {
+     "file": "art-inbox/03_bosses/sentinel_attack_v1.jpg",
+     "poses": [
+      "attack"
+     ],
+     "scale_as": "idle",
+     "flame": {
+      "attack": [
+       837,
+       248
+      ]
+     }
+    }
+   ],
+   "anims": {
+    "idle": {
+     "poses": [
+      "idle"
+     ],
+     "fps": 5,
+     "loop": true
+    },
+    "stagger": {
+     "poses": [
+      "idle"
+     ],
+     "fps": 6,
+     "loop": true
+    },
+    "charge_telegraph": {
+     "poses": [
+      "telegraph"
+     ],
+     "fps": 10,
+     "loop": true
+    },
+    "charge": {
+     "poses": [
+      "attack"
+     ],
+     "fps": 14,
+     "loop": true
+    },
+    "slam_telegraph": {
+     "poses": [
+      "telegraph",
+      "telegraph"
+     ],
+     "fps": 8,
+     "loop": false
+    },
+    "slam": {
+     "poses": [
+      "attack",
+      "attack"
+     ],
+     "fps": 12,
+     "loop": false
+    },
+    "leap_telegraph": {
+     "poses": [
+      "telegraph",
+      "telegraph"
+     ],
+     "fps": 10,
+     "loop": false
+    },
+    "leap": {
+     "poses": [
+      "attack",
+      "attack"
+     ],
+     "fps": 8,
+     "loop": false
+    }
+   }
+  },
+  "snuffer": {
+   "out": "assets/hd/bosses",
+   "prefix": "snuffer",
+   "sources": [
+    {
+     "file": "art-inbox/03_bosses/snuffer_idle_v1.jpg",
+     "poses": [
+      "idle"
+     ],
+     "ref_pose": "idle",
+     "ref_height": 120
+    },
+    {
+     "file": "art-inbox/03_bosses/snuffer_telegraph_v1.jpg",
+     "poses": [
+      "telegraph"
+     ],
+     "scale_as": "idle"
+    },
+    {
+     "file": "art-inbox/03_bosses/snuffer_attack_v1.jpg",
+     "poses": [
+      "attack"
+     ],
+     "scale_as": "idle"
+    }
+   ],
+   "anims": {
+    "idle": {
+     "poses": [
+      "idle"
+     ],
+     "fps": 6,
+     "loop": true
+    },
+    "stagger": {
+     "poses": [
+      "idle"
+     ],
+     "fps": 6,
+     "loop": true
+    },
+    "parry_stance": {
+     "poses": [
+      "telegraph"
+     ],
+     "fps": 8,
+     "loop": true
+    },
+    "dash": {
+     "poses": [
+      "attack"
+     ],
+     "fps": 14,
+     "loop": true
+    },
+    "grab": {
+     "poses": [
+      "telegraph",
+      "attack",
+      "attack"
+     ],
+     "fps": 10,
+     "loop": false
+    },
+    "swing_a": {
+     "poses": [
+      "telegraph",
+      "attack",
+      "attack"
+     ],
+     "fps": 16,
+     "loop": false
+    },
+    "swing_b": {
+     "poses": [
+      "telegraph",
+      "attack",
+      "attack"
+     ],
+     "fps": 16,
+     "loop": false
+    }
+   }
+  },
+  "gravewarden": {
+   "out": "assets/hd/bosses",
+   "prefix": "gravewarden",
+   "sources": [
+    {
+     "file": "art-inbox/03_bosses/gravewarden_idle_v1.jpg",
+     "poses": [
+      "idle"
+     ],
+     "ref_pose": "idle",
+     "ref_height": 168,
+     "flame": {
+      "idle": [
+       425,
+       637
+      ]
+     }
+    },
+    {
+     "file": "art-inbox/03_bosses/gravewarden_telegraph_v1.jpg",
+     "poses": [
+      "telegraph"
+     ],
+     "scale_as": "idle",
+     "flame": {
+      "telegraph": [
+       425,
+       637
+      ]
+     }
+    },
+    {
+     "file": "art-inbox/03_bosses/gravewarden_attack_v1.jpg",
+     "poses": [
+      "attack"
+     ],
+     "scale_as": "idle",
+     "flame": {
+      "attack": [
+       425,
+       637
+      ]
+     }
+    }
+   ],
+   "anims": {
+    "idle": {
+     "poses": [
+      "idle"
+     ],
+     "fps": 5,
+     "loop": true
+    },
+    "stagger": {
+     "poses": [
+      "idle"
+     ],
+     "fps": 6,
+     "loop": true
+    },
+    "emerge": {
+     "poses": [
+      "idle",
+      "idle"
+     ],
+     "fps": 8,
+     "loop": false
+    },
+    "crows": {
+     "poses": [
+      "telegraph"
+     ],
+     "fps": 8,
+     "loop": true
+    },
+    "dig": {
+     "poses": [
+      "telegraph",
+      "attack"
+     ],
+     "fps": 8,
+     "loop": false
+    },
+    "graves": {
+     "poses": [
+      "attack",
+      "attack"
+     ],
+     "fps": 8,
+     "loop": false
+    },
+    "sweep": {
+     "poses": [
+      "telegraph",
+      "attack",
+      "attack"
+     ],
+     "fps": 12,
+     "loop": false
+    },
+    "toss": {
+     "poses": [
+      "telegraph",
+      "attack",
+      "attack"
+     ],
+     "fps": 12,
+     "loop": false
+    }
+   }
+  }
+ },
+ "backgrounds": {
+  "out": "assets/hd/backgrounds",
+  "items": {
+   "r0_bg_far": {
+    "file": "art-inbox/05_environment/r0_bg_far_v1.jpg",
+    "tile_band": 240,
+    "tone": {
+     "saturation": 0.7,
+     "brightness": 0.72,
+     "contrast": 0.85,
+     "tint": [
+      26,
+      23,
+      38
+     ],
+     "tint_amount": 0.25
+    }
+   },
+   "r0_bg_mid": {
+    "file": "art-inbox/05_environment/r0_bg_mid_v1.jpg",
+    "key": true,
+    "tile_band": 240,
+    "content_scale": 0.5,
+    "tone": {
+     "saturation": 0.6,
+     "brightness": 0.5,
+     "contrast": 0.85,
+     "tint": [
+      26,
+      23,
+      38
+     ],
+     "tint_amount": 0.35
+    }
+   },
+   "r0_bg_near": {
+    "file": "art-inbox/05_environment/r0_bg_near_v1.jpg",
+    "key": true,
+    "tile_band": 240,
+    "content_scale": 0.5,
+    "tone": {
+     "saturation": 0.5,
+     "brightness": 0.34,
+     "contrast": 0.9,
+     "tint": [
+      26,
+      23,
+      38
+     ],
+     "tint_amount": 0.45
+    }
+   },
+   "r1_bg_far": {
+    "file": "art-inbox/05_environment/r1_bg_far_v1.jpg",
+    "tile_band": 240,
+    "tone": {
+     "saturation": 0.7,
+     "brightness": 0.72,
+     "contrast": 0.85,
+     "tint": [
+      26,
+      23,
+      38
+     ],
+     "tint_amount": 0.25
+    }
+   },
+   "r1_bg_mid": {
+    "file": "art-inbox/05_environment/r1_bg_mid_v1.jpg",
+    "key": true,
+    "tile_band": 240,
+    "content_scale": 0.5,
+    "tone": {
+     "saturation": 0.6,
+     "brightness": 0.5,
+     "contrast": 0.85,
+     "tint": [
+      26,
+      23,
+      38
+     ],
+     "tint_amount": 0.35
+    }
+   },
+   "r1_bg_near": {
+    "file": "art-inbox/05_environment/r1_bg_near_v1.jpg",
+    "key": true,
+    "tile_band": 240,
+    "patches": [
+     {
+      "type": "copy_row",
+      "rect": [
+       229,
+       503,
+       264,
+       546
+      ],
+      "src_y": 476,
+      "_why": "remove left cross arm (no real-world religious symbols, AGENTS \u00a72)"
+     },
+     {
+      "type": "copy_row",
+      "rect": [
+       281,
+       514,
+       315,
+       557
+      ],
+      "src_y": 476,
+      "_why": "remove right cross arm"
+     }
+    ],
+    "content_scale": 0.5,
+    "tone": {
+     "saturation": 0.5,
+     "brightness": 0.34,
+     "contrast": 0.9,
+     "tint": [
+      26,
+      23,
+      38
+     ],
+     "tint_amount": 0.45
+    }
+   }
+  }
+ },
+ "ui": {
+  "out": "assets/hd/ui",
+  "items": {
+   "corner_ornament": {
+    "file": "art-inbox/04_ui_vfx/ui_corner_ornament_v1.jpg"
+   },
+   "flame_vessel": {
+    "file": "art-inbox/04_ui_vfx/ui_flame_vessel_v1.jpg"
+   },
+   "panel_frame": {
+    "file": "art-inbox/04_ui_vfx/ui_panel_frame_v1.jpg"
+   },
+   "wax_segments": {
+    "file": "art-inbox/04_ui_vfx/ui_wax_segments_v1.jpg"
+   },
+   "title_bg": {
+    "file": "art-inbox/04_ui_vfx/ui_title_logo_bg_v1.jpg",
+    "key": false,
+    "size": [
+     1920,
+     1080
+    ]
+   }
+  }
+ }
+}

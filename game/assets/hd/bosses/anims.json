@@ -1,0 +1,532 @@
+{
+ "gravewarden_crows": {
+  "texture": "gravewarden_crows.png",
+  "frames": 1,
+  "fps": 8,
+  "loop": true,
+  "anchor_foot": [
+   [
+    105,
+    169
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true,
+  "anchor_flame": [
+   [
+    98,
+    107
+   ]
+  ]
+ },
+ "gravewarden_dig": {
+  "texture": "gravewarden_dig.png",
+  "frames": 2,
+  "fps": 8,
+  "loop": false,
+  "anchor_foot": [
+   [
+    105,
+    169
+   ],
+   [
+    105,
+    169
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true,
+  "anchor_flame": [
+   [
+    98,
+    107
+   ],
+   [
+    98,
+    107
+   ]
+  ]
+ },
+ "gravewarden_emerge": {
+  "texture": "gravewarden_emerge.png",
+  "frames": 2,
+  "fps": 8,
+  "loop": false,
+  "anchor_foot": [
+   [
+    105,
+    169
+   ],
+   [
+    105,
+    169
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true,
+  "anchor_flame": [
+   [
+    86,
+    107
+   ],
+   [
+    86,
+    107
+   ]
+  ]
+ },
+ "gravewarden_graves": {
+  "texture": "gravewarden_graves.png",
+  "frames": 2,
+  "fps": 8,
+  "loop": false,
+  "anchor_foot": [
+   [
+    105,
+    169
+   ],
+   [
+    105,
+    169
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true,
+  "anchor_flame": [
+   [
+    98,
+    107
+   ],
+   [
+    98,
+    107
+   ]
+  ]
+ },
+ "gravewarden_idle": {
+  "texture": "gravewarden_idle.png",
+  "frames": 1,
+  "fps": 5,
+  "loop": true,
+  "anchor_foot": [
+   [
+    105,
+    169
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true,
+  "anchor_flame": [
+   [
+    86,
+    107
+   ]
+  ]
+ },
+ "gravewarden_stagger": {
+  "texture": "gravewarden_stagger.png",
+  "frames": 1,
+  "fps": 6,
+  "loop": true,
+  "anchor_foot": [
+   [
+    105,
+    169
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true,
+  "anchor_flame": [
+   [
+    86,
+    107
+   ]
+  ]
+ },
+ "gravewarden_sweep": {
+  "texture": "gravewarden_sweep.png",
+  "frames": 3,
+  "fps": 12,
+  "loop": false,
+  "anchor_foot": [
+   [
+    105,
+    169
+   ],
+   [
+    105,
+    169
+   ],
+   [
+    105,
+    169
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true,
+  "anchor_flame": [
+   [
+    98,
+    107
+   ],
+   [
+    98,
+    107
+   ],
+   [
+    98,
+    107
+   ]
+  ]
+ },
+ "gravewarden_toss": {
+  "texture": "gravewarden_toss.png",
+  "frames": 3,
+  "fps": 12,
+  "loop": false,
+  "anchor_foot": [
+   [
+    105,
+    169
+   ],
+   [
+    105,
+    169
+   ],
+   [
+    105,
+    169
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true,
+  "anchor_flame": [
+   [
+    98,
+    107
+   ],
+   [
+    98,
+    107
+   ],
+   [
+    98,
+    107
+   ]
+  ]
+ },
+ "sentinel_charge": {
+  "texture": "sentinel_charge.png",
+  "frames": 1,
+  "fps": 14,
+  "loop": true,
+  "anchor_foot": [
+   [
+    115,
+    175
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true,
+  "anchor_flame": [
+   [
+    162,
+    44
+   ]
+  ]
+ },
+ "sentinel_charge_telegraph": {
+  "texture": "sentinel_charge_telegraph.png",
+  "frames": 1,
+  "fps": 10,
+  "loop": true,
+  "anchor_foot": [
+   [
+    115,
+    175
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true,
+  "anchor_flame": [
+   [
+    197,
+    47
+   ]
+  ]
+ },
+ "sentinel_idle": {
+  "texture": "sentinel_idle.png",
+  "frames": 1,
+  "fps": 5,
+  "loop": true,
+  "anchor_foot": [
+   [
+    115,
+    175
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true,
+  "anchor_flame": [
+   [
+    187,
+    44
+   ]
+  ]
+ },
+ "sentinel_leap": {
+  "texture": "sentinel_leap.png",
+  "frames": 2,
+  "fps": 8,
+  "loop": false,
+  "anchor_foot": [
+   [
+    115,
+    175
+   ],
+   [
+    115,
+    175
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true,
+  "anchor_flame": [
+   [
+    162,
+    44
+   ],
+   [
+    162,
+    44
+   ]
+  ]
+ },
+ "sentinel_leap_telegraph": {
+  "texture": "sentinel_leap_telegraph.png",
+  "frames": 2,
+  "fps": 10,
+  "loop": false,
+  "anchor_foot": [
+   [
+    115,
+    175
+   ],
+   [
+    115,
+    175
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true,
+  "anchor_flame": [
+   [
+    197,
+    47
+   ],
+   [
+    197,
+    47
+   ]
+  ]
+ },
+ "sentinel_slam": {
+  "texture": "sentinel_slam.png",
+  "frames": 2,
+  "fps": 12,
+  "loop": false,
+  "anchor_foot": [
+   [
+    115,
+    175
+   ],
+   [
+    115,
+    175
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true,
+  "anchor_flame": [
+   [
+    162,
+    44
+   ],
+   [
+    162,
+    44
+   ]
+  ]
+ },
+ "sentinel_slam_telegraph": {
+  "texture": "sentinel_slam_telegraph.png",
+  "frames": 2,
+  "fps": 8,
+  "loop": false,
+  "anchor_foot": [
+   [
+    115,
+    175
+   ],
+   [
+    115,
+    175
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true,
+  "anchor_flame": [
+   [
+    197,
+    47
+   ],
+   [
+    197,
+    47
+   ]
+  ]
+ },
+ "sentinel_stagger": {
+  "texture": "sentinel_stagger.png",
+  "frames": 1,
+  "fps": 6,
+  "loop": true,
+  "anchor_foot": [
+   [
+    115,
+    175
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true,
+  "anchor_flame": [
+   [
+    187,
+    44
+   ]
+  ]
+ },
+ "snuffer_dash": {
+  "texture": "snuffer_dash.png",
+  "frames": 1,
+  "fps": 14,
+  "loop": true,
+  "anchor_foot": [
+   [
+    69,
+    121
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true
+ },
+ "snuffer_grab": {
+  "texture": "snuffer_grab.png",
+  "frames": 3,
+  "fps": 10,
+  "loop": false,
+  "anchor_foot": [
+   [
+    69,
+    121
+   ],
+   [
+    69,
+    121
+   ],
+   [
+    69,
+    121
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true
+ },
+ "snuffer_idle": {
+  "texture": "snuffer_idle.png",
+  "frames": 1,
+  "fps": 6,
+  "loop": true,
+  "anchor_foot": [
+   [
+    69,
+    121
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true
+ },
+ "snuffer_parry_stance": {
+  "texture": "snuffer_parry_stance.png",
+  "frames": 1,
+  "fps": 8,
+  "loop": true,
+  "anchor_foot": [
+   [
+    69,
+    121
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true
+ },
+ "snuffer_stagger": {
+  "texture": "snuffer_stagger.png",
+  "frames": 1,
+  "fps": 6,
+  "loop": true,
+  "anchor_foot": [
+   [
+    69,
+    121
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true
+ },
+ "snuffer_swing_a": {
+  "texture": "snuffer_swing_a.png",
+  "frames": 3,
+  "fps": 16,
+  "loop": false,
+  "anchor_foot": [
+   [
+    69,
+    121
+   ],
+   [
+    69,
+    121
+   ],
+   [
+    69,
+    121
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true
+ },
+ "snuffer_swing_b": {
+  "texture": "snuffer_swing_b.png",
+  "frames": 3,
+  "fps": 16,
+  "loop": false,
+  "anchor_foot": [
+   [
+    69,
+    121
+   ],
+   [
+    69,
+    121
+   ],
+   [
+    69,
+    121
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true
+ }
+}

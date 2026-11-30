@@ -101,10 +101,15 @@ func test_placeholder_flame_points_the_facing_direction() -> void:
 	_play('[{"frames": 10, "input": {"move_x": -1}}]')
 	await _frames(5)
 	var flame: Node2D = _player.get_node("Visual/Flame") as Node2D
-	assert_lt(flame.position.x, 0.0, "flame on the left while facing left")
+	assert_eq(_player.facing, -1)
+	var left_x: float = flame.position.x
+	# Same animation frame, other facing: the wick anchor must mirror exactly (pixel or HD strips).
+	_player.facing = 1
+	_player._apply_animator_frame()
+	assert_almost_eq(flame.position.x, -left_x, 0.001, "flame mirrors with the facing")
 	_play('[{"frames": 10, "input": {"move_x": 1}}]')
 	await _frames(5)
-	assert_gt(flame.position.x, 0.0, "flame on the right while facing right")
+	assert_eq(_player.facing, 1, "turned right")
 
 
 func test_stops_and_returns_to_idle_when_input_released() -> void:

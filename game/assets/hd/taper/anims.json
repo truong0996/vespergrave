@@ -1,0 +1,924 @@
+{
+ "taper_attack_down": {
+  "texture": "taper_attack_down.png",
+  "frames": 4,
+  "fps": 22,
+  "loop": false,
+  "anchor_foot": [
+   [
+    82,
+    111
+   ],
+   [
+    82,
+    111
+   ],
+   [
+    82,
+    111
+   ],
+   [
+    82,
+    111
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true,
+  "anchor_flame": [
+   [
+    80,
+    18
+   ],
+   [
+    108,
+    19
+   ],
+   [
+    108,
+    19
+   ],
+   [
+    91,
+    32
+   ]
+  ]
+ },
+ "taper_attack_side_a": {
+  "texture": "taper_attack_side_a.png",
+  "frames": 4,
+  "fps": 22,
+  "loop": false,
+  "anchor_foot": [
+   [
+    82,
+    111
+   ],
+   [
+    82,
+    111
+   ],
+   [
+    82,
+    111
+   ],
+   [
+    82,
+    111
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true,
+  "anchor_flame": [
+   [
+    101,
+    25
+   ],
+   [
+    88,
+    12
+   ],
+   [
+    88,
+    12
+   ],
+   [
+    109,
+    21
+   ]
+  ]
+ },
+ "taper_attack_side_b": {
+  "texture": "taper_attack_side_b.png",
+  "frames": 4,
+  "fps": 22,
+  "loop": false,
+  "anchor_foot": [
+   [
+    82,
+    111
+   ],
+   [
+    82,
+    111
+   ],
+   [
+    82,
+    111
+   ],
+   [
+    82,
+    111
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true,
+  "anchor_flame": [
+   [
+    101,
+    25
+   ],
+   [
+    88,
+    12
+   ],
+   [
+    109,
+    21
+   ],
+   [
+    109,
+    21
+   ]
+  ]
+ },
+ "taper_attack_up": {
+  "texture": "taper_attack_up.png",
+  "frames": 4,
+  "fps": 22,
+  "loop": false,
+  "anchor_foot": [
+   [
+    82,
+    111
+   ],
+   [
+    82,
+    111
+   ],
+   [
+    82,
+    111
+   ],
+   [
+    82,
+    111
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true,
+  "anchor_flame": [
+   [
+    101,
+    25
+   ],
+   [
+    80,
+    18
+   ],
+   [
+    80,
+    18
+   ],
+   [
+    85,
+    25
+   ]
+  ]
+ },
+ "taper_cast": {
+  "texture": "taper_cast.png",
+  "frames": 5,
+  "fps": 20,
+  "loop": false,
+  "anchor_foot": [
+   [
+    82,
+    111
+   ],
+   [
+    82,
+    111
+   ],
+   [
+    82,
+    111
+   ],
+   [
+    82,
+    111
+   ],
+   [
+    82,
+    111
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true,
+  "anchor_flame": [
+   [
+    101,
+    25
+   ],
+   [
+    101,
+    25
+   ],
+   [
+    88,
+    12
+   ],
+   [
+    88,
+    12
+   ],
+   [
+    85,
+    25
+   ]
+  ]
+ },
+ "taper_dash": {
+  "texture": "taper_dash.png",
+  "frames": 4,
+  "fps": 20,
+  "loop": false,
+  "anchor_foot": [
+   [
+    82,
+    111
+   ],
+   [
+    82,
+    111
+   ],
+   [
+    82,
+    111
+   ],
+   [
+    82,
+    111
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true,
+  "anchor_flame": [
+   [
+    131,
+    34
+   ],
+   [
+    131,
+    34
+   ],
+   [
+    131,
+    34
+   ],
+   [
+    131,
+    34
+   ]
+  ]
+ },
+ "taper_death": {
+  "texture": "taper_death.png",
+  "frames": 10,
+  "fps": 12,
+  "loop": false,
+  "anchor_foot": [
+   [
+    82,
+    111
+   ],
+   [
+    82,
+    111
+   ],
+   [
+    82,
+    111
+   ],
+   [
+    82,
+    111
+   ],
+   [
+    82,
+    111
+   ],
+   [
+    82,
+    111
+   ],
+   [
+    82,
+    111
+   ],
+   [
+    82,
+    111
+   ],
+   [
+    82,
+    111
+   ],
+   [
+    82,
+    111
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true,
+  "anchor_flame": [
+   [
+    65,
+    23
+   ],
+   [
+    65,
+    23
+   ],
+   [
+    65,
+    23
+   ],
+   [
+    65,
+    23
+   ],
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ "taper_double_jump": {
+  "texture": "taper_double_jump.png",
+  "frames": 4,
+  "fps": 16,
+  "loop": false,
+  "anchor_foot": [
+   [
+    82,
+    111
+   ],
+   [
+    82,
+    111
+   ],
+   [
+    82,
+    111
+   ],
+   [
+    82,
+    111
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true,
+  "anchor_flame": [
+   [
+    80,
+    18
+   ],
+   [
+    80,
+    18
+   ],
+   [
+    80,
+    18
+   ],
+   [
+    80,
+    18
+   ]
+  ]
+ },
+ "taper_glide": {
+  "texture": "taper_glide.png",
+  "frames": 1,
+  "fps": 12,
+  "loop": true,
+  "anchor_foot": [
+   [
+    82,
+    111
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true,
+  "anchor_flame": [
+   [
+    108,
+    19
+   ]
+  ]
+ },
+ "taper_hurt": {
+  "texture": "taper_hurt.png",
+  "frames": 2,
+  "fps": 12,
+  "loop": false,
+  "anchor_foot": [
+   [
+    82,
+    111
+   ],
+   [
+    82,
+    111
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true,
+  "anchor_flame": [
+   [
+    65,
+    23
+   ],
+   [
+    65,
+    23
+   ]
+  ]
+ },
+ "taper_idle": {
+  "texture": "taper_idle.png",
+  "frames": 1,
+  "fps": 12,
+  "loop": true,
+  "anchor_foot": [
+   [
+    82,
+    111
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true,
+  "anchor_flame": [
+   [
+    85,
+    25
+   ]
+  ]
+ },
+ "taper_item_get": {
+  "texture": "taper_item_get.png",
+  "frames": 4,
+  "fps": 12,
+  "loop": false,
+  "anchor_foot": [
+   [
+    82,
+    111
+   ],
+   [
+    82,
+    111
+   ],
+   [
+    82,
+    111
+   ],
+   [
+    82,
+    111
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true,
+  "anchor_flame": [
+   [
+    80,
+    18
+   ],
+   [
+    80,
+    18
+   ],
+   [
+    80,
+    18
+   ],
+   [
+    80,
+    18
+   ]
+  ]
+ },
+ "taper_jump_apex": {
+  "texture": "taper_jump_apex.png",
+  "frames": 1,
+  "fps": 12,
+  "loop": true,
+  "anchor_foot": [
+   [
+    82,
+    111
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true,
+  "anchor_flame": [
+   [
+    108,
+    19
+   ]
+  ]
+ },
+ "taper_jump_fall": {
+  "texture": "taper_jump_fall.png",
+  "frames": 1,
+  "fps": 12,
+  "loop": true,
+  "anchor_foot": [
+   [
+    82,
+    111
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true,
+  "anchor_flame": [
+   [
+    108,
+    19
+   ]
+  ]
+ },
+ "taper_jump_up": {
+  "texture": "taper_jump_up.png",
+  "frames": 1,
+  "fps": 12,
+  "loop": true,
+  "anchor_foot": [
+   [
+    82,
+    111
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true,
+  "anchor_flame": [
+   [
+    80,
+    18
+   ]
+  ]
+ },
+ "taper_land": {
+  "texture": "taper_land.png",
+  "frames": 3,
+  "fps": 12,
+  "loop": false,
+  "anchor_foot": [
+   [
+    82,
+    111
+   ],
+   [
+    82,
+    111
+   ],
+   [
+    82,
+    111
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true,
+  "anchor_flame": [
+   [
+    91,
+    32
+   ],
+   [
+    91,
+    32
+   ],
+   [
+    85,
+    25
+   ]
+  ]
+ },
+ "taper_look_down": {
+  "texture": "taper_look_down.png",
+  "frames": 2,
+  "fps": 12,
+  "loop": false,
+  "anchor_foot": [
+   [
+    82,
+    111
+   ],
+   [
+    82,
+    111
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true,
+  "anchor_flame": [
+   [
+    91,
+    32
+   ],
+   [
+    91,
+    32
+   ]
+  ]
+ },
+ "taper_look_up": {
+  "texture": "taper_look_up.png",
+  "frames": 2,
+  "fps": 12,
+  "loop": false,
+  "anchor_foot": [
+   [
+    82,
+    111
+   ],
+   [
+    82,
+    111
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true,
+  "anchor_flame": [
+   [
+    85,
+    25
+   ],
+   [
+    85,
+    25
+   ]
+  ]
+ },
+ "taper_remelt": {
+  "texture": "taper_remelt.png",
+  "frames": 1,
+  "fps": 12,
+  "loop": true,
+  "anchor_foot": [
+   [
+    82,
+    111
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true,
+  "anchor_flame": [
+   [
+    91,
+    32
+   ]
+  ]
+ },
+ "taper_remelt_end": {
+  "texture": "taper_remelt_end.png",
+  "frames": 3,
+  "fps": 12,
+  "loop": false,
+  "anchor_foot": [
+   [
+    82,
+    111
+   ],
+   [
+    82,
+    111
+   ],
+   [
+    82,
+    111
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true,
+  "anchor_flame": [
+   [
+    91,
+    32
+   ],
+   [
+    91,
+    32
+   ],
+   [
+    85,
+    25
+   ]
+  ]
+ },
+ "taper_rest": {
+  "texture": "taper_rest.png",
+  "frames": 4,
+  "fps": 12,
+  "loop": false,
+  "anchor_foot": [
+   [
+    82,
+    111
+   ],
+   [
+    82,
+    111
+   ],
+   [
+    82,
+    111
+   ],
+   [
+    82,
+    111
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true,
+  "anchor_flame": [
+   [
+    91,
+    32
+   ],
+   [
+    91,
+    32
+   ],
+   [
+    91,
+    32
+   ],
+   [
+    91,
+    32
+   ]
+  ]
+ },
+ "taper_rest_loop": {
+  "texture": "taper_rest_loop.png",
+  "frames": 1,
+  "fps": 4,
+  "loop": true,
+  "anchor_foot": [
+   [
+    82,
+    111
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true,
+  "anchor_flame": [
+   [
+    91,
+    32
+   ]
+  ]
+ },
+ "taper_run": {
+  "texture": "taper_run.png",
+  "frames": 2,
+  "fps": 8,
+  "loop": true,
+  "anchor_foot": [
+   [
+    82,
+    111
+   ],
+   [
+    82,
+    111
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true,
+  "anchor_flame": [
+   [
+    80,
+    18
+   ],
+   [
+    81,
+    28
+   ]
+  ]
+ },
+ "taper_run_start": {
+  "texture": "taper_run_start.png",
+  "frames": 2,
+  "fps": 12,
+  "loop": false,
+  "anchor_foot": [
+   [
+    82,
+    111
+   ],
+   [
+    82,
+    111
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true,
+  "anchor_flame": [
+   [
+    81,
+    28
+   ],
+   [
+    81,
+    28
+   ]
+  ]
+ },
+ "taper_run_stop": {
+  "texture": "taper_run_stop.png",
+  "frames": 3,
+  "fps": 12,
+  "loop": false,
+  "anchor_foot": [
+   [
+    82,
+    111
+   ],
+   [
+    82,
+    111
+   ],
+   [
+    82,
+    111
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true,
+  "anchor_flame": [
+   [
+    91,
+    32
+   ],
+   [
+    91,
+    32
+   ],
+   [
+    85,
+    25
+   ]
+  ]
+ },
+ "taper_wall_jump": {
+  "texture": "taper_wall_jump.png",
+  "frames": 3,
+  "fps": 12,
+  "loop": false,
+  "anchor_foot": [
+   [
+    82,
+    111
+   ],
+   [
+    82,
+    111
+   ],
+   [
+    82,
+    111
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true,
+  "anchor_flame": [
+   [
+    80,
+    18
+   ],
+   [
+    80,
+    18
+   ],
+   [
+    80,
+    18
+   ]
+  ]
+ },
+ "taper_wall_slide": {
+  "texture": "taper_wall_slide.png",
+  "frames": 1,
+  "fps": 12,
+  "loop": true,
+  "anchor_foot": [
+   [
+    82,
+    111
+   ]
+  ],
+  "scale": 0.333333,
+  "hd": true,
+  "anchor_flame": [
+   [
+    108,
+    19
+   ]
+  ]
+ }
+}

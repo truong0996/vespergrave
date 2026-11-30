@@ -151,8 +151,40 @@ func test_flame_follows_the_wick_and_hides_when_melted() -> void:
 	_player.animator.play(&"death", true)
 	_player.animator.frame = 9
 	_player._apply_animator_frame()
-	var flame_sprite: Sprite2D = flame.get_node("FlameSprite") as Sprite2D
+	var flame_sprite: CanvasItem = flame.get_node_or_null("FlameSprite") as CanvasItem
+	if flame_sprite == null:
+		flame_sprite = flame.get_node("HdFlame") as CanvasItem # HD art (D-071)
+	_player.animator.frame = _player.animator.hframes() - 1
+	_player._apply_animator_frame()
 	assert_false(flame_sprite.visible, "no flame over the melted puddle")
+
+
+func test_hd_manifest_covers_every_pixel_animation_with_the_same_timing() -> void:
+	var hd_dir: String = ArtMode.DIR_MAP[TaperAnimator.TEX_DIR]
+	var pixel: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(TaperAnimator.MANIFEST_PATH))
+	var hd: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(hd_dir + "anims.json"))
+	var frame_w: int = -1
+	for key: String in pixel.keys():
+		if key == "taper_parry_flash":
+			continue # overlay effect, stays a pixel strip
+		assert_true(hd.has(key), "HD manifest has %s" % key)
+		if not hd.has(key):
+			continue
+		var e: Dictionary = hd[key]
+		var tex: Texture2D = GoldenTex.load_texture(hd_dir + str(e["texture"]))
+		assert_not_null(tex, "%s HD texture loads" % key)
+		if tex == null:
+			continue
+		var w: int = tex.get_width() / int(e["frames"])
+		if frame_w < 0:
+			frame_w = w
+		assert_eq(w, frame_w, "%s: every HD strip shares one frame size" % key)
+		assert_almost_eq(float(e["scale"]), 1.0 / ArtMode.DENSITY, 0.0001, "%s drawn at 1/density" % key)
+		if not bool(pixel[key].get("loop", false)):
+			# One-shots keep the pixel duration so state timing (rest -> rest_loop, landing, ...) is unchanged.
+			var px_time: float = float(pixel[key]["frames"]) / float(pixel[key]["fps"])
+			var hd_time: float = float(e["frames"]) / float(e["fps"])
+			assert_almost_eq(hd_time, px_time, 0.01, "%s one-shot duration" % key)
 
 
 func test_hurt_and_death_strips() -> void:
