@@ -1,5 +1,7 @@
 # 11 — Visual Design Language (Art Bible) `[ĐỀ XUẤT — chờ user duyệt "golden set" ở M5]`
 
+> ⚠️ **2026-11-30 (D-071): art gốc chuyển sang HD 1920×1080.** §1–§3, §5 (ánh sáng), §8 (nguyên tắc animation) và §11 (chống AI slop) vẫn là định hướng; **§4 (palette khoá 32 màu, giới hạn số màu), §6 (quy tắc pixel), §7 (kích thước px) đang chờ viết lại cho HD** — tới lúc đó coi Vesper 32 là *màu gốc* (cho phép gradient/alpha), kích thước ở §7 nhân 3. Quy tắc **màu lửa = phe (§2)** giữ nguyên.
+>
 > Mục tiêu: **mọi asset (dù agent nào vẽ) trông như do cùng một họa sĩ làm**, có chủ đích, không "AI slop".
 > Đọc file này **trước khi tạo bất kỳ asset nào**. Quy trình sản xuất asset bằng AI: `12-ai-art-pipeline.md`.
 

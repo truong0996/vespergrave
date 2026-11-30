@@ -1,0 +1,301 @@
+extends GutTest
+## HD combat / movement VFX (D-071): FxRibbon, FxSparks, FxSlashArc, FxImpact, FxDashWind and the `Fx` spawner.
+## Effects are stepped by hand (`step()`), so every number is deterministic.
+
+const PLAYER_SCENE: PackedScene = preload("res://src/player/player.tscn")
+
+var _root: Node2D
+var _player: Player
+
+
+func before_each() -> void:
+	Hitstop.clear()
+	GameState.clear_abilities()
+	GameState.reset_combat_state()
+	InputManager.stop_script()
+	InputManager.snapshot = InputSnapshot.new()
+	_root = Node2D.new()
+	add_child_autofree(_root)
+	Fx.container_override = _root
+	_player = PLAYER_SCENE.instantiate() as Player
+	_root.add_child(_player)
+	_player.set_physics_process(false)
+	_player.position = Vector2(100.0, 100.0)
+
+
+func after_each() -> void:
+	Fx.container_override = null
+	InputManager.snapshot = InputSnapshot.new()
+
+
+func _children_of(type_script: GDScript) -> Array[Node]:
+	var out: Array[Node] = []
+	for c: Node in _root.get_children():
+		if c.get_script() == type_script:
+			out.append(c)
+	return out
+
+
+func test_tuning_loads_from_tres_with_sane_values() -> void:
+	var t: FxTuning = load(FxTuning.PATH) as FxTuning
+	assert_not_null(t)
+	assert_gt(t.dash_ribbon_count, 2, "dash wind needs several ribbons")
+	assert_gt(t.slash_sweep_frames, 0)
+	assert_gt(t.slash_fade_frames, 0)
+	assert_gt(t.slash_span_deg, 90.0)
+	assert_gt(t.parry_spark_count, t.hit_spark_count, "parry burst is bigger than a normal hit")
+
+
+func test_ribbon_follows_target_state_then_drains_and_frees() -> void:
+	_player.state_name = &"flicker"
+	var ribbon: FxRibbon = FxRibbon.new()
+	ribbon.target = _player
+	ribbon.follow_state = &"flicker"
+	ribbon.life_frames = 6
+	_root.add_child(ribbon)
+	for i: int in 5:
+		_player.position.x += 6.0
+		ribbon.step()
+	assert_eq(ribbon.point_count(), 5, "one sample per frame while the target is dashing")
+	assert_false(ribbon.released)
+	_player.state_name = &"run" # dash ended
+	ribbon.step()
+	assert_true(ribbon.released)
+	for i: int in 10:
+		ribbon.step()
+		if ribbon.is_queued_for_deletion():
+			break
+	assert_true(ribbon.is_queued_for_deletion(), "drained ribbon frees itself")
+
+
+func test_ribbon_without_follow_state_keeps_sampling_until_target_freed() -> void:
+	var ribbon: FxRibbon = FxRibbon.new()
+	ribbon.target = _player
+	ribbon.life_frames = 20
+	_root.add_child(ribbon)
+	for i: int in 4:
+		ribbon.step()
+	assert_eq(ribbon.point_count(), 4)
+	assert_false(ribbon.released)
+
+
+func test_sparks_emit_expire_and_free() -> void:
+	var sparks: FxSparks = FxSparks.new()
+	var spec: FxSparks.Spec = FxSparks.Spec.new()
+	spec.life_min = 3
+	spec.life_max = 5
+	_root.add_child(sparks)
+	sparks.emit(spec, Vector2(10.0, 10.0), 0.0, 12)
+	assert_eq(sparks.count(), 12)
+	for i: int in 6:
+		sparks.step()
+	assert_eq(sparks.count(), 0)
+	assert_true(sparks.is_queued_for_deletion(), "a non-persistent emitter frees itself when empty")
+
+
+func test_sparks_persistent_emitter_stays_alive() -> void:
+	var sparks: FxSparks = FxSparks.new()
+	sparks.persistent = true
+	_root.add_child(sparks)
+	sparks.step()
+	assert_false(sparks.is_queued_for_deletion())
+
+
+func test_sparks_move_along_emit_direction_and_gravity_pulls_down() -> void:
+	var sparks: FxSparks = FxSparks.new()
+	var spec: FxSparks.Spec = FxSparks.Spec.new()
+	spec.spread = 0.0
+	spec.speed_min = 120.0
+	spec.speed_max = 120.0
+	spec.life_min = 30
+	spec.life_max = 30
+	spec.drag = 0.0
+	spec.gravity = 600.0
+	_root.add_child(sparks)
+	sparks.emit(spec, Vector2.ZERO, 0.0, 1)
+	for i: int in 10:
+		sparks.step()
+	var p: FxSparks.Particle = sparks._particles[0]
+	assert_almost_eq(p.pos.x, 20.0, 0.5, "120 px/s for 10 frames")
+	assert_gt(p.pos.y, 3.0, "gravity pulled it down")
+
+
+func test_slash_arc_head_eases_from_start_to_end() -> void:
+	var arc: FxSlashArc = FxSlashArc.new()
+	arc.a_start = -1.0
+	arc.a_end = 1.0
+	arc.sweep_frames = 4
+	_root.add_child(arc)
+	assert_almost_eq(arc.angle_at(0.0), -1.0, 0.0001)
+	assert_almost_eq(arc.angle_at(4.0), 1.0, 0.0001)
+	assert_almost_eq(arc.angle_at(99.0), 1.0, 0.0001, "clamped after the sweep")
+	assert_gt(arc.angle_at(2.0), 0.0, "ease-out: past the midpoint at half time")
+	assert_lt(arc.angle_at(1.0), arc.angle_at(2.0))
+
+
+func test_slash_arc_lives_its_lifetime_then_frees() -> void:
+	var arc: FxSlashArc = FxSlashArc.new()
+	arc.sweep_frames = 3
+	arc.fade_frames = 4
+	arc.embers_per_frame = 2
+	_root.add_child(arc)
+	for i: int in arc.lifetime_frames() - 2:
+		arc.step()
+	assert_false(arc.is_queued_for_deletion(), "still visible during the fade")
+	for i: int in 30:
+		arc.step()
+		# Nothing advances physics in this test, so the embers child is stepped by hand too.
+		for c: Node in arc.get_children():
+			if c is FxSparks:
+				(c as FxSparks).step()
+	assert_true(arc.is_queued_for_deletion(), "frees once the sweep, the fade and every ember are done")
+
+
+func test_impact_frees_after_its_frames() -> void:
+	var fx: FxImpact = FxImpact.new()
+	fx.frames = 5
+	_root.add_child(fx)
+	for i: int in 5:
+		fx.step()
+	assert_false(fx.is_queued_for_deletion())
+	fx.step()
+	assert_true(fx.is_queued_for_deletion())
+
+
+func test_dash_spawns_wind_ribbons_arcs_and_dust() -> void:
+	_player.state_name = &"flicker"
+	Fx.dash(_player, 1)
+	var winds: Array[Node] = _children_of(FxDashWind)
+	assert_eq(winds.size(), 1)
+	var wind: FxDashWind = winds[0] as FxDashWind
+	assert_eq(wind.get_children().filter(func(n: Node) -> bool: return n is FxRibbon).size(),
+			FxTuning.load_default().dash_ribbon_count, "ribbons are children of the wind controller")
+	assert_eq(_children_of(FxSlashArc).size(), FxTuning.load_default().dash_start_arcs, "air-displacement arcs")
+
+
+func test_dash_wind_stops_emitting_and_frees_after_dash() -> void:
+	_player.state_name = &"flicker"
+	Fx.dash(_player, -1)
+	var wind: FxDashWind = _children_of(FxDashWind)[0] as FxDashWind
+	for i: int in 4:
+		_player.position.x -= 6.0
+		wind.step()
+		for c: Node in wind.get_children():
+			if c is FxRibbon:
+				(c as FxRibbon).step()
+	assert_false(wind.is_queued_for_deletion())
+	_player.state_name = &"run"
+	for i: int in 60:
+		wind.step()
+		for c: Node in wind.get_children():
+			if c is FxRibbon:
+				(c as FxRibbon).step()
+			elif c is FxSparks:
+				(c as FxSparks).step()
+		if wind.is_queued_for_deletion():
+			break
+	assert_true(wind.is_queued_for_deletion(), "wind frees itself once the dash is over and the trail drained")
+
+
+func test_entering_flicker_state_spawns_dash_wind() -> void:
+	GameState.grant_ability(Ability.DASH)
+	_player.set_physics_process(true)
+	InputManager.snapshot.dash_pressed = true
+	InputManager.snapshot.move_x = 1.0
+	_player.request_state(&"flicker")
+	assert_eq(_children_of(FxDashWind).size(), 1, "the Flicker state itself triggers the wind")
+
+
+func test_slash_spawns_one_arc_per_swing_for_every_direction() -> void:
+	for dir: Vector2 in [Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2.DOWN]:
+		for variant: int in 2:
+			var before: int = _children_of(FxSlashArc).size()
+			Fx.slash(_player, dir, variant, 40.0)
+			assert_eq(_children_of(FxSlashArc).size(), before + 1, "dir %s variant %d" % [dir, variant])
+
+
+func test_slash_variants_sweep_in_opposite_directions() -> void:
+	Fx.slash(_player, Vector2.RIGHT, 0, 40.0)
+	Fx.slash(_player, Vector2.RIGHT, 1, 40.0)
+	var arcs: Array[Node] = _children_of(FxSlashArc)
+	var a: FxSlashArc = arcs[0] as FxSlashArc
+	var b: FxSlashArc = arcs[1] as FxSlashArc
+	assert_lt(a.a_start, a.a_end, "A sweeps top to bottom")
+	assert_gt(b.a_start, b.a_end, "B sweeps bottom to top")
+
+
+func test_slash_facing_left_is_mirrored_not_reversed() -> void:
+	Fx.slash(_player, Vector2.LEFT, 0, 40.0)
+	var arc: FxSlashArc = _children_of(FxSlashArc)[0] as FxSlashArc
+	# Mirrored about the vertical axis: the arc is centred on PI, still starting at the top (screen y negative).
+	assert_almost_eq((arc.a_start + arc.a_end) * 0.5, PI, 0.0001)
+	assert_lt(sin(arc.a_start), 0.0, "variant A starts on the upper side whichever way Taper faces")
+	assert_gt(sin(arc.a_end), 0.0)
+
+
+func test_slash_smear_is_flattened_along_the_hitboxs_short_axis() -> void:
+	Fx.slash(_player, Vector2.RIGHT, 0, 40.0)
+	Fx.slash(_player, Vector2.UP, 0, 40.0)
+	var arcs: Array[Node] = _children_of(FxSlashArc)
+	var side: FxSlashArc = arcs[0] as FxSlashArc
+	var up: FxSlashArc = arcs[1] as FxSlashArc
+	assert_eq(side.squash.x, 1.0)
+	assert_lt(side.squash.y, 1.0, "sideways swing: hitbox is 26 tall, so the smear is flat")
+	assert_eq(up.squash.y, 1.0)
+	assert_lt(up.squash.x, 1.0, "upward swing: hitbox is 28 wide, so the smear is narrow")
+
+
+func test_slash_radius_matches_hitbox_reach() -> void:
+	Fx.slash(_player, Vector2.RIGHT, 0, 40.0)
+	var arc: FxSlashArc = _children_of(FxSlashArc)[0] as FxSlashArc
+	assert_almost_eq(arc.radius, 38.0, 0.001)
+
+
+func test_combat_slash_activation_spawns_the_smear_with_real_geometry() -> void:
+	_player.set_physics_process(true)
+	_player.combat.slash_dir = Vector2.RIGHT
+	_player.combat._configure_slash_geometry()
+	_player.combat._activate_slash(60)
+	var arcs: Array[Node] = _children_of(FxSlashArc)
+	assert_eq(arcs.size(), 1)
+	var expected: float = _player.combat.tuning.slash_horiz_offset + _player.combat.tuning.slash_horiz_size.x * 0.5
+	assert_almost_eq((arcs[0] as FxSlashArc).radius, expected - 2.0, 2.0, "smear radius follows the configured hitbox")
+
+
+func test_hit_parry_and_clang_spawn_expected_layers() -> void:
+	Fx.hit(get_tree(), Vector2(50.0, 50.0), Vector2.RIGHT)
+	assert_eq(_children_of(FxImpact).size(), 1)
+	assert_eq(_children_of(FxSparks).size(), 2, "warm sparks + Gloam smoke")
+	Fx.parry(get_tree(), Vector2(50.0, 50.0), Vector2.RIGHT)
+	assert_eq(_children_of(FxImpact).size(), 2)
+	var before: int = _children_of(FxSparks).size()
+	Fx.clang(get_tree(), Vector2(50.0, 50.0), Vector2.RIGHT)
+	assert_eq(_children_of(FxSparks).size(), before + 1)
+
+
+func test_hit_smoke_uses_gloam_colours_and_no_flame_ramp() -> void:
+	# 11 §2: enemies never show the warm F ramp; their bleed-out is Gloam (G) and rises.
+	Fx.hit(get_tree(), Vector2.ZERO, Vector2.RIGHT)
+	var smoke: FxSparks = null
+	for s: Node in _children_of(FxSparks):
+		var sp: FxSparks = s as FxSparks
+		if sp._particles.size() > 0 and sp._particles[0].spec.kind == FxSparks.Kind.DOT:
+			smoke = sp
+	assert_not_null(smoke)
+	var spec: FxSparks.Spec = smoke._particles[0].spec
+	assert_eq(spec.color_a, FxColors.G4)
+	assert_eq(spec.color_b, FxColors.G1)
+	assert_lt(spec.gravity, 0.0, "Gloam smoke climbs")
+
+
+func test_fx_is_noop_without_container() -> void:
+	Fx.container_override = null
+	RoomManager.current_room = null
+	# current_scene (the GUT runner) exists, so effects fall back to it; clean up what we spawn.
+	var scene: Node = get_tree().current_scene
+	var before: int = scene.get_child_count() if scene != null else 0
+	Fx.hit(get_tree(), Vector2.ZERO, Vector2.RIGHT)
+	if scene != null:
+		for i: int in range(scene.get_child_count() - 1, before - 1, -1):
+			scene.get_child(i).queue_free()
+	pass_test("no crash without a RoomManager room")

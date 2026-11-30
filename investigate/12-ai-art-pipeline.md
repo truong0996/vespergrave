@@ -1,5 +1,7 @@
 # 12 — AI Art Pipeline `[ĐỀ XUẤT]`
 
+> ⚠️ **2026-11-30 (D-071): art gốc HD 1920×1080; ảnh do user cấp từ Codex/Gemini.** Quy trình `.pxt`/quantize/validator dưới đây áp dụng cho **art pixel cũ (placeholder)**; quy trình HD (nhận ảnh → cắt/rig → tích hợp, kiểm tra bằng screenshot 1080p) sẽ viết ở task art HD đầu tiên.
+>
 > User quyết định (Q16): **AI agent vẽ art**. File này quy định *cách* agent tạo asset để giữ đúng `11-visual-design-language.md`, tiết kiệm token, và tái lập được.
 > Tool trong file này **chưa được code** — sẽ làm ở M5 (xem 09).
 

@@ -342,3 +342,13 @@
 **Việc tiếp theo:** user duyệt **G3** (2 contact sheet + screenshot) — Snuffer áo tối hơi chìm trên nền R1, hitbox boss nhỏ hơn sprite (backlog); rồi **M6 Task 4** — UI: HUD, menu, bản đồ, font tiếng Việt.
 **Blocker:** không (G3 chờ user).
 - **Cập nhật 2026-11-30:** user duyệt **G3** cho quái + boss → D-070 CHỐT. Tiếp theo: **M6 Task 4** (UI: HUD, menu, bản đồ, font tiếng Việt).
+
+## Phiên tiếp — 2026-11-30 (Claude Code `claude-sonnet-5-5` — Art HD 1920×1080: VFX dash/chém + art-inbox)
+**Đã làm:**
+- **G1 (user chọn):** art gốc chuyển sang HD 1920×1080, thay D-015 → **D-071**. Art HD do user cấp ảnh từ Gemini/Codex. `project.godot`: `stretch/mode` `viewport` → `canvas_items` (base 640×360, cửa sổ 1920×1080, integer) nên logic/tuning/camera/UI giữ nguyên hệ 640×360; art pixel cũ vẫn chạy 3× làm placeholder. Cập nhật AGENTS §3 + banner ở 11 và 12 (phần §4/§6/§7 của 11 và quy trình `.pxt` của 12 chờ viết lại cho HD).
+- **VFX HD** (`game/src/vfx/`): `FxRibbon` (dải gió cong theo thời gian, bám Taper khi ở state `flicker`), `FxSparks` (tia lửa/khói/bụi), `FxSlashArc` (vệt chém lưỡi liềm 3 lớp + ảnh dư + tia lửa rơi từ mũi gai, ép elip theo hitbox), `FxImpact` (flash/vòng/tia/vệt chém dài), `FxDashWind`, `Fx` (factory). Số liệu ở `data/tuning/fx_tuning.tres` (`FxTuning`). Nối vào `PlayerStateFlicker` (gió dash + vòng khí đẩy ra sau + bụi khi ở sàn), `PlayerCombat` (chém A/B/lên/xuống, trúng quái = flash ấm + khói Gloam bay lên, parry chuẩn = nổ lớn, đỡ khiên = tia lửa đá lạnh). `slash_visual` Polygon2D cũ bị ẩn.
+- **`art-inbox/`** (gốc dự án, ngoài `game/`): README + `PROMPTS.md` cho Gemini (style preamble, Taper anchor + 10 pose, 8 quái, 3 boss, UI đợt 2), 6 thư mục con để user bỏ ảnh.
+**Kiểm tra:** GUT **42 scripts, 282/282 test, 5674 assert pass** (mới `test_fx.gd`; sau khi chỉnh squash chạy lại riêng `test_fx` **21/21**); screenshot thật dash/chém ngang/chém lên ở `r0_05` — wind streak và smear đúng hướng, smear nằm trong vùng hitbox.
+**Chưa làm / lưu ý:** VFX HD đặt cạnh sprite pixel 640×360 cũ nên tạm lệch độ nét (hết khi có art HD). Chưa có hit-VFX cho quái chết/boss riêng, chưa VFX cho Remelt/cast/wall-slide/land. UI "đơn điệu": chưa làm, chờ art từ Gemini (PROMPTS §5). Palette Vesper 32 hạ thành "màu gốc" và việc viết lại 11/12 cho HD vẫn **ĐỀ XUẤT** (D-071).
+**Việc tiếp theo:** user duyệt (G3) **Taper anchor** (`art-inbox/00_style_anchor/3d0fb387-….jpg`) và sheet 10 pose (`art-inbox/01_taper/cf7c2e83-….jpg`, 5×2, nền xanh; đã bỏ vào cuối phiên, chưa xử lý). Agent xoá nền, cắt pose, canh đường chân, tích hợp vào `TaperAnimator`; rồi quái, boss; sau đó UI/VFX đợt 2 và task M6-4 (HUD/menu/bản đồ/font) theo art HD.
+**Blocker:** chờ user duyệt anchor/pose (G3).

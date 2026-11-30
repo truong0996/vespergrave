@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="FxTuning" format=3]
+
+[ext_resource type="Script" path="res://src/vfx/fx_tuning.gd" id="1_fx"]
+
+[resource]
+script = ExtResource("1_fx")
+dash_ribbon_count = 6
+dash_ribbon_life_min = 9
+dash_ribbon_life_max = 17
+dash_ribbon_width_min = 1.4
+dash_ribbon_width_max = 3.4
+dash_ribbon_spread_y = 13.0
+dash_ribbon_wobble = 3.2
+dash_start_arcs = 3
+dash_start_arc_radius = 13.0
+dash_motes_per_frame = 2
+dash_dust_count = 9
+slash_span_deg = 130.0
+slash_squash = 0.55
+slash_sweep_frames = 4
+slash_fade_frames = 8
+slash_thickness = 15.0
+slash_afterimages = 2
+slash_embers_per_frame = 3
+hit_flash_frames = 8
+hit_ring_radius = 24.0
+hit_ray_count = 8
+hit_spark_count = 12
+hit_smoke_count = 5
+parry_ring_radius = 40.0
+parry_ray_count = 14
+parry_spark_count = 22
+clang_spark_count = 9

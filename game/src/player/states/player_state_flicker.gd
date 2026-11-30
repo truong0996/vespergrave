@@ -19,6 +19,7 @@ func enter(previous: StringName) -> void:
 	if not player.is_on_floor():
 		player.air_dash_used = true
 	player.velocity = Vector2(_direction * tuning.flicker_speed, 0.0)
+	Fx.dash(player, _direction)
 
 
 func exit() -> void:

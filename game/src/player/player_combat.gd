@@ -29,6 +29,7 @@ var pending_remelt_frames: int = 0
 var _recoil_vel_x: float = 0.0
 var _cast_hold_frames: int = 0
 var _slash_info: DamageInfo = null
+var _slash_reach: float = 40.0 ## body centre -> far edge of the slash hitbox, for the smear radius
 var _pogo_done: bool = false
 var _recoil_done: bool = false
 var _shield_clanged: bool = false
@@ -188,8 +189,8 @@ func _activate_slash(ticks: int) -> void:
 	if slash_dir == Vector2.DOWN:
 		slash_hitbox.collision_mask |= CombatLayers.LAYER_POGO_SURFACE
 	slash_hitbox.activate(_slash_info)
-	if slash_visual != null:
-		slash_visual.visible = true
+	# The old white Polygon2D (`slash_visual`) is superseded by the HD crescent smear (D-071); it stays hidden.
+	Fx.slash(player, slash_dir, slash_variant, _slash_reach)
 
 
 func _deactivate_slash() -> void:
@@ -225,6 +226,7 @@ func _configure_slash_geometry() -> void:
 		offset = Vector2(slash_dir.x * tuning.slash_horiz_offset * offset_mult, 0.0)
 	rect.size = size
 	slash_hitbox.position = offset
+	_slash_reach = absf(offset.x) + size.x * 0.5 if slash_dir.y == 0.0 else absf(offset.y) + size.y * 0.5
 	if slash_visual != null:
 		slash_visual.position = offset
 		slash_visual.polygon = _build_slash_polygon(size, slash_dir, slash_variant)
@@ -314,6 +316,7 @@ func _handle_enemy_hurtbox_overlap(target_hurtbox: Hurtbox) -> void:
 				_parried_or_clashed_entities.append(target_hurtbox.owner_entity)
 			if not _shield_clanged:
 				_shield_clanged = true
+				Fx.clang(player.get_tree(), _blow_point(target_hurtbox), slash_dir)
 				if slash_dir == Vector2.DOWN and not _pogo_done:
 					_trigger_pogo()
 				elif slash_dir.y == 0.0:
@@ -321,6 +324,7 @@ func _handle_enemy_hurtbox_overlap(target_hurtbox: Hurtbox) -> void:
 				Hitstop.freeze_combat(tuning.clash_hitstop, player, [target_hurtbox.owner_entity])
 			return
 	if target_hurtbox.receive_hit(slash_hitbox, _slash_info):
+		Fx.hit(player.get_tree(), _blow_point(target_hurtbox), slash_dir)
 		if target_hurtbox.grants_flame:
 			var flame_gain: int = tuning.flame_hit_gain + SigilData.total_flame_per_hit_bonus() # Kindling bonus/hit (04 §3)
 			GameState.add_flame(flame_gain)
@@ -330,6 +334,11 @@ func _handle_enemy_hurtbox_overlap(target_hurtbox: Hurtbox) -> void:
 		elif slash_dir.y == 0.0 and not _recoil_done:
 			_recoil_done = true
 			apply_recoil(-slash_dir.x, tuning.slash_recoil_speed, tuning.slash_recoil_duration)
+
+
+## Where the blow lands: on the target's side nearest to the blade, not at its centre.
+func _blow_point(target_hurtbox: Hurtbox) -> Vector2:
+	return slash_hitbox.global_position.lerp(target_hurtbox.global_position, 0.65)
 
 
 func _trigger_pogo() -> void:
@@ -437,6 +446,7 @@ func _show_spark(world_pos: Vector2) -> void:
 	_parry_spark.global_position = world_pos
 	_parry_spark.visible = true
 	_spark_frames = 8
+	Fx.parry(player.get_tree(), world_pos, slash_dir)
 
 
 func _update_spark() -> void:
