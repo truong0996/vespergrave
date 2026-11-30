@@ -14,6 +14,11 @@ func _build_visuals() -> void:
 	body_poly.polygon = PackedVector2Array([
 		Vector2(-hx, hy), Vector2(-hx * 0.5, -hy), Vector2(hx, 0.0), Vector2(hx, hy),
 	])
+	_attach_anim("gloam_rat")
+
+
+func _desired_anim() -> StringName:
+	return &"run"
 
 
 func ai_step(delta: float) -> void:

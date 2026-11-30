@@ -1,0 +1,20 @@
+{
+ "censer_bearer_idle": {"anchor_foot": [[13, 30], [13, 30], [13, 30], [13, 30]], "fps": 5, "frames": 4, "loop": true, "texture": "censer_bearer_idle.png"},
+ "censer_bearer_telegraph": {"anchor_foot": [[13, 30], [13, 30], [13, 30]], "fps": 8, "frames": 3, "loop": false, "texture": "censer_bearer_telegraph.png"},
+ "censer_bearer_throw": {"anchor_foot": [[13, 30], [13, 30]], "fps": 12, "frames": 2, "loop": false, "texture": "censer_bearer_throw.png"},
+ "coffin_crawler_charge": {"anchor_foot": [[17, 20], [17, 20]], "fps": 16, "frames": 2, "loop": true, "texture": "coffin_crawler_charge.png"},
+ "coffin_crawler_crawl": {"anchor_foot": [[17, 20], [17, 20], [17, 20], [17, 20]], "fps": 8, "frames": 4, "loop": true, "texture": "coffin_crawler_crawl.png"},
+ "coffin_crawler_stunned": {"anchor_foot": [[17, 20], [17, 20]], "fps": 6, "frames": 2, "loop": true, "texture": "coffin_crawler_stunned.png"},
+ "coffin_crawler_telegraph": {"anchor_foot": [[17, 20], [17, 20], [17, 20], [17, 20]], "fps": 14, "frames": 4, "loop": true, "texture": "coffin_crawler_telegraph.png"},
+ "gloam_crow_fly": {"anchor_foot": [[11, 13], [11, 13], [11, 13], [11, 13]], "fps": 10, "frames": 4, "loop": true, "texture": "gloam_crow_fly.png"},
+ "gloam_crow_swoop": {"anchor_foot": [[11, 13]], "fps": 12, "frames": 1, "loop": true, "texture": "gloam_crow_swoop.png"},
+ "gloam_crow_telegraph": {"anchor_foot": [[11, 13], [11, 13]], "fps": 12, "frames": 2, "loop": true, "texture": "gloam_crow_telegraph.png"},
+ "gloam_rat_run": {"anchor_foot": [[9, 11], [9, 11], [9, 11], [9, 11]], "fps": 12, "frames": 4, "loop": true, "texture": "gloam_rat_run.png"},
+ "pilgrim_slam": {"anchor_foot": [[14, 30], [14, 30]], "fps": 8, "frames": 2, "loop": false, "texture": "pilgrim_slam.png"},
+ "pilgrim_telegraph": {"anchor_foot": [[14, 30], [14, 30]], "fps": 8, "frames": 2, "loop": true, "texture": "pilgrim_telegraph.png"},
+ "pilgrim_walk": {"anchor_foot": [[14, 30], [14, 30], [14, 30], [14, 30]], "fps": 8, "frames": 4, "loop": true, "texture": "pilgrim_walk.png"},
+ "weeping_statue_crack": {"anchor_foot": [[13, 30], [13, 30], [13, 30]], "fps": 8, "frames": 3, "loop": false, "texture": "weeping_statue_crack.png"},
+ "weeping_statue_dormant": {"anchor_foot": [[13, 30]], "fps": 6, "frames": 1, "loop": true, "texture": "weeping_statue_dormant.png"},
+ "weeping_statue_stalk": {"anchor_foot": [[13, 30], [13, 30], [13, 30], [13, 30]], "fps": 6, "frames": 4, "loop": true, "texture": "weeping_statue_stalk.png"},
+ "weeping_statue_swipe": {"anchor_foot": [[13, 30], [13, 30]], "fps": 10, "frames": 2, "loop": false, "texture": "weeping_statue_swipe.png"}
+}

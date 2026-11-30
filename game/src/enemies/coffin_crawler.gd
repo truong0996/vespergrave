@@ -20,6 +20,18 @@ func _build_visuals() -> void:
 	body_poly.polygon = PackedVector2Array([
 		Vector2(-hx, -hy * 0.7), Vector2(hx * 0.85, -hy), Vector2(hx, hy), Vector2(-hx, hy),
 	])
+	_attach_anim("coffin_crawler")
+
+
+func _desired_anim() -> StringName:
+	match ai_state:
+		State.TELEGRAPH:
+			return &"telegraph"
+		State.CHARGE:
+			return &"charge"
+		State.STUNNED:
+			return &"stunned"
+	return &"crawl"
 
 
 func ai_step(delta: float) -> void:

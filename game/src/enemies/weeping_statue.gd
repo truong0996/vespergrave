@@ -21,6 +21,18 @@ func _build_visuals() -> void:
 	_gloam_flame = visual.get_node_or_null("GloamFlame") as Node2D
 	if _gloam_flame != null:
 		_gloam_flame.visible = false # appears unlit/inert until awakened (11 §2)
+	_attach_anim("weeping_statue") # the painted sprite carries its own (dormant -> lit) Gloam flame
+
+
+func _desired_anim() -> StringName:
+	match ai_state:
+		State.DORMANT:
+			return &"dormant"
+		State.TELEGRAPH:
+			return &"crack"
+		State.SWIPE:
+			return &"swipe"
+	return &"stalk"
 
 
 func ai_step(delta: float) -> void:
@@ -79,7 +91,7 @@ func on_attack_interrupted() -> void:
 
 func _begin_telegraph(p: Player, ticks: int) -> void:
 	ai_state = State.TELEGRAPH
-	if _gloam_flame != null:
+	if _gloam_flame != null and anim == null:
 		_gloam_flame.visible = true
 	body_poly.color = Color("#6d7889")
 	face_toward_x(p.global_position.x, data.ai_value(&"telegraph_facing_deadzone"))

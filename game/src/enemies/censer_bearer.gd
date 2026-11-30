@@ -12,11 +12,25 @@ enum State { IDLE, TELEGRAPH, COOLDOWN }
 var ai_state: State = State.IDLE
 var _state_frames: int = 0
 var _throw_target_x: float = 0.0
+var _throw_shown: bool = false
 
 
 func _build_visuals() -> void:
 	super._build_visuals()
 	body_poly.color = Color("#4b3754")
+	_attach_anim("censer_bearer")
+
+
+func _desired_anim() -> StringName:
+	match ai_state:
+		State.TELEGRAPH:
+			_throw_shown = false
+			return &"telegraph"
+		State.COOLDOWN:
+			if anim.current == &"throw" and anim.finished:
+				_throw_shown = true
+			return &"idle" if _throw_shown else &"throw"
+	return &"idle"
 
 
 func ai_step(delta: float) -> void:

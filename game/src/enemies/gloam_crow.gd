@@ -28,6 +28,16 @@ func _build_visuals() -> void:
 	body_poly.polygon = PackedVector2Array([
 		Vector2(-hx, 0.0), Vector2(0.0, -hy), Vector2(hx, -2.0), Vector2(2.0, hy),
 	])
+	_attach_anim("gloam_crow")
+
+
+func _desired_anim() -> StringName:
+	match ai_state:
+		State.TELEGRAPH:
+			return &"telegraph"
+		State.SWOOP:
+			return &"swoop"
+	return &"fly"
 
 
 func ai_step(delta: float) -> void:

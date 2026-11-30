@@ -28,6 +28,18 @@ func _build_visuals() -> void:
 		Vector2(hx + 6.0, hy * 0.7), Vector2(hx - 2.0, hy * 0.7),
 	])
 	visual.add_child(_shield_poly)
+	_attach_anim("pilgrim")
+	if anim != null:
+		_shield_poly.visible = false # the reliquary box is part of the painted sprite
+
+
+func _desired_anim() -> StringName:
+	match ai_state:
+		State.TELEGRAPH:
+			return &"telegraph"
+		State.SLAM, State.RECOVER:
+			return &"slam"
+	return &"walk"
 
 
 ## Frontal horizontal/upward attacks are blocked by the reliquary box; slashes from behind or above hit (06 §2).

@@ -31,6 +31,30 @@ func _build_visuals() -> void:
 	_lantern = visual.get_node_or_null("GloamFlame") as Polygon2D
 	if _lantern != null:
 		_lantern.color = Color("#3e4657") # Dim/extinguished in Phase 1 (06 §5.1)
+	# Painted armour; the lantern flame stays a Polygon2D (phase-coloured) glued to each frame's anchor_flame.
+	anim = EnemyAnim.attach(self, EnemyAnim.BOSS_DIR, "sentinel", _lantern)
+
+
+func _desired_anim() -> StringName:
+	match ai_state:
+		State.TELEGRAPH:
+			match current_attack:
+				&"shield_charge":
+					return &"charge_telegraph"
+				&"leap_slam":
+					return &"leap_telegraph"
+			return &"slam_telegraph"
+		State.ACTIVE:
+			match current_attack:
+				&"shield_charge":
+					return &"charge"
+				&"leap_slam":
+					return &"leap"
+			return &"slam"
+		State.PUNISH:
+			if current_attack == &"mace_slam":
+				return &"slam" # mace stays planted while the punish window is open
+	return &"idle"
 
 
 func on_phase_entered(new_phase: int) -> void:

@@ -20,6 +20,8 @@ var visual: Node2D
 var body_poly: Polygon2D
 var sprite_node: Sprite2D = null
 var telegraph_node: Polygon2D
+## Sprite-strip driver (M6-3); null for enemies still on the polygon/Golden placeholder.
+var anim: EnemyAnim = null
 
 var stun_frames: int = 0
 var _flash_frames: int = 0
@@ -37,6 +39,7 @@ func _ready() -> void:
 	_setup_components()
 	_build_visuals()
 	_refresh_contact_hitbox()
+	_update_anim() # show the first pose immediately (no texture-less first frame)
 
 
 func _setup_components() -> void:
@@ -137,6 +140,34 @@ func _build_visuals() -> void:
 	visual.add_child(telegraph_node)
 
 
+## Replaces the placeholder polygons with the `<prefix>_*` strips of `assets/enemies/` (or `dir`).
+func _attach_anim(prefix: String, dir: String = EnemyAnim.ENEMY_DIR) -> void:
+	anim = EnemyAnim.attach(self, dir, prefix)
+
+
+## Override: strip name (without the enemy prefix) for the current AI state; &"" keeps the current one.
+func _desired_anim() -> StringName:
+	return &""
+
+
+## Override: true while `_desired_anim()` is a telegraph windup that should freeze on its first frame
+## until the attack goes live (the next `play()` of the same strip resumes it).
+func _anim_is_windup() -> bool:
+	return false
+
+
+func _update_anim() -> void:
+	if anim == null:
+		return
+	var wanted: StringName = _desired_anim()
+	if wanted == &"":
+		return
+	if _anim_is_windup():
+		anim.hold(wanted)
+	else:
+		anim.play(wanted)
+
+
 func _refresh_contact_hitbox() -> void:
 	if data.contact_damage <= 0:
 		contact_hitbox.deactivate()
@@ -150,6 +181,7 @@ func _refresh_contact_hitbox() -> void:
 
 func _physics_process(delta: float) -> void:
 	_update_flash()
+	_update_anim()
 	if _knockback_frames > 0:
 		_knockback_frames -= 1
 		velocity.x = _knockback_vel_x

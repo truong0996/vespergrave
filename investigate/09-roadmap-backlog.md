@@ -107,7 +107,7 @@
 ## M6 — Slice art & audio
 - [x] Taper đủ animation (07 §2) — 28 strip `assets/taper/` + `anims.json`, `TaperAnimator`, lửa bám bấc, overlay parry (D-068); `test_taper_animator.gd` 10 test, `tests/art/test_taper_anims.py` 6 test. Chờ user xem `contact_sheet_taper.png` / chơi thử
 - [x] Tileset + parallax R0, R1 (value study → gradient map, 12 §4) — 4 tile `.pxt` R0 (`assets/_src/tiles/`, cùng layout atlas R1), 6 value study `assets/_src/backgrounds/*.png` + sidecar `.json` → `build_assets.py` → `assets/backgrounds/`; R1 vẽ lại vòm nhọn; `RegionArt` (`Parallax2D`, neo đáy phòng) thay `R1GoldenArt` (D-069); `test_region_art.gd` 4, `tests/art/test_region_art.py` 7. **G3 qua** 2026-11-30 (`assets/backgrounds/contact_sheet_region_art.png` + `screenshots/`)
-- [ ] 8 quái + Sentinel + Gravewarden + Snuffer
+- [x] 8 quái + Sentinel + Gravewarden + Snuffer — 6 quái mới (Gloam Crow, Gloam Rat, Pilgrim, Weeping Statue, Coffin Crawler, Censer Bearer; Gutterling + Lychgate Guard giữ bản Golden) = 18 strip `assets/enemies/` + 3 boss = 23 strip `assets/bosses/` (nguồn `.pxt` ở `assets/_src/{enemies,bosses}/`, header mới `# anchor_foot`), `EnemyAnim` (`src/enemies/enemy_anim.gd`) chọn strip theo state AI, ghim chân vào đáy thân va chạm, giữ windup, lửa/đèn boss bám `anchor_flame` (D-070); `test_enemy_anim.gd` 9, `tests/art/test_enemy_art.py` 8. **Chờ G3**: user duyệt `assets/enemies/contact_sheet_enemies.png`, `assets/bosses/contact_sheet_bosses.png` + screenshot
 - [ ] UI: HUD, menu, bản đồ than chì, font bitmap đủ dấu tiếng Việt
 - [ ] Nhạc: hub, R1, boss; SFX (07 §5.2)
 
@@ -118,6 +118,8 @@
 - [ ] Export Windows + Linux; thử Steam Deck
 
 ## Backlog (chưa xếp lịch)
+- Art quái/boss M6-3 còn thiếu: `parry_totem` (chưa có sprite), strip chết/hurt riêng (hiện chỉ HitFlash + biến mất), VFX đạn/sóng xung kích (`Projectile`, shockwave, mound) vẫn là Polygon2D, Snuffer (áo tối) khó đọc trên nền R1 tối — cân nhắc viền sáng chọn lọc / rim light
+- Hitbox boss nhỏ hơn sprite (sprite ~42–47 px, thân 40–44 px) — duyệt ở G3, nếu cần chỉnh `body_size` trong `.tres` (D-063)
 - Gravewarden arena 3 tầng (06 §5.2); arena Sentinel 1 màn hình + bệ (06 §4)
 - Mega-room nhiều khoảng trống (vd `r1_04` 34/51 hàng trống) — rút gọn / thêm nội dung
 - Telegraph đòn quái (Censer...) chỉ nháy 6 frame cuối — kéo dài theo 03 §4

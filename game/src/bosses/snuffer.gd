@@ -48,6 +48,37 @@ func _build_visuals() -> void:
 		Vector2(4, -2), Vector2(22, -2), Vector2(24, -5), Vector2(24, 1), Vector2(4, 1),
 	])
 	visual.add_child(_staff_poly)
+	anim = EnemyAnim.attach(self, EnemyAnim.BOSS_DIR, "snuffer")
+	if anim != null:
+		_staff_poly.visible = false # the cone-on-a-pole is part of the painted sprite
+
+
+func _desired_anim() -> StringName:
+	match ai_state:
+		State.PARRY_STANCE:
+			return &"parry_stance"
+		State.TELEGRAPH, State.ACTIVE:
+			match current_attack:
+				&"dash_lunge":
+					return &"dash"
+				&"snuff_grab":
+					return &"grab"
+				&"combo_3":
+					return &"swing_a" if _combo_hits_left % 2 == 1 else &"swing_b"
+			return &"swing_a"
+	return &"idle"
+
+
+func _anim_is_windup() -> bool:
+	return ai_state == State.TELEGRAPH
+
+
+## Warm staff = "Snuffer is about to parry, don't swing" (06 §6). With the painted sprite the tell is a warm tint.
+func _set_stance_tell(active: bool) -> void:
+	if anim != null:
+		anim.sprite.self_modulate = Color("#ffc857") if active else Color.WHITE
+	else:
+		_staff_poly.color = Color("#ffc857") if active else Color("#a8844a")
 
 
 ## During `parry_stance`, horizontal melee attacks from Taper are parried by Snuffer (03 §3.2, 06 §6)!
@@ -75,13 +106,13 @@ func _trigger_snuffer_counter() -> void:
 	current_attack = &"riposte"
 	ai_state = State.TELEGRAPH
 	_state_frames = data.ai_frames(&"riposte_telegraph")
-	_staff_poly.color = Color("#ffc857")
+	_set_stance_tell(true)
 
 
 func on_staggered() -> void:
 	ai_state = State.IDLE
 	current_attack = &""
-	_staff_poly.color = Color("#a8844a")
+	_set_stance_tell(false)
 	_refresh_contact_hitbox()
 
 
@@ -128,7 +159,7 @@ func ai_step(delta: float) -> void:
 			move_and_slide()
 			_state_frames -= 1
 			if _state_frames <= 0:
-				_staff_poly.color = Color("#a8844a")
+				_set_stance_tell(false)
 				ai_state = State.IDLE
 				_state_frames = roundi(data.ai_value(&"parry_stance_idle_frames"))
 		State.TELEGRAPH:
@@ -168,7 +199,7 @@ func _choose_next_attack(p: Player) -> void:
 		ai_state = State.PARRY_STANCE
 		_did_counter = false
 		_state_frames = data.ai_frames(&"parry_stance_time")
-		_staff_poly.color = Color("#ffc857")
+		_set_stance_tell(true)
 		return
 	ai_state = State.TELEGRAPH
 	match current_attack:
@@ -196,7 +227,7 @@ func _facing_offset(key: StringName) -> Vector2:
 
 func _begin_active(p: Player) -> void:
 	show_telegraph(true, false)
-	_staff_poly.color = Color("#a8844a")
+	_set_stance_tell(false)
 	ai_state = State.ACTIVE
 	contact_hitbox.deactivate()
 	if p != null:

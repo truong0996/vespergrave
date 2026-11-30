@@ -80,6 +80,45 @@ func _build_visuals() -> void:
 		Vector2(-hx - 5.0, 12.0),
 	])
 	visual.add_child(_lantern)
+	# Painted body; the storm lantern flame stays a small phase-coloured polygon glued to anchor_flame.
+	anim = EnemyAnim.attach(self, EnemyAnim.BOSS_DIR, "gravewarden", _lantern)
+	if anim != null:
+		_shovel.visible = false # the shovel is part of the painted sprite
+		_lantern.polygon = PackedVector2Array([
+			Vector2(0, -4), Vector2(2.5, 0), Vector2(0, 3), Vector2(-2.5, 0),
+		])
+
+
+func _desired_anim() -> StringName:
+	match ai_state:
+		State.TELEGRAPH:
+			match current_attack:
+				&"grave_toss":
+					return &"toss"
+				&"murder_of_crows":
+					return &"crows"
+			return &"sweep"
+		State.ACTIVE:
+			return &"emerge" if current_attack == &"dig_under" else &"sweep"
+		State.CHANNEL_CROWS:
+			return &"crows"
+		State.DIG_MOUND:
+			return &"dig"
+		State.OPEN_GRAVES:
+			return &"graves"
+		State.PUNISH:
+			match current_attack:
+				&"grave_toss":
+					return &"toss"
+				&"shovel_sweep":
+					return &"sweep"
+				&"dig_under":
+					return &"emerge"
+	return &"idle"
+
+
+func _anim_is_windup() -> bool:
+	return ai_state == State.TELEGRAPH and current_attack != &"murder_of_crows"
 
 
 func desired_phase_for_ratio(hp_ratio: float) -> int:

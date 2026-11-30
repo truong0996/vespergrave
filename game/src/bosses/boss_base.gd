@@ -111,6 +111,7 @@ func _unlock_arena() -> void:
 
 func _physics_process(delta: float) -> void:
 	_update_flash()
+	_update_anim()
 	if intro_frames > 0:
 		intro_frames -= 1
 		if intro_skippable and (InputManager.snapshot.attack_pressed or InputManager.snapshot.jump_pressed):
@@ -131,6 +132,18 @@ func _physics_process(delta: float) -> void:
 		return
 	ai_step(delta)
 	_sync_visual_facing()
+
+
+## Stagger kneel and intro override the attack strips (`stagger` / `idle`).
+func _update_anim() -> void:
+	if anim == null:
+		return
+	if boss_stagger_frames > 0 and anim.has_anim(&"stagger"):
+		anim.play(&"stagger")
+	elif intro_frames > 0 and anim.has_anim(&"idle"):
+		anim.play(&"idle")
+	else:
+		super._update_anim()
 
 
 func _on_hurtbox_hit(info: DamageInfo, hitbox: Hitbox) -> void:
