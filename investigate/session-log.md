@@ -341,3 +341,4 @@
 **Kiểm tra:** `validate_art _src/enemies _src/bosses` **41/41**; `build_assets --check` OK; `python -m unittest discover -s game/tests/art` **34/34** (mới `test_enemy_art.py` 8); GUT **41/41 scripts, 262/262 tests, 5616 asserts pass** (mới `test_enemy_anim.gd` 9; 25 orphan có từ trước); 6 screenshot trong game (`godot --path game --resolution 640x360 -- --room=<id> --grant=all --screenshot=<png> --quit-after=90`).
 **Việc tiếp theo:** user duyệt **G3** (2 contact sheet + screenshot) — Snuffer áo tối hơi chìm trên nền R1, hitbox boss nhỏ hơn sprite (backlog); rồi **M6 Task 4** — UI: HUD, menu, bản đồ, font tiếng Việt.
 **Blocker:** không (G3 chờ user).
+- **Cập nhật 2026-11-30:** user duyệt **G3** cho quái + boss → D-070 CHỐT. Tiếp theo: **M6 Task 4** (UI: HUD, menu, bản đồ, font tiếng Việt).
