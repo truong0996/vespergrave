@@ -20,7 +20,7 @@ Trong game hiện tại các vật thể này vẫn là **hình đa giác code v
 
 | Mục | Việc | Ảnh | Ưu tiên |
 |---|---|---|---|
-| E1 | Taper — 4 pose chạy xen kẽ (**làm lại**) | 1 | 1 (sửa chạy giật) |
+| E1 | ~~Taper — 4 pose chạy xen kẽ~~ **ĐÃ GIAO + IMPORT (D-093)** | 1 | xong |
 | E2 | Vật thể tương tác (bàn thờ, cần gạt, tường vỡ, cổng, thang quan tài, thuyền) — 8 ô | 1 | 2 |
 | E3 | Vật phẩm nhặt + Obol — 8 ô | 1 | 3 |
 | E4 | 4 NPC — 4 ô | 1 | 4 |

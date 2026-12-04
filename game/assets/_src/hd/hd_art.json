@@ -6,7 +6,7 @@
   "taper": {
    "out": "assets/hd/taper",
    "prefix": "taper",
-   "foot_dx": {"run_passing": 3, "run_contact_b": -2, "run_passing_b": 11},
+   "foot_dx": {"run_passing": 3, "run_contact_b": -2, "run_passing_b": 11, "run_down": 15, "run_up": 35, "run_down_b": 6, "run_up_b": -3},
    "sources": [
     {
      "file": "art-inbox/00_style_anchor/3d0fb387-8392-40ad-883b-61c10f7f38f7.jpg",
@@ -91,6 +91,13 @@
       "cast"
      ],
      "scale_as": "run_passing"
+    },
+    {
+     "file": "art-inbox/01_taper/taper_run_mid_v1.jpg",
+     "layout": [2, 2],
+     "poses": ["run_down", "run_up", "run_down_b", "run_up_b"],
+     "scale_as": "run_passing",
+     "scale_mult": 0.64
     }
    ],
    "anims": {
@@ -104,11 +111,15 @@
     "run": {
      "poses": [
       "run_contact",
+      "run_down",
       "run_passing",
+      "run_up",
       "run_contact_b",
-      "run_passing_b"
+      "run_down_b",
+      "run_passing_b",
+      "run_up_b"
      ],
-     "fps": 12,
+     "fps": 18,
      "loop": true
     },
     "run_start": {
