@@ -98,6 +98,14 @@
      "poses": ["run_down", "run_up", "run_down_b", "run_up_b"],
      "scale_as": "run_passing",
      "scale_mult": 0.64
+    },
+    {
+     "file": "art-inbox/01_taper/taper_sheet3_v1.jpg",
+     "layout": [2, 1],
+     "poses": ["remelt", "look_down"],
+     "ref_pose": "remelt",
+     "ref_height": 88,
+     "flame": {"remelt": [492, 40], "look_down": [1300, 182]}
     }
    ],
    "anims": {
@@ -310,8 +318,8 @@
     },
     "look_down": {
      "poses": [
-      "land",
-      "land"
+      "look_down",
+      "look_down"
      ],
      "fps": 12,
      "loop": false
@@ -335,14 +343,14 @@
     },
     "remelt": {
      "poses": [
-      "land"
+      "remelt"
      ],
      "fps": 12,
      "loop": true
     },
     "remelt_end": {
      "poses": [
-      "land",
+      "remelt",
       "land",
       "idle"
      ],
@@ -1185,6 +1193,17 @@
      {"name": "item_bell_shard", "height_u": 14, "anchor": "center"},
      {"name": "item_ring", "height_u": 12, "anchor": "center"},
      {"name": "obol", "height_u": 7, "anchor": "center"}
+    ]
+   },
+   {
+    "file": "art-inbox/07_props/props_charms_v1.jpg",
+    "layout": [5, 1],
+    "items": [
+     {"name": "item_pricket", "height_u": 22, "anchor": "center"},
+     {"name": "sigil_grave_seer", "height_u": 18, "anchor": "center"},
+     {"name": "sigil_kindling", "scale_as": "sigil_grave_seer", "anchor": "center"},
+     {"name": "sigil_long_spike", "scale_as": "sigil_grave_seer", "anchor": "center"},
+     {"name": "sigil_quick_melt", "scale_as": "sigil_grave_seer", "anchor": "center"}
     ]
    },
    {

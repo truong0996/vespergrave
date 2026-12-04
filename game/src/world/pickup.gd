@@ -118,7 +118,7 @@ static func _banner(prefix: String) -> Array[String]:
 	return [UiText.t(prefix + "_TITLE"), UiText.t(prefix + "_SUB")]
 
 
-## HD prop icon for a pickup id ("" = no art yet: pricket, sigils).
+## HD prop icon for a pickup id ("" = no art for it).
 static func prop_for(id: String) -> String:
 	match id:
 		"dash":
@@ -135,6 +135,10 @@ static func prop_for(id: String) -> String:
 		return "item_wax_shard"
 	if id.begins_with("beeswax_ring"):
 		return "item_ring"
+	if id == "pricket":
+		return "item_pricket"
+	if id.begins_with("sigil_") and PropArt.manifest().has(id):
+		return id # sigil_grave_seer, sigil_kindling, sigil_long_spike, sigil_quick_melt
 	return ""
 
 

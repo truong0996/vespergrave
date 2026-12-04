@@ -3,6 +3,7 @@ extends GutTest
 
 const EXPECTED: Array[String] = [
 	"altar", "lever_off", "lever_on", "wall_intact", "wall_cracked", "gate", "coffin_lift", "barge",
+	"item_pricket", "sigil_grave_seer", "sigil_kindling", "sigil_long_spike", "sigil_quick_melt",
 	"item_flicker", "item_ignite", "item_hot_wax", "item_ember", "item_wax_shard", "item_bell_shard", "item_ring", "obol",
 	"npc_sexton", "npc_scribe", "npc_grout", "npc_engraver",
 	"bolt_thorn", "bolt_smoke", "shockwave", "mound", "ember_shot", "ember_impact", "remnant", "veil",
@@ -44,15 +45,17 @@ func test_pickups_map_to_item_icons_and_fall_back_to_the_diamond() -> void:
 	assert_eq(Pickup.prop_for("dash"), "item_flicker")
 	assert_eq(Pickup.prop_for("wax_shard_2"), "item_wax_shard")
 	assert_eq(Pickup.prop_for("bell_shard_1"), "item_bell_shard")
-	assert_eq(Pickup.prop_for("pricket"), "", "no art yet -> polygon diamond")
+	assert_eq(Pickup.prop_for("pricket"), "item_pricket")
+	assert_eq(Pickup.prop_for("sigil_quick_melt"), "sigil_quick_melt")
+	assert_eq(Pickup.prop_for("mystery"), "", "unknown id -> polygon diamond")
 	var p: Pickup = Pickup.new()
 	p.pickup_id = "wall_cling"
 	add_child_autofree(p)
 	assert_not_null(p._visual.get_node_or_null("Prop_item_hot_wax"), "HD icon built")
 	var q: Pickup = Pickup.new()
-	q.pickup_id = "sigil_grave_seer"
+	q.pickup_id = "mystery"
 	add_child_autofree(q)
-	assert_true(q._visual is Polygon2D, "sigils keep the diamond")
+	assert_true(q._visual is Polygon2D, "unknown ids keep the diamond")
 
 
 func test_world_props_build_hd_sprites() -> void:

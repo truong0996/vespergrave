@@ -191,6 +191,66 @@
    10.5
   ]
  },
+ "item_pricket": {
+  "texture": "item_pricket.png",
+  "size": [
+   22,
+   66
+  ],
+  "scale": 0.333333,
+  "anchor": [
+   11.0,
+   33.0
+  ]
+ },
+ "sigil_grave_seer": {
+  "texture": "sigil_grave_seer.png",
+  "size": [
+   30,
+   54
+  ],
+  "scale": 0.333333,
+  "anchor": [
+   15.0,
+   27.0
+  ]
+ },
+ "sigil_kindling": {
+  "texture": "sigil_kindling.png",
+  "size": [
+   30,
+   54
+  ],
+  "scale": 0.333333,
+  "anchor": [
+   15.0,
+   27.0
+  ]
+ },
+ "sigil_long_spike": {
+  "texture": "sigil_long_spike.png",
+  "size": [
+   30,
+   54
+  ],
+  "scale": 0.333333,
+  "anchor": [
+   15.0,
+   27.0
+  ]
+ },
+ "sigil_quick_melt": {
+  "texture": "sigil_quick_melt.png",
+  "size": [
+   30,
+   54
+  ],
+  "scale": 0.333333,
+  "anchor": [
+   15.0,
+   27.0
+  ]
+ },
  "npc_sexton": {
   "texture": "npc_sexton.png",
   "size": [
