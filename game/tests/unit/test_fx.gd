@@ -429,3 +429,56 @@ func test_killing_an_enemy_spawns_the_melt_effect() -> void:
 			puddles += 1
 	assert_eq(puddles, 1, "one puddle per death")
 	assert_gt(_root.get_child_count(), before)
+
+
+func test_land_dust_scales_with_air_time_and_skips_tiny_hops() -> void:
+	var t: FxTuning = FxTuning.load_default()
+	assert_eq(Fx.land_dust_amount(t, 0), 0)
+	assert_eq(Fx.land_dust_amount(t, t.land_min_air_frames - 1), 0, "a tiny hop makes no puff")
+	var short_fall: int = Fx.land_dust_amount(t, t.land_min_air_frames)
+	var long_fall: int = Fx.land_dust_amount(t, 90)
+	assert_gt(short_fall, 0)
+	assert_gt(long_fall, short_fall)
+	assert_eq(Fx.land_dust_amount(t, 9999), t.land_dust_max, "capped")
+
+
+func test_landing_spawns_dust_on_both_sides_only_after_real_air_time() -> void:
+	_player.air_frames = 30
+	var before: int = _root.get_child_count()
+	_player.request_state(&"fall")
+	_player._enter_state(&"fall")
+	_player.air_frames = 30
+	_player._enter_state(&"idle")
+	var emitters: int = 0
+	for child: Node in _root.get_children():
+		if child is FxSparks:
+			emitters += 1
+	assert_gte(emitters, 2, "one emitter per side")
+	assert_eq(_player.air_frames, 0, "counter resets after landing")
+	var count_after: int = _root.get_child_count()
+	_player._enter_state(&"fall")
+	_player.air_frames = 2
+	_player._enter_state(&"idle")
+	assert_eq(_root.get_child_count(), count_after, "a 2-frame hop spawns nothing")
+	assert_gte(count_after, before)
+
+
+func test_remelt_and_wall_dust_spawn_emitters() -> void:
+	var before: int = _root.get_child_count()
+	Fx.remelt_motes(get_tree(), Vector2.ZERO, false)
+	Fx.remelt_motes(get_tree(), Vector2.ZERO, true)
+	Fx.wall_dust(get_tree(), Vector2.ZERO, 1)
+	assert_eq(_root.get_child_count(), before + 3)
+
+
+func test_landing_dust_survives_the_floor_tick_resetting_air_frames() -> void:
+	# Real order: `_update_timers` sees the floor first (air_frames -> 0), then the fall->idle state change runs.
+	_player.air_frames = 25
+	_player._enter_state(&"fall")
+	_player.air_frames = 25
+	_player.landed_air_frames = 25 # what _update_timers stores before zeroing air_frames
+	_player.air_frames = 0
+	var before: int = _root.get_child_count()
+	_player._enter_state(&"idle")
+	assert_gt(_root.get_child_count(), before, "dust spawns even though air_frames was already reset")
+	assert_eq(_player.landed_air_frames, 0, "consumed")

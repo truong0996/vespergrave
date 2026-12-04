@@ -67,6 +67,86 @@ static func dash(player: Player, direction: int) -> void:
 		dust.emit(spec, player.global_position + Vector2(-float(direction) * 4.0, 12.0), behind - float(direction) * 0.4, t.dash_dust_count)
 
 
+## Dust count for a landing after `air_frames` in the air (0 = no puff for tiny hops). Pure, for tests.
+static func land_dust_amount(t: FxTuning, air_frames: int) -> int:
+	if air_frames < t.land_min_air_frames:
+		return 0
+	return mini(t.land_dust_count + air_frames / maxi(t.land_dust_per_frames, 1), t.land_dust_max)
+
+
+## Taper lands: a low puff of stone dust sliding out to both sides along the floor.
+static func land(tree: SceneTree, foot: Vector2, air_frames: int) -> void:
+	var root: Node = container(tree)
+	if root == null:
+		return
+	var t: FxTuning = FxTuning.load_default()
+	var count: int = land_dust_amount(t, air_frames)
+	if count <= 0:
+		return
+	for side: int in [-1, 1]:
+		var dust: FxSparks = FxSparks.new()
+		var spec: FxSparks.Spec = FxSparks.Spec.new()
+		spec.kind = FxSparks.Kind.DOT
+		spec.spread = 0.25
+		spec.speed_min = 25.0
+		spec.speed_max = 80.0
+		spec.life_min = 12
+		spec.life_max = 24
+		spec.color_a = FxColors.S5
+		spec.color_b = FxColors.S3
+		spec.size = 1.7
+		spec.grow = 1.3
+		spec.gravity = -16.0
+		spec.drag = 0.08
+		root.add_child(dust)
+		dust.emit(spec, foot + Vector2(float(side) * 3.0, -1.0), 0.0 if side > 0 else PI, int(ceil(float(count) * 0.5)))
+
+
+## Sliding down a wall: a few grains of dust shaken loose from the wall, drifting down and away from it.
+static func wall_dust(tree: SceneTree, at: Vector2, wall_side: int) -> void:
+	var root: Node = container(tree)
+	if root == null:
+		return
+	var dust: FxSparks = FxSparks.new()
+	var spec: FxSparks.Spec = FxSparks.Spec.new()
+	spec.kind = FxSparks.Kind.DOT
+	spec.spread = 0.6
+	spec.speed_min = 8.0
+	spec.speed_max = 30.0
+	spec.life_min = 10
+	spec.life_max = 20
+	spec.color_a = FxColors.S5
+	spec.color_b = FxColors.S3
+	spec.size = 1.3
+	spec.grow = 1.0
+	spec.gravity = 60.0
+	spec.drag = 0.06
+	root.add_child(dust)
+	dust.emit(spec, at, PI if wall_side > 0 else 0.0, 2)
+
+
+## Remelt channelling (`strong` = the heal lands): warm motes of melted wax drifting up around Taper.
+static func remelt_motes(tree: SceneTree, at: Vector2, strong: bool) -> void:
+	var root: Node = container(tree)
+	if root == null:
+		return
+	var motes: FxSparks = FxSparks.new()
+	var spec: FxSparks.Spec = FxSparks.Spec.new()
+	spec.kind = FxSparks.Kind.DOT
+	spec.spread = 1.2
+	spec.speed_min = 10.0
+	spec.speed_max = 40.0 if not strong else 90.0
+	spec.life_min = 16
+	spec.life_max = 30
+	spec.color_a = FxColors.F4
+	spec.color_b = FxColors.F3
+	spec.size = 1.2 if not strong else 1.8
+	spec.gravity = -45.0
+	spec.drag = 0.05
+	root.add_child(motes)
+	motes.emit(spec, at, -PI * 0.5, 2 if not strong else 12)
+
+
 ## Pricket swing: crescent smear around Taper. `reach` = distance from the body centre to the far edge of the hitbox.
 static func slash(player: Player, dir: Vector2, variant: int, reach: float) -> void:
 	var root: Node = container(player.get_tree())

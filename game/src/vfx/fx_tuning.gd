@@ -26,6 +26,15 @@ static var _cached: FxTuning = null
 ## Dust kicked up when the dash starts on the floor.
 @export var dash_dust_count: int = 9
 
+# --- Landing / wall slide / Remelt (11 §8) ---
+## Landing dust: base count, +1 per `land_dust_per_frames` of airtime (capped), none below `land_min_air_frames`.
+@export var land_dust_count: int = 5
+@export var land_dust_per_frames: int = 8
+@export var land_dust_max: int = 14
+@export var land_min_air_frames: int = 7
+@export var wall_dust_interval_frames: int = 5
+@export var remelt_mote_interval_frames: int = 5
+
 # --- Slash (Pricket) ---
 ## Total angle swept by the crescent, degrees.
 @export var slash_span_deg: float = 130.0

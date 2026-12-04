@@ -5,6 +5,7 @@ extends PlayerState
 
 var elapsed_frames: int = 0
 var _target_frames: int = 51
+var _mote_timer: int = 0
 
 
 func enter(_previous: StringName) -> void:
@@ -14,6 +15,7 @@ func enter(_previous: StringName) -> void:
 	elapsed_frames = maxi(player.combat.pending_remelt_frames, 1)
 	player.combat.pending_remelt_frames = 0
 	player.velocity.x = 0.0
+	_mote_timer = 0
 	_set_glow(true)
 
 
@@ -36,9 +38,14 @@ func physics_update(delta: float) -> StringName:
 	player.velocity.x = 0.0
 	player.integrate(delta)
 	elapsed_frames += 1
+	_mote_timer += 1
+	if _mote_timer >= FxTuning.load_default().remelt_mote_interval_frames:
+		_mote_timer = 0
+		Fx.remelt_motes(player.get_tree(), player.global_position + Vector2(0.0, -4.0), false)
 	if elapsed_frames >= _target_frames:
 		if GameState.spend_flame(player.combat_tuning.remelt_cost):
 			GameState.heal_wax(player.combat_tuning.remelt_heal_amount)
+			Fx.remelt_motes(player.get_tree(), player.global_position + Vector2(0.0, -4.0), true)
 		return &"idle"
 	return &""
 

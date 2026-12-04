@@ -54,6 +54,10 @@ var _taper_sprite: Sprite2D = null
 var _flame_sprite: Sprite2D = null
 ## HD wick flame (D-071) replacing the pixel flame sprite when the HD strips are loaded.
 var _hd_flame: FxCandleFlame = null
+## Physics ticks spent off the floor since the last landing (landing dust scales with it).
+var air_frames: int = 0
+## Airtime of the flight that just ended (set when the floor is touched, consumed by the landing effect).
+var landed_air_frames: int = 0
 var _parry_flash: Sprite2D = null
 var _parry_flash_tex: Texture2D = null
 var _parry_flash_ticks: int = 0
@@ -306,6 +310,10 @@ func _enter_state(next: StringName) -> void:
 	if next == &"jump":
 		last_jump_kind = jump_kind
 	_state.enter(previous)
+	if (next == &"idle" or next == &"run") and (previous == &"fall" or previous == &"glide"):
+		Fx.land(get_tree(), global_position + Vector2(0.0, tuning.collision_size.y * 0.5), maxi(landed_air_frames, air_frames))
+		air_frames = 0
+		landed_air_frames = 0
 	state_changed.emit(previous, next)
 
 
@@ -317,8 +325,12 @@ func _update_timers() -> void:
 		air_dash_used = false
 		air_jump_used = false
 		coyote_frames_left = roundi(tuning.coyote_time * ticks)
+		if air_frames > 0:
+			landed_air_frames = air_frames # the state change to idle/run happens after this reset
+		air_frames = 0
 	else:
 		coyote_frames_left = maxi(coyote_frames_left - 1, 0)
+		air_frames += 1
 	jump_buffer_frames_left = maxi(jump_buffer_frames_left - 1, 0)
 	if input().jump_pressed:
 		jump_buffer_frames_left = roundi(tuning.jump_buffer_time * ticks)
