@@ -377,6 +377,7 @@
    "sources": [
     {
      "file": "art-inbox/02_enemies/lychgate_guard_sheet_v1.png",
+     "lift": {"gamma": 0.78, "brightness": 1.06, "tint": [150, 150, 185], "tint_amount": 0.06},
      "layout": [
       3,
       1
@@ -420,6 +421,7 @@
    "sources": [
     {
      "file": "art-inbox/02_enemies/censer_bearer_sheet_v1.jpg",
+     "lift": {"gamma": 0.7, "brightness": 1.1, "tint": [150, 150, 185], "tint_amount": 0.06},
      "layout": [
       3,
       1
@@ -602,6 +604,7 @@
    "sources": [
     {
      "file": "art-inbox/02_enemies/pilgrim_sheet_v1.jpg",
+     "lift": {"gamma": 0.76, "brightness": 1.08, "tint": [150, 150, 185], "tint_amount": 0.06},
      "layout": [
       3,
       1
@@ -699,6 +702,7 @@
    "sources": [
     {
      "file": "art-inbox/03_bosses/sentinel_idle_v1.jpg",
+     "lift": {"gamma": 0.78, "brightness": 1.06, "tint": [150, 150, 185], "tint_amount": 0.06},
      "poses": [
       "idle"
      ],
@@ -713,6 +717,7 @@
     },
     {
      "file": "art-inbox/03_bosses/sentinel_telegraph_v1.jpg",
+     "lift": {"gamma": 0.78, "brightness": 1.06, "tint": [150, 150, 185], "tint_amount": 0.06},
      "poses": [
       "telegraph"
      ],
@@ -726,6 +731,7 @@
     },
     {
      "file": "art-inbox/03_bosses/sentinel_attack_v1.jpg",
+     "lift": {"gamma": 0.78, "brightness": 1.06, "tint": [150, 150, 185], "tint_amount": 0.06},
      "poses": [
       "attack"
      ],
@@ -807,6 +813,7 @@
    "sources": [
     {
      "file": "art-inbox/03_bosses/snuffer_idle_v1.jpg",
+     "lift": {"gamma": 0.66, "brightness": 1.12, "tint": [150, 150, 185], "tint_amount": 0.06},
      "poses": [
       "idle"
      ],
@@ -815,6 +822,7 @@
     },
     {
      "file": "art-inbox/03_bosses/snuffer_telegraph_v1.jpg",
+     "lift": {"gamma": 0.66, "brightness": 1.12, "tint": [150, 150, 185], "tint_amount": 0.06},
      "poses": [
       "telegraph"
      ],
@@ -822,6 +830,7 @@
     },
     {
      "file": "art-inbox/03_bosses/snuffer_attack_v1.jpg",
+     "lift": {"gamma": 0.66, "brightness": 1.12, "tint": [150, 150, 185], "tint_amount": 0.06},
      "poses": [
       "attack"
      ],
@@ -829,6 +838,7 @@
     },
     {
      "file": "art-inbox/03_bosses/snuffer_parry_v1.jpg",
+     "lift": {"gamma": 0.66, "brightness": 1.12, "tint": [150, 150, 185], "tint_amount": 0.06},
      "poses": [
       "parry"
      ],
@@ -899,6 +909,7 @@
    "sources": [
     {
      "file": "art-inbox/03_bosses/gravewarden_idle_v1.jpg",
+     "lift": {"gamma": 0.72, "brightness": 1.1, "tint": [150, 150, 185], "tint_amount": 0.06},
      "poses": [
       "idle"
      ],
@@ -913,6 +924,7 @@
     },
     {
      "file": "art-inbox/03_bosses/gravewarden_telegraph_v1.jpg",
+     "lift": {"gamma": 0.72, "brightness": 1.1, "tint": [150, 150, 185], "tint_amount": 0.06},
      "poses": [
       "telegraph"
      ],
@@ -926,6 +938,7 @@
     },
     {
      "file": "art-inbox/03_bosses/gravewarden_attack_v1.jpg",
+     "lift": {"gamma": 0.72, "brightness": 1.1, "tint": [150, 150, 185], "tint_amount": 0.06},
      "poses": [
       "attack"
      ],
