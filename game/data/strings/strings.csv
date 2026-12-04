@@ -102,6 +102,8 @@ PICKUP_DASH_TITLE,Flicker,Chớp Lửa
 PICKUP_DASH_SUB,Dash across wide chasms [{act:dash}],Lướt qua vực rộng [{act:dash}]
 PICKUP_IGNITE_TITLE,Ignite,Bùng Cháy
 PICKUP_IGNITE_SUB,Slash or cast to burn Gloam Veils,Chém hoặc phóng phép để đốt Màn Sương U
+PICKUP_WALL_CLING_TITLE,Hot Wax,Sáp Nóng
+PICKUP_WALL_CLING_SUB,Press toward a wall to cling and slide; [{act:jump}] to leap off,Ép vào tường để bám và trượt; [{act:jump}] để bật khỏi tường
 PICKUP_SPELL_SHOT_TITLE,Ember Shot,Đốm Lửa
 PICKUP_SPELL_SHOT_SUB,Tap [{act:cast}] to cast a fireball (33 Flame),Nhấn nhanh [{act:cast}] để bắn cầu lửa (33 Lửa)
 PICKUP_PRICKET_TITLE,The Pricket,Gai Chân Nến

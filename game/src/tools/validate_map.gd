@@ -132,6 +132,7 @@ const SEQUENCE_RULES: Array[Dictionary] = [
 	{"item": "pickup:dash", "requires": "boss:boss_snuffer_1"},
 	{"item": "pickup:ignite", "requires": "boss:boss_gravewarden"},
 	{"item": "pickup:bell_shard_1", "requires": "boss:boss_gravewarden"},
+	{"item": "pickup:wall_cling", "requires": "boss:boss_gravewarden"},
 	# The canal r1_02 D -> r1_12 -> r1_13 -> r1_09 would skip Snuffer #1 + the dash gap: r1_02's floor
 	# hatch only opens from the canal side (lever in r1_12), D-066.
 	{"item": "room:r1_09", "requires": "ability:dash"},
@@ -139,7 +140,7 @@ const SEQUENCE_RULES: Array[Dictionary] = [
 ]
 const REQUIRED_PICKUPS: PackedStringArray = [
 	"pricket", "wax_shard_1", "dash", "beeswax_ring_1", "spell_shot", "wax_shard_2",
-	"sigil_grave_seer", "bell_shard_1", "ignite",
+	"sigil_grave_seer", "bell_shard_1", "ignite", "wall_cling",
 ]
 
 

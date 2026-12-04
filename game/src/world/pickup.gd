@@ -1,7 +1,7 @@
 class_name Pickup
 extends Area2D
 ## Collectible world pickup (`pickup:<id>` in ASCII, 04 §1–§4, 05 §5).
-## Supports Flicker (`dash`), Ignite (`ignite`), Ember Shot (`spell_shot`), Pricket, Bell Shard, Wax Shard, Beeswax Ring, Sigils.
+## Supports Flicker (`dash`), Ignite (`ignite`), Hot Wax (`wall_cling`), Ember Shot (`spell_shot`), Pricket, Bell Shard, Wax Shard, Beeswax Ring, Sigils.
 
 @export var pickup_id: String = ""
 @export var persist_id: String = ""
@@ -79,6 +79,9 @@ static func _apply_reward(id: String) -> Array[String]:
 		"ignite":
 			GameState.grant_ability(Ability.IGNITE)
 			return _banner("PICKUP_IGNITE")
+		"wall_cling":
+			GameState.grant_ability(Ability.WALL_CLING)
+			return _banner("PICKUP_WALL_CLING")
 		"spell_shot":
 			GameState.grant_spell("spell_shot", 1)
 			return _banner("PICKUP_SPELL_SHOT")
@@ -118,6 +121,8 @@ static func _color_for_pickup(id: String) -> Color:
 			return Color("#ffc857")
 		"ignite":
 			return Color("#f08a2c")
+		"wall_cling":
+			return Color("#e8d9a8")
 		"spell_shot":
 			return Color("#e25a2c")
 		"bell_shard_1":

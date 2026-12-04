@@ -121,3 +121,22 @@ func test_ignite_pickup_enables_burning_gloam_veils_persistently() -> void:
 	await _frames(4)
 	var veils_reloaded: Array = RoomManager.current_room.get_children().filter(func(n: Node) -> bool: return n is GloamVeil)
 	assert_eq(veils_reloaded.size(), 0, "burned GloamVeils stay gone across reloads")
+
+
+func test_hot_wax_pickup_in_veiled_shortcut_grants_wall_cling_once() -> void:
+	assert_false(GameState.has_ability(Ability.WALL_CLING))
+	assert_true(RoomManager.start("r1_21", "R"))
+	await _frames(4)
+	var wax: Pickup = null
+	for child: Node in RoomManager.current_room.get_children():
+		if child is Pickup and (child as Pickup).pickup_id == "wall_cling":
+			wax = child as Pickup
+	assert_not_null(wax, "r1_21 holds the Hot Wax pickup (D-077)")
+	wax.collect()
+	assert_true(GameState.has_ability(Ability.WALL_CLING))
+	assert_true(RoomManager.start("r1_21", "R"))
+	await _frames(4)
+	var again: Array = RoomManager.current_room.get_children().filter(
+			func(n: Node) -> bool: return n is Pickup and (n as Pickup).pickup_id == "wall_cling")
+	assert_eq(again.size(), 0, "collected Hot Wax does not respawn")
+	assert_ne(UiText.t("PICKUP_WALL_CLING_TITLE"), "PICKUP_WALL_CLING_TITLE", "banner string exists")

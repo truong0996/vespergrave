@@ -899,6 +899,9 @@ def build_r1() -> list[RoomCanvas]:
     r.put_sconce(60, fy)
     r.put_token("S1", "safe_point", 7, fy)
     r.put_token("S2", "safe_point", 50, fy)
+    # Hot Wax (`wall_cling`) — slice finale reward on the r1_20 side of the veil (the east half is open
+    # from the hub via r0_05 D, so it would be reachable before Gravewarden). Optional, gates nothing (D-077)
+    r.put_token("E1", "pickup:wall_cling", 16, fy)
     rooms.append(r)
 
     return rooms
