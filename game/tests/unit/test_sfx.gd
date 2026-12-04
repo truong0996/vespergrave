@@ -95,3 +95,20 @@ func test_no_footsteps_while_idle() -> void:
 	Sfx._step_timer = 0.0
 	Sfx._physics_process(Sfx.STEP_INTERVAL * 2.0)
 	assert_eq(Sfx.play_count, 0, "no steps while idle")
+
+
+func test_ambient_rain_fades_in_loops_and_fades_out() -> void:
+	assert_true(Sfx.has_sound(&"rain_loop"))
+	var stream: AudioStreamWAV = Sfx._streams[&"rain_loop"] as AudioStreamWAV
+	assert_eq(stream.loop_mode, AudioStreamWAV.LOOP_FORWARD, "rain loops")
+	Sfx.set_ambient(&"rain_loop", 1.0)
+	assert_eq(Sfx.ambient_level(&"rain_loop"), 1.0)
+	var player: AudioStreamPlayer = (Sfx._ambients[&"rain_loop"] as Dictionary)["player"]
+	assert_eq(player.bus, &"Ambient")
+	var start_db: float = player.volume_db
+	Sfx._process(0.25)
+	assert_gt(player.volume_db, start_db, "fades in")
+	Sfx.set_ambient(&"rain_loop", 0.0)
+	for i: int in 20:
+		Sfx._process(0.25)
+	assert_false(Sfx._ambients.has(&"rain_loop"), "removed once silent")

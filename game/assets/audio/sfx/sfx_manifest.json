@@ -167,6 +167,14 @@
     "pitch_jitter": 0.04,
     "volume_db": -6.0
   },
+  "rain_loop": {
+    "bus": "Ambient",
+    "file": "rain_loop.wav",
+    "length": 4.0,
+    "loop": true,
+    "pitch_jitter": 0.0,
+    "volume_db": -14.0
+  },
   "remelt": {
     "bus": "SFX",
     "file": "remelt.wav",

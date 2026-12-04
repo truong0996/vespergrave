@@ -127,6 +127,17 @@ def normalize(x: list[float], peak: float = 0.9) -> list[float]:
     return [v / m * peak for v in x]
 
 
+def make_loop(x: list[float], xfade_sec: float = 0.5) -> list[float]:
+    """Seamless loop: the tail (extra `xfade_sec` generated past the loop end) is cross-faded into the head."""
+    xf = n_samples(xfade_sec)
+    n = len(x) - xf
+    out = x[:n]
+    for i in range(xf):
+        k = i / xf
+        out[i] = out[i] * k + x[n + i] * (1.0 - k)
+    return out
+
+
 def fade_out(x: list[float], sec: float = 0.01) -> list[float]:
     k = min(len(x), n_samples(sec))
     for i in range(k):
@@ -306,7 +317,22 @@ def r_ignite(rng):
     return mix(gain(shape(bandpass(noise(0.45, rng), 400, 3500), 3.5, 0.02), 0.7), gain(shape(sweep(120, 300, 0.4), 4, 0.02), 0.4))
 
 
-# name -> (recipe, volume_db, pitch_jitter, bus)
+def r_rain_loop(rng):
+    """Steady rainfall on stone and cloth: hiss + low patter, 4 s seamless loop (bus Ambient)."""
+    total = 4.0 + 0.5
+    hiss = bandpass(noise(total, rng), 1800, 9000)
+    patter = lowpass(noise(total, rng), 700)
+    drops = silence(total)
+    for _ in range(int(total * 70)):  # sparse close drops: tiny decaying pings
+        start = rng.randrange(0, len(drops) - 400)
+        amp = rng.uniform(0.1, 0.35)
+        freq = rng.uniform(1800, 3200)
+        for j in range(380):
+            drops[start + j] += amp * math.sin(TAU * freq * j / SR) * math.exp(-j / 45.0)
+    return make_loop(mix(gain(hiss, 0.7), gain(patter, 0.9), drops), 0.5)
+
+
+# name -> (recipe, volume_db, pitch_jitter, bus[, loop])
 META: dict[str, tuple] = {
     "jump": (r_jump, -8.0, 0.06, "SFX"), "land": (r_land, -7.0, 0.05, "SFX"),
     "dash": (r_dash, -6.0, 0.04, "SFX"), "slash_a": (r_slash_a, -6.0, 0.05, "SFX"),
@@ -326,6 +352,7 @@ META: dict[str, tuple] = {
     "boss_slam": (r_boss_slam, -2.0, 0.02, "SFX"), "wall_break": (r_wall_break, -3.0, 0.03, "SFX"),
     "footstep": (r_footstep, -12.0, 0.1, "SFX"), "sconce": (r_sconce, -9.0, 0.03, "SFX"),
     "ignite": (r_ignite, -5.0, 0.03, "SFX"),
+    "rain_loop": (r_rain_loop, -14.0, 0.0, "Ambient", True),
 }
 
 
@@ -341,14 +368,19 @@ def write_wav(path: Path, samples: list[float]) -> None:
 def build(out: Path, only: set[str] | None = None) -> dict:
     out.mkdir(parents=True, exist_ok=True)
     manifest: dict[str, dict] = {}
-    for idx, (name, (fn, vol_db, jitter, bus)) in enumerate(META.items()):
+    for idx, (name, meta) in enumerate(META.items()):
+        fn, vol_db, jitter, bus = meta[:4]
+        loop = len(meta) > 4 and bool(meta[4])
         if only and name not in only:
             continue
         rng = random.Random(1000 + idx)  # per-sound seed: adding a sound never changes the others
-        samples = fade_out(normalize(fn(rng), 0.9))
+        raw = fn(rng)
+        samples = normalize(raw, 0.6) if loop else fade_out(normalize(raw, 0.9))
         write_wav(out / f"{name}.wav", samples)
         manifest[name] = {"file": f"{name}.wav", "volume_db": vol_db, "pitch_jitter": jitter, "bus": bus,
                           "length": round(len(samples) / SR, 3)}
+        if loop:
+            manifest[name]["loop"] = True
     return manifest
 
 

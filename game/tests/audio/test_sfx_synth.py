@@ -18,7 +18,7 @@ REQUIRED: set[str] = {
     # 07 §5.2 minimum set
     "jump", "land", "dash", "slash_a", "slash_b", "hit_flesh", "hit_armor", "parry", "clash", "pogo",
     "hurt", "remelt", "cast", "death", "obol", "respawn", "altar", "door", "lever", "pickup",
-    "ui_move", "ui_select", "ui_back", "buy", "sigil", "telegraph", "enemy_hit", "enemy_death",
+    "ui_move", "ui_select", "ui_back", "buy", "sigil", "telegraph", "enemy_hit", "enemy_death", "rain_loop",
 }
 
 
@@ -50,11 +50,15 @@ class SfxSynthTest(unittest.TestCase):
             self.assertEqual(rate, synth_sfx.SR)
             peak = max(abs(v) for v in data)
             rms = (sum(v * v for v in data) / len(data)) ** 0.5
-            self.assertGreater(peak, 20000, f"{name} too quiet (peak {peak})")
+            self.assertGreater(peak, 12000 if info.get("loop") else 20000, f"{name} too quiet (peak {peak})")
             self.assertLess(peak, 32767, f"{name} clips")
             self.assertGreater(rms, 600, f"{name} nearly silent (rms {rms:.0f})")
-            self.assertLess(len(data) / rate, 2.0, f"{name} longer than 2 s")
-            self.assertLessEqual(abs(data[-1]), 400, f"{name} does not fade out (click at the end)")
+            self.assertLess(len(data) / rate, 5.0 if info.get("loop") else 2.0, f"{name} too long")
+            if info.get("loop"):
+                self.assertGreater(len(data) / rate, 2.0, f"{name} loop too short")
+                self.assertLess(abs(data[0] - data[-1]), 14000, f"{name} loop seam jumps")
+            else:
+                self.assertLessEqual(abs(data[-1]), 400, f"{name} does not fade out (click at the end)")
 
     def test_build_is_deterministic(self) -> None:
         with tempfile.TemporaryDirectory() as other:

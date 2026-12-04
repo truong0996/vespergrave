@@ -11,6 +11,8 @@ const FULL_VOLUME_DIST: float = 160.0
 const SILENT_DIST: float = 520.0
 const UI_FOCUS_GRACE_MS: int = 150
 const STEP_INTERVAL: float = 0.28
+const AMBIENT_FADE_DB_PER_SEC: float = 40.0
+const SILENT_DB: float = -60.0
 
 var enabled: bool = true
 var play_count: int = 0
@@ -24,6 +26,7 @@ var _rng: RandomNumberGenerator = RandomNumberGenerator.new() ## own RNG: never 
 var _listener: Node2D = null
 var _last_obol: int = -1
 var _step_timer: float = 0.0
+var _ambients: Dictionary = {} ## StringName -> {player: AudioStreamPlayer, target: float 0..1}
 
 
 func _ready() -> void:
@@ -42,6 +45,40 @@ func _ready() -> void:
 	EventBus.item_picked_up.connect(func(_id: String, _t: String, _s: String) -> void: play(&"pickup"))
 	EventBus.altar_rested.connect(func(_room: String, _altar: String) -> void: play(&"altar"))
 	get_tree().node_added.connect(_on_node_added)
+
+
+## Looping ambience (07 §5.2/§5.3): `level` 0 fades it out, 1 = manifest volume. Fades smoothly.
+func set_ambient(id: StringName, level: float) -> void:
+	if not _streams.has(id):
+		return
+	level = clampf(level, 0.0, 1.0)
+	if not _ambients.has(id):
+		if level <= 0.0:
+			return
+		var p: AudioStreamPlayer = AudioStreamPlayer.new()
+		p.stream = _streams[id]
+		p.bus = StringName(str(_info[id].get("bus", "Ambient")))
+		p.volume_db = SILENT_DB
+		add_child(p)
+		p.play()
+		_ambients[id] = {"player": p, "target": level}
+	else:
+		(_ambients[id] as Dictionary)["target"] = level
+
+
+func ambient_level(id: StringName) -> float:
+	return float((_ambients.get(id, {}) as Dictionary).get("target", 0.0))
+
+
+func _process(delta: float) -> void:
+	for id: StringName in _ambients.keys():
+		var entry: Dictionary = _ambients[id]
+		var p: AudioStreamPlayer = entry["player"]
+		var target_db: float = SILENT_DB if float(entry["target"]) <= 0.0 else float(_info[id].get("volume_db", 0.0)) + linear_to_db(float(entry["target"]))
+		p.volume_db = move_toward(p.volume_db, target_db, AMBIENT_FADE_DB_PER_SEC * delta)
+		if float(entry["target"]) <= 0.0 and p.volume_db <= SILENT_DB:
+			p.queue_free()
+			_ambients.erase(id)
 
 
 func _physics_process(delta: float) -> void:
@@ -128,6 +165,11 @@ func _load_manifest() -> void:
 		if stream == null:
 			push_error("Sfx: cannot load %s" % info.get("file", key))
 			continue
+		var wav: AudioStreamWAV = stream as AudioStreamWAV
+		if wav != null and bool(info.get("loop", false)):
+			wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+			wav.loop_begin = 0
+			wav.loop_end = wav.data.size() / 2 # 16-bit mono
 		_streams[StringName(key)] = stream
 		_info[StringName(key)] = info
 

@@ -9,10 +9,16 @@ extends Node2D
 var base_drain_rate: float = 2.0
 @export var area_bounds: Rect2 = Rect2(0.0, 0.0, 640.0, 352.0)
 
+const SHELTERED_RAIN_LEVEL: float = 0.3
+
 var player_sheltered: bool = false
 var _drain_accum: float = 0.0
 var _drops: Array[Vector2] = []
 var _drop_speeds: Array[float] = []
+
+
+func _exit_tree() -> void:
+	Sfx.set_ambient(&"rain_loop", 0.0)
 
 
 func _ready() -> void:
@@ -38,8 +44,11 @@ func _physics_process(delta: float) -> void:
 	if p == null:
 		return
 	if not area_bounds.has_point(to_local(p.global_position)):
+		Sfx.set_ambient(&"rain_loop", 0.0)
 		return
 	player_sheltered = is_point_sheltered(get_world_2d(), p.global_position, _room_top_global())
+	# Rain is loud in the open and muffled under a roof (07 §5.2).
+	Sfx.set_ambient(&"rain_loop", SHELTERED_RAIN_LEVEL if player_sheltered else 1.0)
 	if player_sheltered or drain_rate <= 0.0:
 		_drain_accum = 0.0
 		return
