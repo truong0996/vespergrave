@@ -263,6 +263,8 @@ func take_damage(info: DamageInfo) -> bool:
 		combat.reset_action_state()
 	GameState.damage_wax(info.amount)
 	EventBus.player_damaged.emit(info.amount, info)
+	if _hd_flame != null:
+		_hd_flame.tremble()
 	if info.kind != DamageInfo.Kind.HAZARD:
 		Hitstop.freeze_combat(combat_tuning.player_hurt_hitstop, self, [info.source])
 	CameraRig.shake_current(get_tree(), combat_tuning.player_hurt_screenshake_intensity, combat_tuning.player_hurt_screenshake_duration)
@@ -390,6 +392,8 @@ func _on_item_picked_up(_pickup_id: String, _title: String, _subtitle: String) -
 
 
 func _on_parry_triggered(is_perfect: bool, _world_pos: Vector2) -> void:
+	if is_perfect and _hd_flame != null:
+		_hd_flame.burst()
 	if not is_perfect or _parry_flash == null:
 		return
 	_parry_flash_ticks = roundi(3.0 * Engine.physics_ticks_per_second / 24.0)
@@ -444,6 +448,7 @@ func _apply_animator_frame() -> void:
 	if _hd_flame != null:
 		_hd_flame.visible = anchor != null
 		_hd_flame.lean = velocity.x / maxf(tuning.run_speed, 1.0) if tuning != null else 0.0
+		_hd_flame.fill = float(GameState.flame) / float(maxi(GameState.progression.base_flame_cap, 1))
 	if _taper_sprite == null or animator == null:
 		return
 	_taper_sprite.flip_h = facing < 0

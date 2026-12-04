@@ -64,6 +64,14 @@ static var _cached: FxTuning = null
 @export var candle_flame_flicker: float = 0.12
 ## Soft warm halo radius, world px.
 @export var candle_flame_glow_radius: float = 9.0
+## Expressive channels (11 §8): size follows Flame (0 -> min_scale, full -> max_scale), flares on a perfect parry,
+## trembles when Taper is hit.
+@export var candle_flame_min_scale: float = 0.65
+@export var candle_flame_max_scale: float = 1.3
+@export var candle_flame_burst_scale: float = 1.9
+@export var candle_flame_burst_time: float = 0.4
+@export var candle_flame_tremble_amount: float = 1.8
+@export var candle_flame_tremble_time: float = 0.35
 
 
 static func load_default() -> FxTuning:

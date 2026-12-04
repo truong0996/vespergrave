@@ -322,3 +322,51 @@ func test_slash_arc_draws_without_degenerate_polygons() -> void:
 			if is_instance_valid(arc):
 				arc.queue_free()
 
+
+
+func test_candle_flame_size_follows_flame_fill() -> void:
+	var t: FxTuning = FxTuning.load_default()
+	var empty: float = FxCandleFlame.scale_for_fill(t, 0.0)
+	var half: float = FxCandleFlame.scale_for_fill(t, 0.5)
+	var full: float = FxCandleFlame.scale_for_fill(t, 1.0)
+	assert_eq(empty, t.candle_flame_min_scale)
+	assert_eq(full, t.candle_flame_max_scale)
+	assert_gt(half, empty)
+	assert_lt(half, full)
+	assert_eq(FxCandleFlame.scale_for_fill(t, 5.0), full, "fill is clamped")
+
+
+func test_candle_flame_burst_peaks_then_eases_back_to_normal() -> void:
+	var t: FxTuning = FxTuning.load_default()
+	assert_eq(FxCandleFlame.burst_factor(t, 0.0), 1.0, "no burst")
+	var start: float = FxCandleFlame.burst_factor(t, t.candle_flame_burst_time)
+	var mid: float = FxCandleFlame.burst_factor(t, t.candle_flame_burst_time * 0.5)
+	assert_almost_eq(start, t.candle_flame_burst_scale, 0.001)
+	assert_gt(mid, 1.0)
+	assert_lt(mid, start)
+
+
+func test_candle_flame_burst_and_tremble_run_down() -> void:
+	var flame: FxCandleFlame = FxCandleFlame.new()
+	add_child_autofree(flame)
+	flame.burst()
+	flame.tremble()
+	assert_gt(flame._burst_left, 0.0)
+	assert_gt(flame._tremble_left, 0.0)
+	flame._process(10.0)
+	assert_eq(flame._burst_left, 0.0)
+	assert_eq(flame._tremble_left, 0.0)
+
+
+func test_candle_flame_draws_in_every_state_without_errors() -> void:
+	var flame: FxCandleFlame = FxCandleFlame.new()
+	add_child_autofree(flame)
+	for state: int in 4:
+		flame.fill = [0.0, 0.5, 1.0, 1.0][state]
+		if state == 2:
+			flame.burst()
+		if state == 3:
+			flame.tremble()
+		await get_tree().process_frame # the engine runs _process + _draw; draw errors would fail the test
+		await get_tree().process_frame
+	assert_true(flame.is_inside_tree())

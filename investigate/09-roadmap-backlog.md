@@ -128,7 +128,7 @@
 - Telegraph đòn quái (Censer...) chỉ nháy 6 frame cuối — kéo dài theo 03 §4
 - Map R0 chỉ bán ở R1 — thêm người bán map R0 hoặc cho sẵn
 - Taper: `grapple_throw/_pull/swing`, `swim`, `comet_charge/comet` (07 §2) — vẽ khi làm ability tương ứng (D-068)
-- Ngọn lửa Taper biểu cảm (11 §8): cỡ theo Flame, nghiêng theo vận tốc, bùng khi parry, run khi bị đánh — hiện mới bám đầu bấc
+- [x] Ngọn lửa Taper biểu cảm (11 §8): cỡ theo Flame, nghiêng theo vận tốc, bùng khi parry, run khi bị đánh — xong 2026-12-04 (chưa xem burst/tremble bằng ảnh)
 - VFX thay programmer art: `SlashVisual`/`ParrySpark` (Polygon2D) → art chém cỡ đúng hitbox (07 §4)
 - Export (M7): thêm `assets/taper/anims.json` vào include filter (đọc bằng `FileAccess`, không phải resource)
 - Golden art còn là programmer art (`taper_run` thực chất 4 pose, outline chọn lọc lỗi, Sconce chưa có `PointLight2D`) — sửa tay trên `.pxt` ở M6 (vòm nhọn nền R1 đã sửa ở M6-2)
