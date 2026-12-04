@@ -1,160 +1,144 @@
-# Prompt Google AI Studio — đợt còn lại (paste thẳng)
+# Prompt Google AI Studio — đợt 3: vật thể thế giới + chu kỳ chạy (paste thẳng)
 
 Mỗi khối code bên dưới là **một prompt hoàn chỉnh**, không còn chỗ trống phải điền — copy cả khối, dán vào AI Studio.
-Đợt 1 (quái, boss, UI, nền R0/R1) đã giao xong → xem `AI_STUDIO_PROMPTS_ARCHIVE.md`.
+Đợt 1 (quái, boss, UI, nền) và đợt 2 (Snuffer parry, Taper sheet 2, tileset HD) đã giao + import xong → xem `AI_STUDIO_PROMPTS_ARCHIVE.md`.
+
+## Vì sao đợt này
+Trong game hiện tại các vật thể này vẫn là **hình đa giác code vẽ tạm** (Polygon2D) trong khi nhân vật/quái/nền/tile đã là art HD: bàn thờ Votive (điểm lưu), cần gạt, tường vỡ, cổng, thang quan tài, thuyền tang, vật phẩm nhặt, đồng Obol, 4 NPC, đạn/sóng xung kích. Thêm chu kỳ chạy 8 frame cho Taper (4 frame hiện tại bị giật).
 
 ## Cách làm (áp dụng cho mọi mục)
-1. Chọn model sinh ảnh có hỗ trợ đính kèm ảnh tham chiếu. **Một chat riêng cho mỗi mục A, B; mục C: 1 chat cho mỗi vùng (5 ảnh liên tiếp).**
+1. Chọn model sinh ảnh có hỗ trợ đính kèm ảnh tham chiếu. **Một chat riêng cho mỗi mục E1…E5.**
 2. Đính kèm đúng ảnh ghi ở mục đó, chọn đúng **Aspect Ratio**, dán prompt.
-3. Kiểm tra trước khi tải: nét mực đen đậm + gạch bóng ngang kiểu khắc gỗ; nền xanh phẳng `#00FF00` (trừ `stone_fill`); không chữ/watermark; **không cam/vàng** ở quái/boss/đá.
+3. Kiểm tra trước khi tải: nét mực đen đậm + gạch bóng ngang kiểu khắc gỗ; nền xanh phẳng `#00FF00`; không chữ/watermark; mỗi vật nằm trong ô riêng, **không chạm nhau, không chạm mép ảnh**; đúng thứ tự như đã ghi.
 4. Lệch → dán câu sửa ở cuối file vào **cùng chat**, đừng mở chat mới.
 5. Lưu PNG, đúng tên + đúng thư mục (không resize/nén), rồi nhắn mình: **"đã bỏ ảnh <tên>"**.
 
 **Ảnh đính kèm dùng chung:**
 - Style anchor: `art-inbox/00_style_anchor/3d0fb387-8392-40ad-883b-61c10f7f38f7.jpg`
-- Taper sheet 10 pose đã duyệt: `art-inbox/01_taper/cf7c2e83-0c0f-4b0a-87b5-1d01e8f5073c.jpg`
-- Snuffer idle: `art-inbox/03_bosses/snuffer_idle_v1.jpg`
+- Taper sheet 2: `art-inbox/01_taper/taper_sheet2_v1.jpg`
+- Một tile đá R0 để lấy chất liệu: `art-inbox/06_tiles/r0_stone_top_v1.jpg`
 
 | Mục | Việc | Ảnh | Ưu tiên |
 |---|---|---|---|
-| A | Snuffer — pose thế thủ (parry) | 1 | 1 |
-| B | Taper — sheet 10 pose bổ sung | 1 | 2 |
-| C | Tileset HD R1 rồi R0 | 5 + 5 | 3 (R1 trước) |
+| E1 | Taper — chu kỳ chạy 8 pose | 1 | 1 (sửa chạy giật) |
+| E2 | Vật thể tương tác (bàn thờ, cần gạt, tường vỡ, cổng, thang quan tài, thuyền) — 8 ô | 1 | 2 |
+| E3 | Vật phẩm nhặt + Obol — 8 ô | 1 | 3 |
+| E4 | 4 NPC — 4 ô | 1 | 4 |
+| E5 | Đạn, sóng xung kích, tàn tích — 8 ô | 1 | 5 |
 
 ---
 
-## A. Snuffer — pose thế thủ mới
-Lý do: pose telegraph hiện gần như trùng idle, người chơi không biết lúc Snuffer đỡ đòn.
-- **Đính kèm:** `03_bosses/snuffer_idle_v1.jpg` · **Aspect Ratio:** `1:1`
-- **Lưu:** `art-inbox/03_bosses/snuffer_parry_v1.png`
+## E1. Taper — chu kỳ chạy 8 pose (thay 4 pose hiện tại)
+Mục đích: chu kỳ chạy mượt, thân đứng cùng độ cao, chân đổi đều. Thứ tự 1→8 là một vòng lặp khép kín (pose 8 nối lại về pose 1).
+- **Đính kèm 2 ảnh:** style anchor + Taper sheet 2 · **Aspect Ratio:** `16:9`
+- **Lưu:** `art-inbox/01_taper/taper_run8_v1.png`
 
 ```text
-Keep the exact same "Snuffer" boss character from the attached image: same tall cone-shaped witch-hat, same very dark storm coat with high collar, same bronze bell-shaped snuffer cap, same woodcut ink style, same proportions, same size on canvas. Strict orthographic side view, facing RIGHT. Only change the pose.
+Match the attached references exactly: same character (a candle-bodied hero with a black wick, drip-melted ivory wax body, grey tattered cloak, a thin thorned iron "pricket" dagger), same proportions, same line weight, same palette, same size on canvas as the run poses in the attached sheet. No flame on the wick (drawn separately). Strict orthographic side view, ALL poses facing RIGHT.
 
-POSE (Parry stance, must read instantly as a DEFENSIVE guard and look clearly different from the idle pose): feet planted wide and low, knees bent, torso squared and leaning slightly forward, BOTH hands gripping the long pole of the snuffer held perfectly VERTICAL right in front of the body like a staff-shield, the bronze bell cap pointing straight UP above his head height, the pole's lower end almost touching the ground. Coat hem flaring outward as if braced. Calm, patient, predatory.
-
-PALETTE RULE: hostile boss, no orange or yellow anywhere. Keep the faint lighter rim along the coat edges for readability.
-
-OUTPUT: Square 1:1 image, boss centred filling about 80% of the image height with generous empty margin on all sides. Perfectly flat solid pure green background (#00FF00), no ground, no cast shadow, no gradient, no text, no watermark.
-```
-
----
-
-## B. Taper — 10 pose bổ sung (1 sheet, 5×2)
-Mục đích: chạy đủ 4 pose, bám tường, lượn, niệm phép, chém lên/xuống, ngã quỵ + chảy thành vũng sáp, quỳ nghỉ ở Altar.
-- **Đính kèm 2 ảnh:** style anchor + Taper sheet 10 pose · **Aspect Ratio:** `16:9`
-- **Lưu:** `art-inbox/01_taper/taper_sheet2_v1.png`
-
-```text
-Match the attached references exactly: same character (a candle-bodied hero with a black wick, drip-melted ivory wax body, grey tattered cloak, a thin thorned iron "pricket" dagger), same proportions, same line weight, same palette, same size on canvas as in the 10-pose sheet. No flame on the wick (the flame is drawn separately). Strict orthographic side view, ALL poses facing RIGHT.
-
-Draw a wide 16:9 pose sheet with 10 poses in a 5 columns x 2 rows grid, equal spacing, same character scale, same ground baseline in each row, generous green margin around every pose so nothing touches a neighbour. Order, left to right, top row then bottom row:
-1) Run, contact pose B: the OPPOSITE leg reaching forward compared to the earlier run_contact, body leaning forward, cloak streaming behind, pricket held forward.
-2) Run, passing pose B: the OPPOSITE foot under the body compared to the earlier run_passing, body slightly lower.
-3) Wall slide: pressed against an invisible vertical wall on his RIGHT side, one arm raised with the hand flat against the wall, legs dangling and scraping, cloak pulled upward above him, head turned toward the wall.
-4) Glide: arms spread wide, cloak fully spread flat like bat wings, body tilted slightly back, legs trailing.
-5) Cast: leaning back then thrusting the pricket forward with one arm fully extended, the other arm pulled back, cloak whipping forward, intense focus.
-6) Slash up: pricket swung straight UP above the head, body stretched upward on tiptoes, cloak trailing below.
-7) Slash down: diving pogo-strike, pricket pointing straight DOWN below the feet, knees tucked up, cloak flaring upward.
-8) Death A: staggering and sagging, knees buckling, wax body drooping and starting to melt, head bowed, pricket slipping from the hand.
-9) Death B: collapsed into a low puddle of melted ivory wax on the ground with the grey cloak lying over it and the dropped pricket beside it, the black wick lying flat.
-10) Rest: kneeling on one knee with the pricket planted point-down in the ground, both hands folded on the pommel, head bowed, cloak draped around.
+Draw a wide 16:9 sheet with ONE complete 8-frame RUN CYCLE in a 4 columns x 2 rows grid, equal spacing, identical character scale, the same ground baseline in each row, generous green margin so nothing touches a neighbour. The 8 frames, in order, left to right, top row then bottom row, form a smooth looping animation (frame 8 flows back into frame 1):
+1) Contact: right leg reaching forward, heel about to touch the ground, left leg extended behind, body low.
+2) Down: right foot flat, body at its lowest, left leg lifting.
+3) Passing: right leg straight under the body, left leg swinging forward with the knee bent, body at its highest.
+4) Up: pushing off the right toe, left leg reaching forward.
+5) Contact (mirror of 1): left leg reaching forward, right leg extended behind, body low.
+6) Down (mirror of 2): left foot flat, body at its lowest, right leg lifting.
+7) Passing (mirror of 3): left leg straight under the body, right leg swinging forward, body at its highest.
+8) Up (mirror of 4): pushing off the left toe, right leg reaching forward.
+In every frame: torso leaning slightly forward, the SAME head position horizontally relative to the torso (the body must not jump left or right between frames — only the legs, arms, cloak and a small vertical bob change), pricket held low and forward in one hand, cloak streaming behind and rippling a little differently each frame.
 
 Background MUST be perfectly flat solid pure green (#00FF00), no ground line, no cast shadow, no gradient, no grid lines, no boxes, no numbers, no text, no watermark.
 ```
 
-*(Nếu sheet sai tỉ lệ giữa các pose: gen từng pose riêng `1:1`, mở đầu bằng "Match the attached reference exactly… Only change the pose.")*
+---
+
+## E2. Vật thể tương tác — 8 ô (4×2)
+Kích thước trong game (tham khảo tỉ lệ, 1 ô lưới = 16 đơn vị; Taper cao ~39): bàn thờ 28×28, cần gạt 12×16, tường vỡ 16×32, cổng 16×32, thang quan tài 44×12, thuyền tang 44×22.
+- **Đính kèm 3 ảnh:** style anchor + Taper sheet 2 (làm thước tỉ lệ) + tile đá R0 · **Aspect Ratio:** `16:9`
+- **Lưu:** `art-inbox/07_props/props_interactables_v1.png`
+
+```text
+Match the woodcut ink style of the attached references exactly (bold black ink outlines, horizontal engraved hatching for shading, muted desaturated palette: weathered grey stone, dark iron, ivory beeswax, dull bronze, faded green moss). Strict orthographic SIDE view, flat 2D, no perspective. Use the small hero in the attached sheet only as a SCALE reference — do NOT draw him.
+
+Draw a wide 16:9 sheet of 8 separate props in a 4 columns x 2 rows grid, each prop in its own cell with generous green margin, all sitting on the same ground baseline within a row, NOT touching each other. Order, left to right, top row then bottom row:
+1) Votive altar (checkpoint): a small squat grey stone altar block with a worn carved candle-flame motif on the front, three unlit ivory beeswax candles standing on top with black wicks, no flames, melted wax drips down the stone. About 1.3x the height of the hero.
+2) Lever, OFF position: a small stone base with a rusted iron lever whose handle tilts to the LEFT, ring-shaped grip, about half the hero's height.
+3) Lever, ON position: the identical lever, handle tilted to the RIGHT.
+4) Breakable wall, intact: a section of crumbling stone wall made of rough bricks, 1 unit wide and 2 units tall (twice the hero's height), slightly different, paler and more cracked bricks than normal wall so it reads as weak.
+5) Breakable wall, cracked: the same wall with a big zig-zag crack and a few loose bricks, about to fall.
+6) Iron gate (closed): a tall narrow wrought-iron portcullis in a stone frame, pointed bars, a heavy chain lock in the middle, about twice the hero's height and a quarter as wide.
+7) Coffin lift platform: a wide flat horizontal coffin lid used as an elevator platform, dark wood with iron corner brackets and two hanging iron chains going straight UP out of the top edge of the image cell, about 3x the hero's width and a third of his height.
+8) Funeral barge dock: a small narrow black funeral boat moored at its stern, high curved prow, a short iron lantern post at the front with an UNLIT lantern, dark water line not drawn, about 3x the hero's width.
+
+No fire, no flames, no glowing lights anywhere (they are added by the game). Background MUST be perfectly flat solid pure green (#00FF00), no ground line, no cast shadow, no gradient, no grid lines, no boxes, no numbers, no text, no watermark.
+```
 
 ---
 
-## C. Tileset HD — mảnh rời (tool tự ghép 16 ô bằng code)
-Gemini hay vẽ sai mép tile ghép nên **không xin atlas**, chỉ xin 5 mảnh rời mỗi vùng. Mỗi vùng = **1 chat, 5 prompt liên tiếp** (ảnh sau cùng chất liệu với ảnh trước). **Đính kèm style anchor** ở prompt đầu của chat. Tạo thư mục `art-inbox/06_tiles/` nếu chưa có. Mái che và nước dùng lại từ ảnh nền, không cần gen.
+## E3. Vật phẩm nhặt + Obol — 8 ô (4×2)
+Vật phẩm nhỏ (~12 đơn vị = 1/3 chiều cao Taper), phải đọc được ngay trên nền tối: cho phép **viền sáng ngà/vàng nhạt** và ánh sáng hơi ấm (đây là đồ tốt, không phải quái).
+- **Đính kèm 2 ảnh:** style anchor + Taper sheet 2 · **Aspect Ratio:** `16:9`
+- **Lưu:** `art-inbox/07_props/props_items_v1.png`
 
-### C-1. R1 — Weeping Necropolis (làm TRƯỚC)
-**R1.1 ruột đá (phải TILE liền mạch)** · Aspect `1:1` · lưu `art-inbox/06_tiles/r1_stone_fill_v1.png`
 ```text
-Use the attached image ONLY as a style reference (bold dark ink outline, subtle Gustave Dore horizontal hatching in deep shadows, soft painterly woodcut shading). Hand-painted 2D gothic metroidvania environment tile art ("Vespergrave"), flat front-on orthographic view, NO perspective, NO 3D, NOT pixel art. Material: cold blue-grey carved stone (#3e4657, #545e6f, #8c96a3), fine engraved lines, faint lichen, damp dark seams. Lit softly from above. No fire, no orange or yellow light, no text, no watermark.
+Match the woodcut ink style of the attached references exactly (bold black outlines, horizontal engraved hatching). These are small collectible items floating in the air, drawn as bold readable icons-in-the-world, strict front view, flat 2D. Each item has a thin pale-ivory rim light along its edges so it reads clearly on a dark background. Do NOT draw the hero.
 
-A perfectly SEAMLESS TILEABLE square texture of a stone wall interior: irregular carved stone blocks about 1/4 of the image wide with dark mortar seams. The left edge must continue exactly into the right edge and the top edge exactly into the bottom edge (no vignette, no border, no highlights toward the edges). Fills the entire square edge to edge, no green background.
+Draw a wide 16:9 sheet of 8 items in a 4 columns x 2 rows grid, each in its own cell with generous green margin, equal size (each item fills about 60% of its cell), NOT touching each other. Order, left to right, top row then bottom row:
+1) Flicker relic: a small dull-silver moth charm with spread wings and a tiny hole in the middle, hanging from a short thread loop.
+2) Ignite relic: a long wooden matchstick with an UNBURNT dark red head, tied with a thin black ribbon.
+3) Hot Wax relic: a small glass vial of thick molten-looking ivory wax with a cork stopper and a wax drip down the side.
+4) Ember Shot relic: a small clay bead shaped like a cinder, cracked with a faint inner glow of dim orange-red between cracks.
+5) Wax Shard: an irregular chunk of pale ivory beeswax with a smooth melted edge and a few translucent facets.
+6) Bell Shard: a curved fragment of a bronze church bell with a jagged broken edge and a patina of green.
+7) Beeswax Ring: a simple ring made of ivory beeswax with a tiny knot of black wick as a stone.
+8) Obol coin: a worn bronze funerary coin with a square hole in the centre and a faint engraved crescent moon on the face, shown slightly turned so its thickness is visible.
+
+Background MUST be perfectly flat solid pure green (#00FF00), no ground line, no cast shadow, no gradient, no grid lines, no boxes, no numbers, no text, no watermark.
 ```
-**R1.2 mặt trên (mép đi được)** · Aspect `16:9` · lưu `art-inbox/06_tiles/r1_stone_top_v1.png`
-```text
-Use the attached image ONLY as a style reference (bold dark ink outline, subtle Gustave Dore horizontal hatching in deep shadows, soft painterly woodcut shading). Hand-painted 2D gothic metroidvania environment tile art ("Vespergrave"), flat front-on orthographic view, NO perspective, NO 3D, NOT pixel art. Material: cold blue-grey carved stone (#3e4657, #545e6f, #8c96a3), fine engraved lines, faint lichen, damp dark seams. Lit softly from above. No fire, no orange or yellow light, no text, no watermark.
-
-A single horizontal strip of the TOP SURFACE of a stone ledge, centred on a flat pure green (#00FF00) background: a thin bright worn walkable lip with a few moss tufts or small grass blades along the top edge, and below it the first 25% of stone block texture ending in a straight horizontal line at the bottom. The strip is perfectly horizontal, spans nearly the full image width, and its left and right ends are cut cleanly vertical and match each other so it can repeat sideways. No ground shadow.
-```
-**R1.3 cạnh tường (mép ngoài)** · Aspect `9:16` · lưu `art-inbox/06_tiles/r1_stone_side_v1.png`
-```text
-Use the attached image ONLY as a style reference (bold dark ink outline, subtle Gustave Dore horizontal hatching in deep shadows, soft painterly woodcut shading). Hand-painted 2D gothic metroidvania environment tile art ("Vespergrave"), flat front-on orthographic view, NO perspective, NO 3D, NOT pixel art. Material: cold blue-grey carved stone (#3e4657, #545e6f, #8c96a3), fine engraved lines, faint lichen, damp dark seams. Lit softly from above. No fire, no orange or yellow light, no text, no watermark.
-
-A single VERTICAL strip of the SIDE EDGE of a stone wall (the face where the wall ends), centred on flat pure green (#00FF00): chipped, rounded outer edge of stone blocks with a dark ink outline on the outer side and stone texture on the inner side; perfectly vertical, its top and bottom ends cut cleanly horizontal and matching so it can repeat downward.
-```
-**R1.4 bệ một chiều** · Aspect `16:9` · lưu `art-inbox/06_tiles/r1_oneway_v1.png`
-```text
-Use the attached image ONLY as a style reference (bold dark ink outline, subtle Gustave Dore horizontal hatching in deep shadows, soft painterly woodcut shading). Hand-painted 2D gothic metroidvania environment tile art ("Vespergrave"), flat front-on orthographic view, NO perspective, NO 3D, NOT pixel art. Material: cold blue-grey carved stone (#3e4657, #545e6f, #8c96a3), fine engraved lines, faint lichen, damp dark seams. Lit softly from above. No fire, no orange or yellow light, no text, no watermark.
-
-A single horizontal one-way PLATFORM strip, centred on flat pure green (#00FF00): a thin carved stone slab about 1/6 of the image height thick, with two small iron brackets underneath. Perfectly horizontal, cleanly cut vertical ends that repeat sideways. Nothing under it.
-```
-**R1.5 gai nhọn** · Aspect `16:9` · lưu `art-inbox/06_tiles/r1_spikes_v1.png`
-```text
-Use the attached image ONLY as a style reference (bold dark ink outline, subtle Gustave Dore horizontal hatching in deep shadows, soft painterly woodcut shading). Hand-painted 2D gothic metroidvania environment tile art ("Vespergrave"), flat front-on orthographic view, NO perspective, NO 3D, NOT pixel art. Material: cold blue-grey carved stone (#3e4657, #545e6f, #8c96a3), fine engraved lines, faint lichen, damp dark seams. Lit softly from above. No fire, no orange or yellow light, no text, no watermark.
-
-A single horizontal row of rusted iron GRAVE SPIKES / railing spears pointing up, evenly spaced, standing on a thin dark base bar, centred on flat pure green (#00FF00); perfectly horizontal, repeating pattern with cleanly cut vertical ends so it tiles sideways.
-```
-
-### C-2. R0 — Lychgate
-**R0.1 ruột đá (phải TILE liền mạch)** · Aspect `1:1` · lưu `art-inbox/06_tiles/r0_stone_fill_v1.png`
-```text
-Use the attached image ONLY as a style reference (bold dark ink outline, subtle Gustave Dore horizontal hatching in deep shadows, soft painterly woodcut shading). Hand-painted 2D gothic metroidvania environment tile art ("Vespergrave"), flat front-on orthographic view, NO perspective, NO 3D, NOT pixel art. Material: weathered warm-grey stone mixed with dark packed earth and patches of muted green moss (#4a5a3a), old mortar, hairline cracks. Lit softly from above. No fire, no orange or yellow light, no text, no watermark.
-
-A perfectly SEAMLESS TILEABLE square texture of a stone wall interior: irregular carved stone blocks about 1/4 of the image wide with dark mortar seams. The left edge must continue exactly into the right edge and the top edge exactly into the bottom edge (no vignette, no border, no highlights toward the edges). Fills the entire square edge to edge, no green background.
-```
-**R0.2 mặt trên (mép đi được)** · Aspect `16:9` · lưu `art-inbox/06_tiles/r0_stone_top_v1.png`
-```text
-Use the attached image ONLY as a style reference (bold dark ink outline, subtle Gustave Dore horizontal hatching in deep shadows, soft painterly woodcut shading). Hand-painted 2D gothic metroidvania environment tile art ("Vespergrave"), flat front-on orthographic view, NO perspective, NO 3D, NOT pixel art. Material: weathered warm-grey stone mixed with dark packed earth and patches of muted green moss (#4a5a3a), old mortar, hairline cracks. Lit softly from above. No fire, no orange or yellow light, no text, no watermark.
-
-A single horizontal strip of the TOP SURFACE of a stone ledge, centred on a flat pure green (#00FF00) background: a thin bright worn walkable lip with a few moss tufts or small grass blades along the top edge, and below it the first 25% of stone block texture ending in a straight horizontal line at the bottom. The strip is perfectly horizontal, spans nearly the full image width, and its left and right ends are cut cleanly vertical and match each other so it can repeat sideways. No ground shadow.
-```
-**R0.3 cạnh tường (mép ngoài)** · Aspect `9:16` · lưu `art-inbox/06_tiles/r0_stone_side_v1.png`
-```text
-Use the attached image ONLY as a style reference (bold dark ink outline, subtle Gustave Dore horizontal hatching in deep shadows, soft painterly woodcut shading). Hand-painted 2D gothic metroidvania environment tile art ("Vespergrave"), flat front-on orthographic view, NO perspective, NO 3D, NOT pixel art. Material: weathered warm-grey stone mixed with dark packed earth and patches of muted green moss (#4a5a3a), old mortar, hairline cracks. Lit softly from above. No fire, no orange or yellow light, no text, no watermark.
-
-A single VERTICAL strip of the SIDE EDGE of a stone wall (the face where the wall ends), centred on flat pure green (#00FF00): chipped, rounded outer edge of stone blocks with a dark ink outline on the outer side and stone texture on the inner side; perfectly vertical, its top and bottom ends cut cleanly horizontal and matching so it can repeat downward.
-```
-**R0.4 bệ một chiều** · Aspect `16:9` · lưu `art-inbox/06_tiles/r0_oneway_v1.png`
-```text
-Use the attached image ONLY as a style reference (bold dark ink outline, subtle Gustave Dore horizontal hatching in deep shadows, soft painterly woodcut shading). Hand-painted 2D gothic metroidvania environment tile art ("Vespergrave"), flat front-on orthographic view, NO perspective, NO 3D, NOT pixel art. Material: weathered warm-grey stone mixed with dark packed earth and patches of muted green moss (#4a5a3a), old mortar, hairline cracks. Lit softly from above. No fire, no orange or yellow light, no text, no watermark.
-
-A single horizontal one-way PLATFORM plank strip, centred on flat pure green (#00FF00): a thin weathered wooden plank about 1/6 of the image height thick, with two small iron brackets underneath. Perfectly horizontal, cleanly cut vertical ends that repeat sideways. Nothing under it.
-```
-**R0.5 gai nhọn** · Aspect `16:9` · lưu `art-inbox/06_tiles/r0_spikes_v1.png`
-```text
-Use the attached image ONLY as a style reference (bold dark ink outline, subtle Gustave Dore horizontal hatching in deep shadows, soft painterly woodcut shading). Hand-painted 2D gothic metroidvania environment tile art ("Vespergrave"), flat front-on orthographic view, NO perspective, NO 3D, NOT pixel art. Material: weathered warm-grey stone mixed with dark packed earth and patches of muted green moss (#4a5a3a), old mortar, hairline cracks. Lit softly from above. No fire, no orange or yellow light, no text, no watermark.
-
-A single horizontal row of rusted iron GRAVE SPIKES / railing spears pointing up, evenly spaced, standing on a thin dark base bar, centred on flat pure green (#00FF00); perfectly horizontal, repeating pattern with cleanly cut vertical ends so it tiles sideways.
-```
-
-Làm **R1 trước** (vùng chơi chính); R0 sau nếu R1 ổn.
 
 ---
 
-## D. Đợt sửa sau khi kiểm tra ảnh (2026-12-04) — dán vào CHÍNH chat đã gen ảnh đó
-**Kiểm tra lại lần 2:** ✅ `snuffer_parry_v1` (một gậy, tư thế thế thủ rõ) · ✅ `taper_sheet2_v1` pose 1 (khác pose cũ 8.2%) và pose 3 (hết đường tường) · ❌ còn đúng **1 việc**: pose 5 (cast) vẫn chạm mép phải, mũi dao bị cắt.
+## E4. 4 NPC — 4 ô (4×1)
+NPC cao gần bằng Taper (~39 đơn vị), đứng yên, hơi thở nhẹ; góc nhìn ngang, **quay sang PHẢI**. Giọng điệu: buồn, trang nghiêm, hơi hài đen.
+- **Đính kèm 2 ảnh:** style anchor + Taper sheet 2 (thước tỉ lệ) · **Aspect Ratio:** `16:9`
+- **Lưu:** `art-inbox/07_props/npcs_v1.png`
 
-**D3. Taper cast — ĐÃ GEN, KHÔNG DÙNG ĐƯỢC (kiểm tra lần 3).** `taper_cast_v2` có lưỡi dao nằm trọn trong ảnh nhưng thân **mất chân** (chỉ còn thân + giọt sáp, như đang lơ lửng) và mất dáng nghiêng/đứng rộng của pose 5 trong sheet. Hướng xử lý: **dùng pose 5 của `taper_sheet2_v1` và ghép mũi dao từ `taper_cast_v2` bằng code lúc import** — không cần gen thêm. Prompt D3 bên dưới giữ lại chỉ phòng khi muốn thử lần nữa (thêm câu "show both legs and both feet in a wide low stance planted on the ground").
-
-*(Prompt cũ)* gen riêng 1 pose (gen trong sheet không dịch pose vào được). Đính kèm `01_taper/taper_sheet2_v1.jpg` và style anchor, Aspect Ratio `1:1`, lưu `01_taper/taper_cast_v2.png`.
 ```text
-Keep the exact same character as in the attached images (a candle-bodied hero with a black wick, drip-melted ivory wax body, grey tattered cloak, a thin thorned iron "pricket" dagger), same proportions, same line weight, same palette. No flame on the wick. Strict orthographic side view, facing RIGHT.
+Match the woodcut ink style of the attached references exactly (bold black ink outlines, horizontal engraved hatching, muted desaturated palette). All figures stand in a calm idle pose, strict orthographic side view facing RIGHT, flat 2D, same ground baseline, about the same height as the hero in the attached sheet (except where noted). Do NOT draw the hero himself.
 
-Draw ONLY the "Cast" pose, as in pose 5 of the attached new sheet: leaning back then thrusting the pricket forward with one arm fully extended, the other arm pulled back, cloak whipping forward, intense focus.
+Draw a wide 16:9 sheet with 4 characters in a single row of 4 equal cells, generous green margin, not touching each other. Order, left to right:
+1) The Sexton: a very old, stooped chapel caretaker in a long patched dark-grey cassock, a ring of heavy iron keys on his belt, a small unlit lantern in one hand, a kind tired face with long drooping eyebrows, bald with tufts of white hair.
+2) The Charcoal Scribe: a thin tall wandering mapmaker in a long ink-stained coat with big pockets, a flat wide hat, a roll of paper tucked under one arm, a stick of charcoal in the other hand, smudged black fingertips, a humming, content expression.
+3) Grout: a small chubby stone gargoyle (only about 60% of the hero's height) with stubby bat wings folded, big round eyes, standing nervously on tiptoe, one hand clutching the other, an anxious but friendly face, moss on its shoulders.
+4) The Engraver: a stocky craftsman with a thick leather apron over a plain tunic, rolled sleeves, a small chisel in one hand and a wooden mallet in the other, magnifying glass pushed up on the forehead, focused face with a short beard.
 
-CRITICAL: the ENTIRE pricket, from the hilt to the sharp tip, must be fully visible. Keep at least 15% of the image width empty between the tip of the pricket and the right edge, and at least 10% empty margin on every other side. Nothing may be cropped or touch the image border. The character (without the extended arm) fills about 70% of the image height.
-
-OUTPUT: square 1:1 image on a perfectly flat solid pure green (#00FF00) background, no ground line, no cast shadow, no gradient, no text, no watermark.
+Background MUST be perfectly flat solid pure green (#00FF00), no ground line, no cast shadow, no gradient, no grid lines, no boxes, no numbers, no text, no watermark.
 ```
 
-*(D1 Snuffer và D2 sheet đã xong, không cần làm lại.)*
+---
+
+## E5. Đạn, sóng xung kích, tàn tích — 8 ô (4×2)
+Đạn của quái là **mối nguy** → màu lạnh tím xám Gloam (không cam/vàng); đạn Ember Shot của Taper là **của người chơi** → ấm cam được phép.
+- **Đính kèm 2 ảnh:** style anchor + Taper sheet 2 · **Aspect Ratio:** `16:9`
+- **Lưu:** `art-inbox/07_props/props_projectiles_v1.png`
+
+```text
+Match the woodcut ink style of the attached references exactly (bold black ink outlines, horizontal engraved hatching). Strict 2D side view. Small game effects and props, each in its own cell with generous green margin, NOT touching each other. Do NOT draw the hero.
+
+Draw a wide 16:9 sheet of 8 items in a 4 columns x 2 rows grid. Order, left to right, top row then bottom row:
+1) Enemy bolt, flying to the RIGHT: a sharp black thorn dart wrapped in a wisp of cold violet-grey Gloam mist (#6e5578, #9a84a0) trailing behind it to the left.
+2) Enemy bolt variant, flying to the RIGHT: a small ball of tangled cold violet-grey smoke with a pale grey core and a short smoky tail to the left.
+3) Shockwave crest, travelling RIGHT along the ground: a low crescent wave of cracked grey stone dust and pebbles, taller at the front, flat at the bottom, with violet-grey wisps. About 16 units tall, drawn flat on the bottom edge of the cell.
+4) Mound / ground burst: a small heap of loose earth and bone fragments breaking upward from the ground, flat at the bottom, pale violet-grey dust around it.
+5) Ember Shot (the hero's own spell), flying to the RIGHT: a teardrop of glowing molten wax and fire, hot orange and pale yellow core, a comet-like tail to the left. Warm colours allowed here.
+6) Ember Shot impact: a small starburst of orange sparks and a ring of soot, hot centre, radiating outward.
+7) Guttered remnant: the hero's dropped belongings, a small low puddle of melted ivory wax with a few bronze coins and a tiny black wick lying in it, a faint pale ghostly wisp rising above it.
+8) Gloam veil wisp: a vertical curtain section of thin dark-violet smoke strands hanging down, fading to transparent at the bottom, about 2 units tall (twice the hero's height), a pale violet-grey sheen.
+
+Background MUST be perfectly flat solid pure green (#00FF00), no ground line, no cast shadow, no gradient, no grid lines, no boxes, no numbers, no text, no watermark.
+```
+
+*(Nếu một ô sai tỉ lệ hoặc dính nhau: gen từng vật riêng `1:1`, mở đầu bằng "Match the attached references exactly… Draw ONLY item N:".)*
 
 ---
 
