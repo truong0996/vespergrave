@@ -49,6 +49,13 @@ python3 -m unittest discover -s game/tests/art && python3 -m unittest discover -
 ```
 The full GUT run takes a few minutes; it is `--headless`, so no window ever opens.
 
+## Audio assets (generated, deterministic)
+```
+python3 game/tools/audio/synth_sfx.py                # 36 SFX wavs + sfx_manifest.json   (autoload Sfx)
+python3 game/tools/audio/synth_music.py [track...]   # title/hub/r1/boss loops (.ogg, needs ffmpeg, ~20 s each) + music_manifest.json   (autoload Music)
+```
+Music plays only in a real run (the `Music` autoload is silent under `--headless`; tests flip `Music.enabled`).
+
 ## Screenshots without a visible window (virtual display)
 `--headless` does not render, so screenshots need a real renderer — but not a real screen. Run Godot under **Xvfb** (`sudo apt install xvfb`, one-off); nothing appears on your desktop and the output is pixel-identical (Mesa llvmpipe):
 ```

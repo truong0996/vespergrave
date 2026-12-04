@@ -132,6 +132,7 @@ func start(room_id: String, door_id: String = "") -> bool:
 	if _player == null or not _load_room(room_id):
 		return false
 	_place_player(door_id, false)
+	room_entered.emit(current_room, door_id)
 	return true
 
 

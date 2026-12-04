@@ -1,0 +1,93 @@
+extends GutTest
+## M6-5: Music autoload — manifest, region themes, boss theme switching, crossfade (07 §5.1, D-079).
+
+const PLAYER_SCENE: PackedScene = preload("res://src/player/player.tscn")
+
+var _world: Node2D
+var _player: Player
+var _camera: CameraRig
+
+
+func before_each() -> void:
+	Music.enabled = true
+	Music.silence()
+	Hitstop.clear()
+	GameState.reset_new_game(1)
+	DebugTools.god_mode = false
+	InputManager.stop_script()
+	_world = Node2D.new()
+	add_child_autofree(_world)
+	_player = PLAYER_SCENE.instantiate() as Player
+	_camera = CameraRig.new()
+	_world.add_child(_player)
+	_world.add_child(_camera)
+	RoomManager.setup(_world, _player, _camera)
+
+
+func after_each() -> void:
+	InputManager.stop_script()
+	RoomManager.teardown()
+	Music.silence()
+	Music.enabled = DisplayServer.get_name() != "headless"
+	Hitstop.clear()
+	GameState.reset_new_game(1)
+
+
+func _frames(n: int) -> void:
+	for _i: int in n:
+		await get_tree().physics_frame
+
+
+func test_manifest_has_the_four_tracks_with_streams() -> void:
+	for id: StringName in [&"title", &"hub", &"r1", &"boss"]:
+		assert_true(Music.has_track(id), "track %s loaded" % id)
+
+
+func test_region_rooms_pick_their_theme_and_test_rooms_stay_silent() -> void:
+	assert_true(RoomManager.start("r0_01"))
+	await _frames(4)
+	assert_eq(Music.current, &"hub")
+	assert_true(RoomManager.start("r1_01", "L"))
+	await _frames(4)
+	assert_eq(Music.current, &"r1")
+	assert_true(RoomManager.start("t_flat"))
+	await _frames(4)
+	assert_eq(Music.current, &"", "test region has no music")
+
+
+func test_boss_room_switches_to_boss_theme_and_back_when_defeated() -> void:
+	assert_true(RoomManager.start("r1_07", "L"))
+	await _frames(4)
+	assert_eq(Music.current, &"boss")
+	var boss: BossBase = get_tree().get_first_node_in_group(&"bosses") as BossBase
+	assert_not_null(boss)
+	boss.boss_defeated.emit("boss_snuffer_1")
+	assert_eq(Music.current, &"r1", "region theme returns after the boss dies")
+
+
+func test_play_is_idempotent_and_crossfade_swaps_players() -> void:
+	Music.play(&"hub", 0.5)
+	var first: AudioStreamPlayer = Music._players[Music._active]
+	assert_true(first.playing)
+	Music.play(&"hub", 0.5)
+	assert_eq(Music._players[Music._active], first, "same track again is a no-op")
+	Music.play(&"boss", 0.5)
+	assert_ne(Music._players[Music._active], first)
+	assert_eq(Music._targets[1 - Music._active], 0.0, "old player fades out")
+	for _i: int in 40:
+		Music._process(0.05)
+	assert_false(first.playing, "faded-out player stops")
+
+
+func test_unknown_track_is_ignored() -> void:
+	Music.play(&"hub")
+	Music.play(&"nope")
+	assert_eq(Music.current, &"hub")
+
+
+func test_disabled_tracks_state_but_plays_nothing() -> void:
+	Music.enabled = false
+	Music.play(&"hub")
+	assert_eq(Music.current, &"hub")
+	for p: AudioStreamPlayer in Music._players:
+		assert_false(p.playing)

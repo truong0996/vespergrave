@@ -136,6 +136,7 @@ SaveSystem="*res://src/autoload/save_system.gd"
 InputManager="*res://src/autoload/input_manager.gd"
 Hitstop="*res://src/autoload/hitstop.gd"
 Sfx="*res://src/autoload/sfx.gd"
+Music="*res://src/autoload/music.gd"
 
 [debug]
 

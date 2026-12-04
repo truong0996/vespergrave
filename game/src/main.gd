@@ -25,6 +25,7 @@ func _ready() -> void:
 func _show_title_menu() -> void:
 	GameState.track_play_time = false
 	_teardown_world()
+	Music.play(&"title")
 	if _title_menu == null:
 		_title_menu = TitleMenu.new()
 		_title_menu.start_requested.connect(_on_title_start_requested)

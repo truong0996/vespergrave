@@ -1,0 +1,26 @@
+{
+  "title": {
+    "file": "title.ogg",
+    "desc": "Title screen / menus",
+    "bpm": 60,
+    "volume_db": -4.0
+  },
+  "hub": {
+    "file": "hub.ogg",
+    "desc": "R0 Lychgate hub",
+    "bpm": 66,
+    "volume_db": -7.0
+  },
+  "r1": {
+    "file": "r1.ogg",
+    "desc": "R1 Sunken Rows",
+    "bpm": 54,
+    "volume_db": -7.0
+  },
+  "boss": {
+    "file": "boss.ogg",
+    "desc": "Boss encounters",
+    "bpm": 90,
+    "volume_db": -4.0
+  }
+}
