@@ -135,6 +135,7 @@ RoomManager="*res://src/autoload/room_manager.gd"
 SaveSystem="*res://src/autoload/save_system.gd"
 InputManager="*res://src/autoload/input_manager.gd"
 Hitstop="*res://src/autoload/hitstop.gd"
+Sfx="*res://src/autoload/sfx.gd"
 
 [debug]
 
@@ -161,3 +162,7 @@ enabled=PackedStringArray("res://addons/gut/plugin.cfg")
 2d_physics/layer_9="interactable"
 2d_physics/layer_10="pogo_surface"
 2d_physics/layer_11="light_sensor"
+
+[gui]
+
+theme/custom="res://assets/ui/vesper_theme.tres"

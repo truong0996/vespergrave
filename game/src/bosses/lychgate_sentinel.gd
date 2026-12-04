@@ -232,6 +232,7 @@ func _activate_box(size: Vector2, offset: Vector2, parryable_flag: bool) -> void
 
 
 func _spawn_shockwaves() -> void:
+	Sfx.play_at(&"boss_slam", global_position)
 	var container: Node = get_parent()
 	if container == null:
 		return

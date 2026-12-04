@@ -100,6 +100,7 @@ func _attempt_buy(item: ShopItemData) -> bool:
 		"flag":
 			GameState.set_flag(item.target_id, true)
 	SaveSystem.save_slot()
+	Sfx.play(&"buy")
 	item_purchased.emit(item.item_id)
 	if visible:
 		_refresh()
@@ -172,6 +173,7 @@ func _build_ui() -> void:
 
 	var panel: PanelContainer = PanelContainer.new()
 	center.add_child(panel)
+	UiPanelDecor.attach(panel)
 
 	var root: VBoxContainer = VBoxContainer.new()
 	root.custom_minimum_size = Vector2(380.0, 0.0)

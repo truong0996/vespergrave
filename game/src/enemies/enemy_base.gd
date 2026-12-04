@@ -259,6 +259,8 @@ func face_toward_x(target_x: float, deadzone: float) -> void:
 func show_telegraph(parryable: bool, active: bool, offset: Vector2 = Vector2.ZERO) -> void:
 	if telegraph_node == null:
 		return
+	if active and not telegraph_node.visible:
+		Sfx.play_at(&"telegraph", global_position)
 	telegraph_node.visible = active
 	if not active:
 		return

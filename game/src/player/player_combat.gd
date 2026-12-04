@@ -317,6 +317,7 @@ func _handle_enemy_hurtbox_overlap(target_hurtbox: Hurtbox) -> void:
 			if not _shield_clanged:
 				_shield_clanged = true
 				Fx.clang(player.get_tree(), _blow_point(target_hurtbox), slash_dir)
+				Sfx.play(&"hit_armor")
 				if slash_dir == Vector2.DOWN and not _pogo_done:
 					_trigger_pogo()
 				elif slash_dir.y == 0.0:
@@ -325,6 +326,7 @@ func _handle_enemy_hurtbox_overlap(target_hurtbox: Hurtbox) -> void:
 			return
 	if target_hurtbox.receive_hit(slash_hitbox, _slash_info):
 		Fx.hit(player.get_tree(), _blow_point(target_hurtbox), slash_dir)
+		Sfx.play(&"hit_flesh")
 		if target_hurtbox.grants_flame:
 			var flame_gain: int = tuning.flame_hit_gain + SigilData.total_flame_per_hit_bonus() # Kindling bonus/hit (04 §3)
 			GameState.add_flame(flame_gain)

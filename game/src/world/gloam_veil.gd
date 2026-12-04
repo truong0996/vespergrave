@@ -65,6 +65,7 @@ func burn_connected() -> void:
 	if _burned:
 		return
 	_burned = true
+	Sfx.play_at(&"ignite", global_position)
 	if persist_id != "":
 		GameState.set_flag(persist_id, true)
 	var container: Node = get_parent()

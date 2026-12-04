@@ -1,0 +1,97 @@
+extends GutTest
+## M6-5: Sfx autoload — manifest, pooling, retrigger guard, distance falloff, hooks.
+
+
+func before_each() -> void:
+	Sfx.enabled = true
+	Sfx._last_ms.clear()
+	Sfx._listener = null
+	Sfx.play_count = 0
+	Sfx.last_played = &""
+
+
+func test_manifest_loads_every_sound_with_a_stream() -> void:
+	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Sfx.MANIFEST_PATH))
+	assert_gt(manifest.size(), 30)
+	for key: String in manifest:
+		assert_true(Sfx.has_sound(StringName(key)), "loaded %s" % key)
+
+
+func test_play_known_sound_uses_manifest_bus_and_unknown_is_ignored() -> void:
+	assert_true(Sfx.play(&"parry"))
+	assert_eq(Sfx.last_played, &"parry")
+	var used: AudioStreamPlayer = null
+	for p: AudioStreamPlayer in Sfx._pool:
+		if p.playing:
+			used = p
+	assert_not_null(used)
+	assert_eq(used.bus, &"SFX")
+	assert_false(Sfx.play(&"does_not_exist"))
+
+
+func test_retrigger_guard_blocks_machine_gun_repeats() -> void:
+	assert_true(Sfx.play(&"hit_flesh"))
+	assert_false(Sfx.play(&"hit_flesh"), "same id within the guard window is skipped")
+	assert_true(Sfx.play(&"hurt"), "other ids are unaffected")
+
+
+func test_disabled_plays_nothing() -> void:
+	Sfx.enabled = false
+	assert_false(Sfx.play(&"jump"))
+	assert_eq(Sfx.play_count, 0)
+
+
+func test_distance_falloff_is_monotonic_and_silent_far_away() -> void:
+	var listener: Node2D = Node2D.new()
+	add_child_autofree(listener)
+	listener.global_position = Vector2.ZERO
+	Sfx._listener = listener
+	assert_eq(Sfx.distance_db(Vector2(Sfx.FULL_VOLUME_DIST - 1.0, 0.0)), 0.0)
+	var mid: float = Sfx.distance_db(Vector2(300.0, 0.0))
+	var far: float = Sfx.distance_db(Vector2(450.0, 0.0))
+	assert_lt(mid, 0.0)
+	assert_lt(far, mid)
+	assert_eq(Sfx.distance_db(Vector2(Sfx.SILENT_DIST + 10.0, 0.0)), -80.0)
+	assert_false(Sfx.play_at(&"enemy_death", Vector2(2000.0, 0.0)), "out of earshot is skipped")
+	assert_true(Sfx.play_at(&"enemy_death", Vector2(100.0, 0.0)))
+
+
+func test_event_bus_hooks_trigger_sounds() -> void:
+	EventBus.parry_triggered.emit(true, Vector2.ZERO)
+	assert_eq(Sfx.last_played, &"parry")
+	await get_tree().create_timer(0.06).timeout
+	EventBus.parry_triggered.emit(false, Vector2.ZERO)
+	assert_eq(Sfx.last_played, &"clash")
+	await get_tree().create_timer(0.06).timeout
+	EventBus.player_died.emit()
+	assert_eq(Sfx.last_played, &"death")
+
+
+func test_buttons_get_select_sound_on_press() -> void:
+	var button: Button = Button.new()
+	add_child_autofree(button)
+	button.pressed.emit()
+	assert_eq(Sfx.last_played, &"ui_select")
+
+
+func test_sfx_does_not_consume_global_randomness() -> void:
+	seed(1234)
+	var expected: int = randi()
+	seed(1234)
+	Sfx.play(&"jump")
+	assert_eq(randi(), expected, "pitch jitter uses its own RNG")
+
+
+func test_audio_buses_exist_for_the_settings_sliders() -> void:
+	for bus_name: String in ["Master", "Music", "SFX", "Ambient"]:
+		assert_gte(AudioServer.get_bus_index(bus_name), 0, "bus %s" % bus_name)
+
+
+func test_no_footsteps_while_idle() -> void:
+	var player: Player = Player.new()
+	add_child_autofree(player)
+	Sfx._listener = player
+	player.state_name = &"idle"
+	Sfx._step_timer = 0.0
+	Sfx._physics_process(Sfx.STEP_INTERVAL * 2.0)
+	assert_eq(Sfx.play_count, 0, "no steps while idle")

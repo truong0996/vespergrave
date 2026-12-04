@@ -1,0 +1,247 @@
+{
+  "altar": {
+    "bus": "SFX",
+    "file": "altar.wav",
+    "length": 1.4,
+    "pitch_jitter": 0.0,
+    "volume_db": -6.0
+  },
+  "boss_roar": {
+    "bus": "SFX",
+    "file": "boss_roar.wav",
+    "length": 1.1,
+    "pitch_jitter": 0.0,
+    "volume_db": -3.0
+  },
+  "boss_slam": {
+    "bus": "SFX",
+    "file": "boss_slam.wav",
+    "length": 0.6,
+    "pitch_jitter": 0.02,
+    "volume_db": -2.0
+  },
+  "buy": {
+    "bus": "SFX",
+    "file": "buy.wav",
+    "length": 0.39,
+    "pitch_jitter": 0.0,
+    "volume_db": -8.0
+  },
+  "cast": {
+    "bus": "SFX",
+    "file": "cast.wav",
+    "length": 0.3,
+    "pitch_jitter": 0.02,
+    "volume_db": -7.0
+  },
+  "cast_release": {
+    "bus": "SFX",
+    "file": "cast_release.wav",
+    "length": 0.25,
+    "pitch_jitter": 0.03,
+    "volume_db": -6.0
+  },
+  "clash": {
+    "bus": "SFX",
+    "file": "clash.wav",
+    "length": 0.35,
+    "pitch_jitter": 0.03,
+    "volume_db": -4.0
+  },
+  "dash": {
+    "bus": "SFX",
+    "file": "dash.wav",
+    "length": 0.22,
+    "pitch_jitter": 0.04,
+    "volume_db": -6.0
+  },
+  "death": {
+    "bus": "SFX",
+    "file": "death.wav",
+    "length": 1.4,
+    "pitch_jitter": 0.0,
+    "volume_db": -3.0
+  },
+  "door": {
+    "bus": "SFX",
+    "file": "door.wav",
+    "length": 0.4,
+    "pitch_jitter": 0.03,
+    "volume_db": -6.0
+  },
+  "enemy_death": {
+    "bus": "SFX",
+    "file": "enemy_death.wav",
+    "length": 0.5,
+    "pitch_jitter": 0.05,
+    "volume_db": -4.0
+  },
+  "enemy_hit": {
+    "bus": "SFX",
+    "file": "enemy_hit.wav",
+    "length": 0.1,
+    "pitch_jitter": 0.06,
+    "volume_db": -5.0
+  },
+  "footstep": {
+    "bus": "SFX",
+    "file": "footstep.wav",
+    "length": 0.07,
+    "pitch_jitter": 0.1,
+    "volume_db": -12.0
+  },
+  "hit_armor": {
+    "bus": "SFX",
+    "file": "hit_armor.wav",
+    "length": 0.28,
+    "pitch_jitter": 0.05,
+    "volume_db": -4.0
+  },
+  "hit_flesh": {
+    "bus": "SFX",
+    "file": "hit_flesh.wav",
+    "length": 0.16,
+    "pitch_jitter": 0.06,
+    "volume_db": -4.0
+  },
+  "hurt": {
+    "bus": "SFX",
+    "file": "hurt.wav",
+    "length": 0.22,
+    "pitch_jitter": 0.03,
+    "volume_db": -3.0
+  },
+  "ignite": {
+    "bus": "SFX",
+    "file": "ignite.wav",
+    "length": 0.45,
+    "pitch_jitter": 0.03,
+    "volume_db": -5.0
+  },
+  "jump": {
+    "bus": "SFX",
+    "file": "jump.wav",
+    "length": 0.12,
+    "pitch_jitter": 0.06,
+    "volume_db": -8.0
+  },
+  "land": {
+    "bus": "SFX",
+    "file": "land.wav",
+    "length": 0.14,
+    "pitch_jitter": 0.05,
+    "volume_db": -7.0
+  },
+  "lever": {
+    "bus": "SFX",
+    "file": "lever.wav",
+    "length": 0.27,
+    "pitch_jitter": 0.03,
+    "volume_db": -6.0
+  },
+  "obol": {
+    "bus": "SFX",
+    "file": "obol.wav",
+    "length": 0.35,
+    "pitch_jitter": 0.04,
+    "volume_db": -9.0
+  },
+  "parry": {
+    "bus": "SFX",
+    "file": "parry.wav",
+    "length": 0.9,
+    "pitch_jitter": 0.0,
+    "volume_db": -2.0
+  },
+  "pickup": {
+    "bus": "SFX",
+    "file": "pickup.wav",
+    "length": 0.78,
+    "pitch_jitter": 0.0,
+    "volume_db": -6.0
+  },
+  "pogo": {
+    "bus": "SFX",
+    "file": "pogo.wav",
+    "length": 0.2,
+    "pitch_jitter": 0.04,
+    "volume_db": -6.0
+  },
+  "remelt": {
+    "bus": "SFX",
+    "file": "remelt.wav",
+    "length": 0.75,
+    "pitch_jitter": 0.0,
+    "volume_db": -6.0
+  },
+  "respawn": {
+    "bus": "SFX",
+    "file": "respawn.wav",
+    "length": 1.16,
+    "pitch_jitter": 0.0,
+    "volume_db": -7.0
+  },
+  "sconce": {
+    "bus": "SFX",
+    "file": "sconce.wav",
+    "length": 0.35,
+    "pitch_jitter": 0.03,
+    "volume_db": -9.0
+  },
+  "sigil": {
+    "bus": "SFX",
+    "file": "sigil.wav",
+    "length": 0.88,
+    "pitch_jitter": 0.0,
+    "volume_db": -6.0
+  },
+  "slash_a": {
+    "bus": "SFX",
+    "file": "slash_a.wav",
+    "length": 0.16,
+    "pitch_jitter": 0.05,
+    "volume_db": -6.0
+  },
+  "slash_b": {
+    "bus": "SFX",
+    "file": "slash_b.wav",
+    "length": 0.18,
+    "pitch_jitter": 0.05,
+    "volume_db": -6.0
+  },
+  "telegraph": {
+    "bus": "SFX",
+    "file": "telegraph.wav",
+    "length": 0.22,
+    "pitch_jitter": 0.02,
+    "volume_db": -2.0
+  },
+  "ui_back": {
+    "bus": "SFX",
+    "file": "ui_back.wav",
+    "length": 0.1,
+    "pitch_jitter": 0.0,
+    "volume_db": -11.0
+  },
+  "ui_move": {
+    "bus": "SFX",
+    "file": "ui_move.wav",
+    "length": 0.04,
+    "pitch_jitter": 0.02,
+    "volume_db": -14.0
+  },
+  "ui_select": {
+    "bus": "SFX",
+    "file": "ui_select.wav",
+    "length": 0.25,
+    "pitch_jitter": 0.0,
+    "volume_db": -9.0
+  },
+  "wall_break": {
+    "bus": "SFX",
+    "file": "wall_break.wav",
+    "length": 0.5,
+    "pitch_jitter": 0.03,
+    "volume_db": -3.0
+  }
+}

@@ -93,6 +93,7 @@ func activate() -> void:
 	if persist_id != "":
 		GameState.set_flag(persist_id, true)
 	_refresh_visual()
+	Sfx.play(&"lever")
 	activated.emit(persist_id)
 
 

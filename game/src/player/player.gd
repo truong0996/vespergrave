@@ -71,6 +71,7 @@ func _ready() -> void:
 	_apply_body_size()
 	add_to_group(&"player")
 	combat = PlayerCombat.new(self, combat_tuning)
+	Sfx.attach_player(self)
 	_setup_visuals()
 	_states = {
 		&"idle": PlayerStateIdle.new(self),

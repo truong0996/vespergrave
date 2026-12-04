@@ -40,6 +40,9 @@ func _ready() -> void:
 		queue_free()
 		return
 	super._ready()
+	phase_changed.connect(func(_phase: int) -> void: Sfx.play_at(&"boss_roar", global_position))
+	staggered.connect(func() -> void: Sfx.play_at(&"clash", global_position))
+	boss_defeated.connect(func(_id: String) -> void: Sfx.play(&"boss_roar", 0.0, 0.7))
 	stagger_threshold = roundi(data.ai_value(&"stagger_threshold"))
 	stagger_duration = data.ai_value(&"stagger_duration")
 	intro_duration = data.ai_value(&"intro_duration")

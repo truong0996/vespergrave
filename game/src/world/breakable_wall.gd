@@ -92,6 +92,7 @@ func _on_broken() -> void:
 	if _broken:
 		return
 	_broken = true
+	Sfx.play_at(&"wall_break", global_position)
 	if persist_id != "":
 		GameState.set_flag(persist_id, true)
 	var container: Node = get_parent()
