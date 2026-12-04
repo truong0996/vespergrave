@@ -272,6 +272,21 @@ def foot_x(alpha: Image.Image, mode: str) -> float:
 
 # --- character sets --------------------------------------------------------------------------------------------
 
+def lift_tones(img: Image.Image, lift: dict) -> Image.Image:
+    """Brightens a too-dark sprite (alpha untouched): `gamma` < 1 lifts shadows, then `brightness`, then an
+    optional `tint` [r,g,b] blended in by `tint_amount` (only over visible texels)."""
+    rgba = img.convert("RGBA")
+    alpha = rgba.getchannel("A")
+    gamma = lift.get("gamma", 1.0)
+    lut = [round(255.0 * (v / 255.0) ** gamma) for v in range(256)]
+    rgb = rgba.convert("RGB").point(lut * 3)
+    rgb = ImageEnhance.Brightness(rgb).enhance(lift.get("brightness", 1.0))
+    if lift.get("tint"):
+        rgb = Image.blend(rgb, Image.new("RGB", rgb.size, tuple(lift["tint"])), lift.get("tint_amount", 0.0))
+    rgb.putalpha(alpha)
+    return clear_transparent(rgb)
+
+
 def build_character_set(name: str, cfg: dict, density: int) -> dict:
     out_dir = GAME / cfg["out"]
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -295,6 +310,8 @@ def build_character_set(name: str, cfg: dict, density: int) -> dict:
             scale_of[pname] = factor
             size = (max(1, round(crop.width * factor)), max(1, round(crop.height * factor)))
             img = resize(crop, size)
+            if "lift" in src:
+                img = lift_tones(img, src["lift"])
             fx = foot_x(img.getchannel("A"), cfg.get("foot", "feet")) + cfg.get("foot_dx", {}).get(pname, 0)
             # Flame/lantern anchors are given in source-image px; convert to the scaled crop.
             flame = None

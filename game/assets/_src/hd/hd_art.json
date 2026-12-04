@@ -537,7 +537,8 @@
      ],
      "ref_pose": "idle",
      "ref_height": 39,
-     "erode": false
+     "erode": false,
+     "lift": {"gamma": 0.62, "brightness": 1.15, "tint": [150, 150, 185], "tint_amount": 0.1}
     }
    ],
    "anims": {

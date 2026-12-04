@@ -88,7 +88,14 @@ func _draw() -> void:
 		var c: Color = head_color.lerp(tail_color, u)
 		c.a *= pow(1.0 - u, 0.8)
 		cols.append(c)
+	# Two triangles per segment: a quad that folds over itself (tight curl) or collapses to a point
+	# makes `draw_polygon` fail triangulation ("Invalid polygon data"), triangles never do.
 	for i: int in n - 1:
-		draw_polygon(
-			PackedVector2Array([left[i], left[i + 1], right[i + 1], right[i]]),
-			PackedColorArray([cols[i], cols[i + 1], cols[i + 1], cols[i]]))
+		_tri(left[i], left[i + 1], right[i + 1], cols[i], cols[i + 1], cols[i + 1])
+		_tri(left[i], right[i + 1], right[i], cols[i], cols[i + 1], cols[i])
+
+
+func _tri(a: Vector2, b: Vector2, c: Vector2, ca: Color, cb: Color, cc: Color) -> void:
+	if absf((b - a).cross(c - a)) < 0.001:
+		return # degenerate (zero area) — nothing to draw
+	draw_polygon(PackedVector2Array([a, b, c]), PackedColorArray([ca, cb, cc]))
