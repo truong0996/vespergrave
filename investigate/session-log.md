@@ -428,3 +428,9 @@
 - **Soul + phím (D-096):** thêm ô Soul (hit +9, parry +18, max 99; giữ S đầy → +3 Wax; bị đánh mất 33), thay Remelt-bằng-Flame; dồn phím về cụm A S D F / Z X C V, bỏ WASD và phím phụ; HUD `SoulGauge`; Settings có Heal; save lưu Soul. Test mới: `test_soul` 4, `test_input_map` 3, 4 test heal trong `test_player_combat`; sửa test cũ (sigils/save/combat_core).
 **Việc user nên làm:** chơi thử nhịp Soul (11 hit ≈ đầy) và thời gian giữ S; báo nếu muốn đổi số (`combat_tuning.tres` nhóm Soul) hoặc muốn thêm phím phụ.
 - **Chỉnh Soul (D-097):** mỗi lần hồi +1 Wax tốn 33 Soul (đầy = 3 lần), giữ S 2 s; test đổi (`test_player_combat` thêm "đầy bình = 3 lần hồi").
+
+### Kết thúc phiên 2026-12-04 (Claude)
+**Trạng thái:** suite GUT 360/360, 46 test Python art pass; mọi thay đổi đã commit cục bộ (chưa push). Commit cuối: M6-21 (D-097).
+**Đã xong trong phiên:** import art đợt 2–4 (Snuffer parry, Taper sheet 2/3 + chạy 8 frame, tileset HD R0/R1, 33 prop + NPC + đạn + Pricket/Sigil), nối vào game; sửa FxRibbon, nâng sáng quái tối, toàn màn hình (F11, lưu setting); Soul heal + dồn phím về A S D F / Z X C V (D-096/097).
+**Việc tiếp theo (cần user chơi thử trước):** duyệt G3 art HD (tile, prop, NPC, run cycle); chỉnh nhịp Soul (+9/hit, 2 s giữ S); rồi cân bằng/nội dung: rút gọn `r1_04`, arena Gravewarden 3 tầng, người bán map R0, icon Sigil trong menu.
+**Blocker:** không. Không còn mục art nào chờ gen.
