@@ -265,6 +265,7 @@ func _begin_active(p: Player) -> void:
 	show_telegraph(true, false)
 	match current_attack:
 		&"shovel_sweep":
+			Sfx.play_at(&"boss_slam", global_position)
 			ai_state = State.ACTIVE
 			contact_hitbox.deactivate()
 			_state_frames = data.ai_frames(&"sweep_active_time")
@@ -275,6 +276,7 @@ func _begin_active(p: Player) -> void:
 			ai_state = State.PUNISH
 			_state_frames = data.ai_frames(&"toss_punish")
 		&"murder_of_crows":
+			Sfx.play_at(&"boss_roar", global_position)
 			ai_state = State.CHANNEL_CROWS
 			_crow_queue = roundi(data.ai_value(&"crows_count_p2") if phase >= 2 else data.ai_value(&"crows_count_p1"))
 			_crow_timer_frames = 1 # first crow on the next frame

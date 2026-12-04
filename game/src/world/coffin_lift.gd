@@ -59,3 +59,4 @@ func _physics_process(delta: float) -> void:
 	if is_equal_approx(next_y, target.y):
 		_moving_up = not _moving_up
 		_pause_timer = pause_duration
+		Sfx.play_at(&"lever", global_position) # thunk at each end of travel

@@ -129,3 +129,37 @@ func test_room_transition_plays_the_door_sound() -> void:
 	assert_eq(Sfx.last_played, &"door")
 	await get_tree().create_timer(1.0).timeout
 	RoomManager.teardown()
+
+
+func test_gate_unlock_is_audible_but_opening_on_room_load_is_silent() -> void:
+	GameState.reset_new_game(1)
+	var gate: Gate = Gate.new()
+	gate.required_flag = "sfx_test_gate"
+	add_child_autofree(gate)
+	Sfx.last_played = &""
+	Sfx._last_ms.clear()
+	GameState.set_flag("sfx_test_gate", true)
+	assert_eq(Sfx.last_played, &"door", "live unlock plays the door sound")
+	assert_true(gate.is_open)
+	# a gate whose flag is already set opens in _ready without a sound
+	Sfx.last_played = &""
+	Sfx._last_ms.clear()
+	var late: Gate = Gate.new()
+	late.required_flag = "sfx_test_gate"
+	add_child_autofree(late)
+	assert_true(late.is_open)
+	assert_eq(Sfx.last_played, &"", "already-open gate stays silent on load")
+	GameState.reset_new_game(1)
+
+
+func test_coffin_lift_thunks_at_the_end_of_travel() -> void:
+	var lift: CoffinLift = CoffinLift.new()
+	lift.travel_height = 32.0
+	lift.speed = 500.0
+	lift.position = Vector2(100.0, 300.0)
+	add_child_autofree(lift)
+	lift._pause_timer = 0.0
+	Sfx.last_played = &""
+	Sfx._last_ms.clear()
+	lift._physics_process(1.0)
+	assert_eq(Sfx.last_played, &"lever")

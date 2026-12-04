@@ -33,6 +33,7 @@ func _ready() -> void:
 
 func _on_flag_changed(flag_id: String, value: Variant) -> void:
 	if flag_id == required_flag and bool(value):
+		Sfx.play(&"door") # live unlock only: opening on room load stays silent
 		open()
 
 

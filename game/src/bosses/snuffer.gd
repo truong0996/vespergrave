@@ -234,10 +234,12 @@ func _begin_active(p: Player) -> void:
 		face_toward_x(p.global_position.x, data.ai_value(&"facing_deadzone"))
 	match current_attack:
 		&"combo_3", &"riposte":
+			Sfx.play_at(&"slash_b", global_position)
 			_state_frames = data.ai_frames(&"slash_active_time")
 			_activate_box(data.ai_vec(&"slash_hitbox_size"), _facing_offset(&"slash_hitbox_offset"), true)
 			velocity.x = facing * data.ai_value(&"slash_step_speed")
 		&"dash_lunge":
+			Sfx.play_at(&"dash", global_position)
 			_state_frames = data.ai_frames(&"lunge_active_time")
 			_activate_box(data.ai_vec(&"lunge_hitbox_size"), _facing_offset(&"lunge_hitbox_offset"), true)
 			velocity.x = facing * data.swoop_speed

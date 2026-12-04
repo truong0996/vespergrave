@@ -39,6 +39,7 @@ func interact(instant: bool = false) -> bool:
 		if room_id == "r1_12":
 			GameState.set_flag(FLAG_ROUTE_LIT, true)
 			SaveSystem.save_slot()
+			Sfx.play(&"sconce")
 			EventBus.item_picked_up.emit("funeral_barge", tr("BARGE_LIT_TITLE"), tr("BARGE_LIT_SUB"))
 			_status_frames = 90
 			_refresh_visual()
