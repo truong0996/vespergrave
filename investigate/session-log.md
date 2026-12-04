@@ -404,3 +404,13 @@
 - **Rà soát hình ảnh bằng xvfb:** chụp r0_01/r1_04/r0_07/r1_19 — nhất quán; thanh máu boss khó đọc trên nền gạch → bọc panel tối viền đồng (`boss_hp_bar.gd`). Phát hiện test phụ thuộc thứ tự (`test_lychgate_sentinel` shockwave) — có sẵn từ trước, ghi vào Backlog.
 - **Thanh âm lượng Ambient (07 §5.3):** `SettingsConfig.ambient_volume` + nút trong Cài đặt (EN/VI, đã xem ảnh) + test lưu/đọc/bus. GUT **46 scripts, 324/324, 6232 assert pass**.
 - **SFX nối thêm:** âm cửa (chuyển phòng) + âm khắc Sigil; `test_sfx.gd` 12. GUT **46 scripts, 325/325, 6234 assert pass**.
+
+## Phiên tiếp — 2026-12-04 (Claude Code `claude-sonnet-5-5` — quyết định của user + Hot Wax + nhạc)
+**Bối cảnh:** user trả lời: SFX ok, G3 UI ok, nhạc tự làm (AI/procedural được), vị trí Hot Wax và telegraph Snuffer tự quyết. Không push (G5).
+**Đã làm:**
+- **D-079:** ghi nhận SFX + G3 HUD/menu/Title được duyệt; Q21 trả lời (nhạc Claude tự làm, SFX giữ procedural).
+- **D-078:** `boss_snuffer_1.telegraph_time` 0.35 → 0.4 s (03 §3.5); `gloam_crow_summon` giữ 0.25 s (đòn nhanh 1 dmg).
+- **D-077 Hot Wax:** `pickup:wall_cling` đặt ở `r1_21` (phía r1_20 của cổng Veil, cột 16 trước mirror). Lần đầu đặt phía đông cổng → `validate_map` báo "Sequence break" vì cửa `D` của r1_21 nối thẳng từ hub `r0_05` (đông cổng vào được sớm) → chuyển sang phía tây. `Pickup` nhận `wall_cling`, chuỗi EN/VI, SEQUENCE_RULE + REQUIRED_PICKUPS. Lưu ý: sửa `.txt` phải chạy `godot --headless --path game -s res://src/tools/ascii_room_importer.gd` để sinh `.tscn` (importer đổi `unique_id` ngẫu nhiên ở mọi file → chỉ commit `.tscn` thật sự đổi). Phòng r1_21 đã mirror nên cửa nối r1_20 là `R`.
+- **D-080 Nhạc:** `tools/audio/synth_music.py` (4 loop `.ogg`, leitmotif Chuông thiếu nốt cuối), autoload `Music` (crossfade theo vùng + boss), `RoomManager.start()` phát `room_entered`. `test_music.gd` 6, `tests/audio/test_music_synth.py` 7. Đã kiểm tra khách quan (độ dài = số ô nhịp nguyên, không clip, có biến thiên động) nhưng **chưa ai nghe** → cần user nghe thử.
+**Việc tiếp theo / cần user:** (1) nghe thử 4 track (`godot --path game` rồi vào title / R0 / R1 / boss `r1_07`) và nói muốn đổi gì (tông, nhịp, độ to; mỗi track chỉnh trong `synth_music.py`); (2) chơi thử Hot Wax ở `r1_21`; (3) backlog nhạc: ducking khi telegraph, layer P3 boss.
+**Blocker:** không.

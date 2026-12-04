@@ -21,7 +21,7 @@
 ## Còn mở
 | ID | Ưu tiên | Câu hỏi | Lựa chọn | Đề xuất của agent | TT |
 |---|---|---|---|---|---|
-| Q21 | 🟢 | Nguồn **nhạc & SFX** | AI music tool / thư viện CC0-royalty free / thuê | Thư viện CC0 cho SFX; nhạc quyết sau M4 | ⏳ |
+| Q21 | 🟢 | Nguồn **nhạc & SFX** | AI music tool / thư viện CC0-royalty free / thuê | Thư viện CC0 cho SFX; nhạc quyết sau M4 | ✅ **User (2026-12-04): nhạc Claude tự làm (AI/procedural OK); SFX giữ procedural (D-079)** |
 | Q7 | 🟢 | Hỗ trợ độ khó | (a) Một độ khó · (b) Assist mode · (c) Chọn đầu game | **(b)** | ⏳ |
 | Q8 | 🟢 | Ngôn ngữ | (a) EN + VN · (b) EN · (c) VN | **(a)** | ⏳ |
 | Q10 | 🟢 | Platform | PC (Windows/Linux) + Steam Deck; console sau | Như đề xuất | ⏳ |
