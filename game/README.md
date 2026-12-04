@@ -22,7 +22,8 @@ godot --path game -- --input-script=res://tests/scripts/x.json --screenshot=user
 | `--quit-after=<n>` | quit after n physics frames | works |
 | `--input-script=<path>` | scripted input (JSON, format in `src/input/input_script.gd`; sample `tests/scripts/walk_right.json`) | works (`InputManager`) |
 | `--pixel-art` | use the old M6 pixel strips/backgrounds instead of the HD art (D-071) | works (`ArtMode`) |
-| `--screenshot=<path>` | viewport capture after N frames | parsed; not implemented yet |
+| `--screenshot=<path>` | viewport capture after N frames (= `--quit-after` when given, else 15); needs rendering → run under `xvfb-run` (see below) | works (`DebugTools`) |
+| `--wax=<n>` `--flame=<n>` | start with that Wax / Flame (applied after the room starts; for UI screenshots) | works (`GameState.apply_debug_start_args`) |
 
 ## Debug keys (debug builds only; 08 §7)
 | Key | Does |
@@ -43,8 +44,23 @@ Parsing lives in `src/tools/cmdline_args.gd`; `src/autoload/debug_tools.gd` stor
 ```
 godot --headless --path game --import                                  # once after adding class_name scripts / addons
 godot --headless --path game -s res://addons/gut/gut_cmdln.gd -gexit   # all tests (config: game/.gutconfig.json)
-godot --headless --path game -s res://addons/gut/gut_cmdln.gd -gtest=res://tests/unit/test_cmdline_args.gd -gexit   # one file
+godot --headless --path game -s res://addons/gut/gut_cmdln.gd -gselect=test_cmdline_args.gd -gexit   # one file (-gselect = file-name filter; -gtest= does NOT filter and runs everything)
+python3 -m unittest discover -s game/tests/art && python3 -m unittest discover -s game/tests/audio   # Python tool tests
 ```
+The full GUT run takes a few minutes; it is `--headless`, so no window ever opens.
+
+## Screenshots without a visible window (virtual display)
+`--headless` does not render, so screenshots need a real renderer — but not a real screen. Run Godot under **Xvfb** (`sudo apt install xvfb`, one-off); nothing appears on your desktop and the output is pixel-identical (Mesa llvmpipe):
+```
+# game screenshot (command must START with xvfb-run; use absolute paths)
+xvfb-run -a -s "-screen 0 1920x1080x24" godot --path /abs/repo/game --resolution 1280x720 -- --room=r0_05 --grant=all --wax=3 --flame=80 --screenshot=/abs/out.png --quit-after=90
+# every menu, EN + VI (tools/ui_shots.tscn) and the Taper flame states (tools/flame_shots.tscn)
+xvfb-run -a -s "-screen 0 1920x1080x24" godot --path /abs/repo/game --resolution 1280x720 res://tools/ui_shots.tscn -- --out=/abs/dir
+xvfb-run -a -s "-screen 0 1920x1080x24" godot --path /abs/repo/game --resolution 1280x720 res://tools/flame_shots.tscn -- --out=/abs/flame.png
+```
+- Never take screenshots with a plain `godot --path game ...` on a desktop session: it opens a window. Tests are always `--headless`.
+- Menu/tool scenes run in the 640×360 logical viewport (`stretch=canvas_items`): lay out in logical units, not in output pixels.
+- Run one Godot at a time while the full GUT suite is running (timing-based tests).
 Tests live in `tests/unit/` and `tests/integration/`, files named `test_*.gd`, `extends GutTest`.
 
 ## Import HD art (D-071)

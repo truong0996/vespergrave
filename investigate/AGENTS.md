@@ -38,3 +38,4 @@ Bạn (Codex / Gemini / Claude / agent khác) đang tiếp tục một dự án 
 - Ưu tiên **debug tools** sớm (hiện hitbox, god mode, teleport phòng, cấp ability) — giúp agent sau test nhanh.
 - Graybox phòng bằng **ASCII room format** (xem 08) trước khi làm art.
 - Mỗi task trong backlog có acceptance criteria — đánh dấu `[x]` khi xong và ghi vào session-log.
+- **Test/chụp ảnh không hiện cửa sổ:** test = `godot --headless ...` (lọc file: `-gselect=test_x.gd`); chụp ảnh/màn hình = `xvfb-run -a -s "-screen 0 1920x1080x24" godot --path <abs>/game ...`. Công cụ chụp sẵn: `tools/ui_shots.tscn` (mọi menu EN/VI), `tools/flame_shots.tscn` (lửa Taper). Chi tiết: `game/README.md`. Sau khi thêm `class_name` mới chạy `godot --headless --path game --import` trước khi test.

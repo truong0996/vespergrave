@@ -228,14 +228,14 @@ godot --path game -- --room=r1_05 --door=L --grant=all --god
 godot --path game -- --input-script=res://tests/scripts/jump_gap.json --screenshot=user://shot.png --quit-after=180
 ```
 - `--input-script`: danh sách `{frames, input}` đưa vào `InputManager` → chơi tự động, deterministic.
-- `--screenshot`: chụp viewport sau N frame (`get_viewport().get_texture().get_image().save_png()`). **Lưu ý:** chế độ `--headless` không render → chụp màn hình phải chạy có cửa sổ (có thể thu nhỏ). Hoặc dùng `--write-movie` để ghi video/PNG sequence.
+- `--screenshot`: chụp viewport sau N frame (`get_viewport().get_texture().get_image().save_png()`). **Lưu ý:** chế độ `--headless` không render → chụp màn hình phải có renderer thật nhưng **không cần cửa sổ thật**: chạy dưới màn hình ảo `xvfb-run -a -s "-screen 0 1920x1080x24" godot --path <abs>/game ...` (cài một lần: `sudo apt install xvfb`) → không hiện gì trên desktop của user. Chi tiết + lệnh mẫu: `game/README.md` mục "Screenshots without a visible window". Hoặc dùng `--write-movie` để ghi video/PNG sequence.
 
 ## 8. Testing
 - **Unit (GUT/gdUnit4, headless):** jump math (cao ≈ 216 px, xa ≈ 276 px), DamageInfo/attack_id, save/load round-trip, logic Remnant, shop, ASCII parser.
 - **Integration headless:** load từng room scene không lỗi; mọi door có target hợp lệ & đối xứng; `persist_id` duy nhất.
 - **Scripted play:** `--input-script` + assert state cuối (vị trí player, flag) → regression cho movement.
 - **`validate_map.gd`:** BFS reachability theo tập ability → phát hiện softlock.
-- Lệnh chuẩn (ghi vào `game/README.md` khi tạo): `godot --headless --path game -s res://addons/gut/gut_cmdln.gd -gexit` (GUT) — kiểm tra cú pháp đúng với version addon đã cài.
+- Lệnh chuẩn (ghi vào `game/README.md` khi tạo): `godot --headless --path game -s res://addons/gut/gut_cmdln.gd -gexit` (GUT; lọc theo file bằng `-gselect=test_x.gd`, KHÔNG phải `-gtest=`) — kiểm tra cú pháp đúng với version addon đã cài.
 
 ## 9. Quy ước code
 - Static typing bắt buộc (`var speed: float = 0.0`, `func f(x: int) -> void`); bật cảnh báo untyped thành error trong project settings (`debug/gdscript/warnings/untyped_declaration`).

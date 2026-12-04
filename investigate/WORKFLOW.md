@@ -64,7 +64,7 @@ Xem git status/git diff và entry cuối session-log.md, đánh giá phần đã
    - Task thuộc loại **Gate** (§4) → **dừng chờ user OK**.
    - Task thường → làm luôn (vẫn in kế hoạch để user theo dõi).
 4. **Làm** đúng phạm vi task; thấy việc ngoài phạm vi → ghi vào Backlog trong `09`, không tự làm.
-5. **Tự kiểm tra:** chạy test headless, validator (map/art), chạy game bằng `--input-script`/`--screenshot` nếu task có hình ảnh/chuyển động.
+5. **Tự kiểm tra:** chạy test headless, validator (map/art), chạy game bằng `--input-script`/`--screenshot` nếu task có hình ảnh/chuyển động. **Không bao giờ mở cửa sổ Godot trên màn hình của user:** test luôn `--headless`; chụp ảnh luôn qua `xvfb-run -a -s "-screen 0 1920x1080x24" godot --path <đường dẫn tuyệt đối>/game ...` (lệnh phải BẮT ĐẦU bằng `xvfb-run`, không `cd … &&` phía trước; mẫu ở `game/README.md`). Chưa có `xvfb-run` → nhờ user `! sudo apt install xvfb`, không tự `sudo`, không chụp bằng cửa sổ thật.
 6. **Báo cáo** ngắn: đã làm gì, kết quả test (pass/fail thật), user cần thử gì (lệnh chạy cụ thể + phòng nào + phím nào).
 7. **Ghi nhớ:** đánh `[x]` trong `09`, append `session-log.md`, thêm `decision-log.md` nếu có quyết định mới, cập nhật `AGENTS.md §3` nếu trạng thái dự án đổi.
 8. **Commit** (`git add` đúng file, message: `M1: player jump with coyote time and buffer`). Không push nếu user chưa yêu cầu.
