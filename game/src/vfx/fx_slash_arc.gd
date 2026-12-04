@@ -136,4 +136,6 @@ func _tri(a: Vector2, b: Vector2, c: Vector2, ca: Color, cb: Color, cc: Color) -
 	var cross: float = (b - a).cross(c - a)
 	if not is_finite(cross) or absf(cross) < MIN_TRI_AREA2:
 		return
-	draw_polygon(PackedVector2Array([a, b, c]), PackedColorArray([ca, cb, cc]))
+	# `draw_primitive` rasterises the triangle directly; `draw_polygon` would triangulate it first and can
+	# still fail on very thin slivers ("Invalid polygon data, triangulation failed").
+	draw_primitive(PackedVector2Array([a, b, c]), PackedColorArray([ca, cb, cc]), PackedVector2Array())

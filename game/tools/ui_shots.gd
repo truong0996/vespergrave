@@ -22,6 +22,11 @@ func _run() -> void:
 	GameState.set_wax(3)
 	GameState.set_flame(70)
 	GameState.add_obol(120)
+	# Map sample: R0 + R1 owned and every room walked (worst case for the canvas size).
+	GameState.grant_region_map("r0")
+	GameState.grant_region_map("r1")
+	for room_id: String in MapLayout.CELLS.keys():
+		GameState.mark_room_visited(room_id)
 	for lang: String in LANGS:
 		SettingsConfig.set_language(lang)
 		await _shot(lang, "title", TitleMenu.new(), "", [])
