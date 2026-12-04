@@ -1,28 +1,28 @@
 # Vespergrave (working title)
 
-Game **metroidvania 2D** side-scrolling, **soulslike-lite**, bối cảnh gothic dark fantasy. Làm bằng **Godot 4.7 (GDScript)**.
+A 2D **metroidvania** with side-scrolling, **soulslike-lite** combat in a gothic dark-fantasy setting. Built with **Godot 4.7 (GDScript)**.
 
-Bạn là **Taper**, một cây nến nhỏ được rót từ mẩu sáp sạch cuối cùng của **Vespergrave**, thành phố nơi người chết được giữ lại dưới dạng nến canh thức. Chuông Bình Minh đã bị đập vỡ, đêm canh không bao giờ kết thúc, và **the Gloam** (nỗi đau không được buông bỏ) đang nuốt chửng thành phố. Hãy đi qua nghĩa địa mưa, hầm hài cốt, xưởng nến, thánh đường ngập nước và tháp chuông để thu 4 Mảnh Chuông.
+You are **Taper**, a small candle poured from the last clean wax of **Vespergrave**, a city where the dead are kept as vigil candles. The Dawn Bell has been shattered, the night watch never ends, and **the Gloam** (grief that was never let go) is devouring the city. Travel through rain-soaked graveyards, ossuaries, chandleries, a flooded cathedral and a bell tower to recover the 4 Bell Shards.
 
-## Điểm nhấn thiết kế
-- **Wax / Flame / Soul** là hệ tài nguyên cốt lõi. Flame cấp phép và tầm nhìn trong vùng tối. Hồi máu dùng Soul: giữ nút hồi 2 s, mỗi 33 Soul đổi lấy +1 Wax.
-- **Parry** bằng cách chém đúng lúc, không có nút riêng.
-- **Chết** thì mất Obol, chạm Remnant để lấy lại.
-- Thời lượng dự kiến 12–15 giờ, 11 vùng. Bản vertical slice hiện tại gồm R0 Lychgate và R1 Weeping Necropolis (28 phòng, 5 quái, 3 boss).
+## Design highlights
+- **Wax / Flame / Soul** are the core resources. Flame powers spells and your vision in dark areas. Healing uses Soul: hold the heal key for 2 s, and every 33 Soul converts into +1 Wax.
+- **Parry** is a well-timed slash. There is no dedicated parry button.
+- **Death** costs you Obol. Touch your Remnant to get it back.
+- Planned length is 12–15 hours across 11 regions. The current vertical slice covers R0 Lychgate and R1 Weeping Necropolis (28 rooms, 5 enemy types, 3 bosses).
 
-## Trạng thái
-Đang ở **M6 — Slice art & audio**. M0–M5.5 đã xong. Game chạy được: có 28 phòng, chiến đấu, 4 NPC, Sigil, bản đồ, menu, SFX và nhạc procedural, art HD do AI tạo. Chi tiết và việc tiếp theo ở [`investigate/session-log.md`](investigate/session-log.md) và [`investigate/09-roadmap-backlog.md`](investigate/09-roadmap-backlog.md).
+## Status
+Currently in **M6 — Slice art & audio**; M0–M5.5 are done. The game is playable: 28 rooms, combat, 4 NPCs, Sigils, a map, menus, SFX, procedural music and AI-generated HD art. See [`investigate/session-log.md`](investigate/session-log.md) and [`investigate/09-roadmap-backlog.md`](investigate/09-roadmap-backlog.md) for details and next steps.
 
-## Chạy thử
-Cần **Godot 4.7.x** (lệnh `godot`). Chạy từ thư mục gốc repo:
+## Running the game
+Requires **Godot 4.7.x** (the `godot` command). Run from the repo root:
 
 ```bash
-godot-editor game/project.godot     # mở editor, nhấn F5
-godot --path game                   # chạy thẳng
-godot --path game -- --room=r1_05 --grant=all --god   # vào thẳng một phòng (debug)
+godot-editor game/project.godot     # open the editor, press F5
+godot --path game                   # run directly
+godot --path game -- --room=r1_05 --grant=all --god   # jump straight into a room (debug)
 ```
 
-Chạy test (GUT, headless) và test công cụ Python:
+Run the tests (GUT, headless) and the Python tool tests:
 
 ```bash
 godot --headless --path game --import
@@ -30,19 +30,19 @@ godot --headless --path game -s res://addons/gut/gut_cmdln.gd -gexit
 python3 -m unittest discover -s game/tests/art && python3 -m unittest discover -s game/tests/audio
 ```
 
-Cờ dòng lệnh, phím debug, chụp ảnh bằng `xvfb-run` và cách import art HD: xem [`game/README.md`](game/README.md).
+For command-line flags, debug keys, headless screenshots with `xvfb-run` and the HD art import pipeline, see [`game/README.md`](game/README.md).
 
-## Cấu trúc repo
-| Thư mục | Nội dung |
+## Repository layout
+| Directory | Contents |
 |---|---|
-| `game/` | Project Godot: `src/` (code), `data/` (tuning `.tres`), `rooms/`, `assets/`, `tests/`, `tools/` |
-| `investigate/` | Tài liệu thiết kế (tiếng Việt): vision, cơ chế, map, quái/boss, art bible, kiến trúc, roadmap, decision-log, session-log |
-| `art-inbox/` | Ảnh thô và prompt sinh ảnh, nằm ngoài Godot, đưa vào game qua `game/tools/art/hd_import.py` |
+| `game/` | The Godot project: `src/` (code), `data/` (tuning `.tres`), `rooms/`, `assets/`, `tests/`, `tools/` |
+| `investigate/` | Design docs (in Vietnamese): vision, mechanics, map, enemies/bosses, art bible, architecture, roadmap, decision log, session log |
+| `art-inbox/` | Raw generated images and image prompts, kept outside Godot and imported via `game/tools/art/hd_import.py` |
 
-Điểm vào của tài liệu thiết kế là [`investigate/README.md`](investigate/README.md). Mọi quyết định đã chốt nằm ở [`investigate/decision-log.md`](investigate/decision-log.md).
+The entry point to the design docs is [`investigate/README.md`](investigate/README.md). All locked-in decisions are in [`investigate/decision-log.md`](investigate/decision-log.md).
 
-## Tính nguyên bản
-Game chỉ lấy cảm hứng *thể loại* từ Hollow Knight, Dark Souls, Blasphemous, Ori... và không dùng tên, nhân vật, cốt truyện, art, nhạc hay layout của game có sẵn.
+## Originality
+The game draws on the *genre* of Hollow Knight, Dark Souls, Blasphemous, Ori and similar titles, but does not reuse any names, characters, story, art, music or level layouts from existing games.
 
-## Làm việc với AI agent
-Dự án được phát triển cùng AI agent theo từng task nhỏ. Agent cần đọc [`AGENTS.md`](AGENTS.md) và [`investigate/WORKFLOW.md`](investigate/WORKFLOW.md) trước khi làm.
+## Working with AI agents
+The project is developed together with AI agents in small tasks. Agents must read [`AGENTS.md`](AGENTS.md) and [`investigate/WORKFLOW.md`](investigate/WORKFLOW.md) before starting.
