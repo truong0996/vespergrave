@@ -33,10 +33,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 static func toggle_fullscreen() -> void:
-	if DisplayServer.get_name() == "headless":
-		return
-	var full: bool = DisplayServer.window_get_mode() in [DisplayServer.WINDOW_MODE_FULLSCREEN, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN]
-	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)
+	SettingsConfig.set_fullscreen(not SettingsConfig.is_window_fullscreen())
+	SettingsConfig.save()
 
 
 func _show_title_menu() -> void:

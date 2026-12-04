@@ -29,7 +29,7 @@ var _shovel: Polygon2D = null
 var _crow_queue: int = 0
 var _crow_timer_frames: int = 0
 var _dig_target_pos: Vector2 = Vector2.ZERO
-var _mound_visual: Polygon2D = null
+var _mound_visual: Node2D = null
 var _rain_accum: float = 0.0
 var _puddle_cooldown: float = 0.0 ## set when Open the Graves starts
 var _wave_cooldown: float = 0.0
@@ -394,13 +394,22 @@ func _spawn_dig_mound(pos: Vector2) -> void:
 	var container: Node = get_parent()
 	if container == null:
 		return
-	_mound_visual = Polygon2D.new()
-	_mound_visual.color = Color("#9a84a0")
-	_mound_visual.polygon = PackedVector2Array([
+	var hd: Node2D = PropArt.make_holder("mound") # HD earth-and-bone heap (D-092), bottom on the floor (+22)
+	if hd != null:
+		_mound_visual = hd
+		hd.scale = Vector2(0.4, 0.4)
+		container.add_child(hd)
+		hd.global_position = pos + Vector2(0.0, 22.0)
+		hd.create_tween().tween_property(hd, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		return
+	var poly: Polygon2D = Polygon2D.new()
+	poly.color = Color("#9a84a0")
+	poly.polygon = PackedVector2Array([
 		Vector2(-18.0, 22.0), Vector2(-10.0, 4.0), Vector2(10.0, 4.0), Vector2(18.0, 22.0),
 	])
-	_mound_visual.global_position = pos
-	container.add_child(_mound_visual)
+	_mound_visual = poly
+	poly.global_position = pos
+	container.add_child(poly)
 
 
 func _emerge_from_dig() -> void:

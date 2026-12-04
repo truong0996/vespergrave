@@ -109,6 +109,7 @@ func _try_hit(area: Area2D) -> void:
 	if hurtbox.receive_hit(self, damage_info):
 		hit_delivered.emit(hurtbox, damage_info)
 		if pierce_left == 0:
+			_burst()
 			deactivate()
 			queue_free()
 		elif pierce_left > 0:
@@ -116,8 +117,15 @@ func _try_hit(area: Area2D) -> void:
 
 
 func _on_body_entered(_body: Node2D) -> void:
+	_burst()
 	deactivate()
 	queue_free()
+
+
+## Player Ember Shot ends in the HD burst (D-092).
+func _burst() -> void:
+	if is_player_projectile and art_id == "" and _hd != null and is_inside_tree():
+		Fx.ember_impact(get_tree(), global_position)
 
 
 func _apply_side_layers() -> void:

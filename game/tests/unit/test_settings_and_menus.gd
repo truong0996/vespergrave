@@ -18,6 +18,8 @@ func before_each() -> void:
 	SettingsConfig.set_sfx_volume(1.0)
 	SettingsConfig.set_ambient_volume(1.0)
 	SettingsConfig.set_language("en")
+	SettingsConfig.fullscreen = false
+	SettingsConfig.fullscreen_chosen = false
 	GameState.screenshake_enabled = true
 
 
@@ -30,6 +32,8 @@ func after_each() -> void:
 	SettingsConfig.set_ambient_volume(1.0)
 	SettingsConfig.set_language(_prev_locale)
 	SettingsConfig.config_path = SettingsConfig.SETTINGS_PATH
+	SettingsConfig.fullscreen = false
+	SettingsConfig.fullscreen_chosen = false
 	GameState.screenshake_enabled = true
 
 
@@ -86,3 +90,28 @@ func test_pause_and_title_menus_open_settings_and_localize() -> void:
 	assert_eq(pause_menu._resume_btn.text, "Tiếp tục chơi")
 	pause_menu.close()
 	assert_false(get_tree().paused)
+
+
+func test_fullscreen_choice_is_saved_and_only_forced_once_chosen() -> void:
+	SettingsConfig.save()
+	var fresh: ConfigFile = ConfigFile.new()
+	assert_eq(fresh.load(TEST_CFG), OK)
+	assert_false(fresh.has_section_key("video", "fullscreen"), "untouched config leaves --fullscreen alone")
+	SettingsConfig.set_fullscreen(true)
+	assert_true(SettingsConfig.fullscreen_chosen)
+	SettingsConfig.save()
+	SettingsConfig.fullscreen = false
+	SettingsConfig.fullscreen_chosen = false
+	SettingsConfig.load_and_apply()
+	assert_true(SettingsConfig.fullscreen, "saved choice restored")
+	assert_true(SettingsConfig.fullscreen_chosen)
+
+
+func test_settings_menu_has_a_fullscreen_toggle() -> void:
+	var menu: SettingsMenu = SettingsMenu.new()
+	add_child_autofree(menu)
+	menu.open_menu()
+	assert_string_contains(menu._fullscreen_btn.text, "F11")
+	menu._fullscreen_btn.pressed.emit()
+	assert_true(SettingsConfig.fullscreen, "button turns fullscreen on")
+	assert_true(SettingsConfig.is_window_fullscreen())

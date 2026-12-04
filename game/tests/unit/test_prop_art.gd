@@ -93,3 +93,28 @@ func test_projectile_art_follows_side_and_parryability() -> void:
 	add_child_autofree(wave)
 	wave.launch(Vector2.ZERO, Vector2(-50, 0), 1, null, false)
 	assert_not_null(wave.get_node_or_null("Prop/Prop_shockwave"))
+
+
+func test_ember_impact_spawns_and_cleans_up() -> void:
+	var holder: Node2D = Node2D.new()
+	add_child_autofree(holder)
+	Fx.container_override = holder
+	Fx.ember_impact(get_tree(), Vector2(10, 20))
+	Fx.container_override = null
+	var burst: Node = holder.get_node_or_null("Prop")
+	assert_not_null(burst)
+	assert_eq((burst as Node2D).global_position, Vector2(10, 20))
+	await get_tree().create_timer(0.5).timeout
+	assert_false(is_instance_valid(burst), "burst frees itself")
+
+
+func test_player_projectile_bursts_on_wall_hit() -> void:
+	var holder: Node2D = Node2D.new()
+	add_child_autofree(holder)
+	Fx.container_override = holder
+	var shot: Projectile = Projectile.new()
+	holder.add_child(shot)
+	shot.launch(Vector2(5, 5), Vector2(100, 0), 1, null, true)
+	shot._on_body_entered(null)
+	Fx.container_override = null
+	assert_not_null(holder.get_node_or_null("Prop"), "ember impact spawned in the container")

@@ -77,6 +77,7 @@ SET_SFX_VOL,SFX Volume,Hiệu ứng âm thanh
 SET_AMBIENT_VOL,Ambient Volume,Âm lượng môi trường
 SET_SHAKE,Screenshake,Rung màn hình
 SET_LANGUAGE,Language,Ngôn ngữ
+SET_FULLSCREEN,Fullscreen (F11),Toàn màn hình (F11)
 SET_RESET_KEYS,Reset Defaults,Mặc định phím
 SET_PRESS_KEY,Press key...,Nhấn phím...
 SET_KEY_JUMP,Jump,Nhảy

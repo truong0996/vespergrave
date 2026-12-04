@@ -12,6 +12,10 @@ static var music_volume: float = 0.85
 static var sfx_volume: float = 1.0
 static var ambient_volume: float = 1.0
 static var language: String = "en"
+## Fullscreen is only forced once the player has chosen it (F11 / Settings), so `--fullscreen` on the command line
+## still works on a fresh config.
+static var fullscreen: bool = false
+static var fullscreen_chosen: bool = false
 static var _defaults_captured: bool = false
 static var _default_events: Dictionary = {}
 
@@ -39,6 +43,8 @@ static func load_and_apply(path: String = "") -> void:
 		ambient_volume = clampf(float(cfg.get_value("audio", "ambient", 1.0)), 0.0, 1.0)
 		GameState.screenshake_enabled = bool(cfg.get_value("video", "screenshake", true))
 		language = str(cfg.get_value("locale", "language", "en"))
+		fullscreen_chosen = cfg.has_section_key("video", "fullscreen")
+		fullscreen = bool(cfg.get_value("video", "fullscreen", false))
 		for action: String in REBINDABLE_ACTIONS:
 			if cfg.has_section_key("controls", action):
 				var keycode: int = int(cfg.get_value("controls", action, 0))
@@ -56,6 +62,8 @@ static func save(path: String = "") -> void:
 	cfg.set_value("audio", "ambient", ambient_volume)
 	cfg.set_value("video", "screenshake", GameState.screenshake_enabled)
 	cfg.set_value("locale", "language", language)
+	if fullscreen_chosen:
+		cfg.set_value("video", "fullscreen", fullscreen)
 	for action: String in REBINDABLE_ACTIONS:
 		var kc: int = get_primary_keycode(action)
 		if kc > 0:
@@ -71,6 +79,28 @@ static func apply_runtime() -> void:
 	var loc: String = "vi" if language == "vi" else "en"
 	if TranslationServer.get_locale() != loc:
 		TranslationServer.set_locale(loc)
+	if fullscreen_chosen:
+		_apply_window_mode()
+
+
+## Switches fullscreen on/off, remembers the choice and applies it (no-op on the window when headless).
+static func set_fullscreen(on: bool) -> void:
+	fullscreen = on
+	fullscreen_chosen = true
+	_apply_window_mode()
+
+
+static func is_window_fullscreen() -> bool:
+	if DisplayServer.get_name() == "headless":
+		return fullscreen
+	var mode: DisplayServer.WindowMode = DisplayServer.window_get_mode()
+	return mode == DisplayServer.WINDOW_MODE_FULLSCREEN or mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
+
+
+static func _apply_window_mode() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
 
 
 static func set_master_volume(val: float) -> void:

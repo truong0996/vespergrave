@@ -280,6 +280,25 @@ static func clang(tree: SceneTree, at: Vector2, dir: Vector2) -> void:
 	_impact(root, at, -dir, 5, 14.0, 5, FxColors.S6, 0.0, FxColors.S5, FxColors.S6)
 
 
+## Ember Shot hit: the HD burst sprite pops and fades (D-092). No-op without HD art.
+static func ember_impact(tree: SceneTree, at: Vector2) -> void:
+	var root: Node = container(tree)
+	var holder: Node2D = PropArt.make_holder("ember_impact")
+	if root == null or holder == null:
+		if holder != null:
+			holder.free()
+		return
+	holder.z_index = 30
+	holder.scale = Vector2(0.35, 0.35)
+	root.add_child(holder)
+	holder.global_position = at
+	var tw: Tween = holder.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(holder, "scale", Vector2(0.9, 0.9), 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(holder, "modulate:a", 0.0, 0.2).set_delay(0.06)
+	tw.chain().tween_callback(holder.queue_free)
+
+
 static func _impact(root: Node, at: Vector2, dir: Vector2, frames: int, ring: float, rays: int, core: Color,
 		mark: float, ring_col: Color = FxColors.F3, ray_col: Color = FxColors.W3) -> void:
 	var fx: FxImpact = FxImpact.new()
