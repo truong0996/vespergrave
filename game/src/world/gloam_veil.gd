@@ -25,16 +25,28 @@ func _ready() -> void:
 	var bg: ColorRect = ColorRect.new()
 	bg.position = -size * 0.5
 	bg.size = size
-	bg.color = Color("#3e284b", 0.92)
+	var hd_tex: Texture2D = PropArt.texture("veil")
+	bg.color = Color("#2a1b36", 0.88) if hd_tex != null else Color("#3e284b", 0.92)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
 
-	var wisp: ColorRect = ColorRect.new()
-	wisp.position = -size * 0.5 + Vector2(3.0, 2.0)
-	wisp.size = size - Vector2(6.0, 4.0)
-	wisp.color = Color("#9a84a0", 0.55)
-	wisp.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(wisp)
+	if hd_tex != null:
+		# HD strands (D-092): the middle 48x48 px (16x16 units) of the curtain, so stacked cells line up.
+		var strands: Sprite2D = Sprite2D.new()
+		strands.texture = hd_tex
+		strands.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		strands.region_enabled = true
+		var tex_size: Vector2 = hd_tex.get_size()
+		strands.region_rect = Rect2((tex_size.x - 48.0) * 0.5, (tex_size.y - 48.0) * 0.5, 48.0, 48.0)
+		strands.scale = size / 48.0
+		add_child(strands)
+	else:
+		var wisp: ColorRect = ColorRect.new()
+		wisp.position = -size * 0.5 + Vector2(3.0, 2.0)
+		wisp.size = size - Vector2(6.0, 4.0)
+		wisp.color = Color("#9a84a0", 0.55)
+		wisp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(wisp)
 
 	_hurtbox = Hurtbox.new()
 	_hurtbox.owner_entity = self

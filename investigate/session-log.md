@@ -422,3 +422,6 @@
 - **Tileset HD (D-085):** `tools/art/hd_tiles.py` + `region_art.gd` nhánh HD (lớp nền + lip/side/edge, atlas lặp theo gương); xem ảnh thật bằng Xvfb ở `r0_05`, `r1_04` — lip, mưa, ván one-way hiển thị đúng, không lỗi script. Test: `test_region_art.gd` 6 (pixel qua `force_pixel` + 2 test HD), `tests/art/test_hd_tiles.py` 5; full suite 337/337 trước khi thêm test HD.
 **Việc user nên làm:** xem `assets/hd/review/tiles_{r0,r1}.png` và vào thử R0/R1 để duyệt tile (G3); báo nếu muốn tinh chỉnh độ sáng R0 hoặc cần art riêng cho COVER/spikes.
 **Blocker:** không.
+- **Playtest fix + art batch 3 (D-087…D-092):** FxRibbon hết `triangulation failed` (D-089, `draw_primitive`), quạ/boss tối được nâng sáng (D-087/D-090), animation chạy Taper ổn định trọng tâm + 12 fps (D-088), toàn màn hình F11/`--fullscreen` (D-086). User gen đợt 3: E2–E5 đạt (28 prop) → import + nối vào 13 loại entity (D-092); E1 chạy 8 pose hỏng → prompt viết lại (4 pose xen kẽ).
+**Việc user nên làm:** (1) gen lại **E1** theo prompt mới trong `art-inbox/AI_STUDIO_PROMPTS.md` → `01_taper/taper_run_mid_v1.png`; (2) chơi thử xem bàn thờ/NPC/cổng/tường vỡ/đạn có ổn; (3) báo tên entity nào muốn chỉnh cỡ.
+**Blocker:** E1 (chỉ ảnh hưởng độ mượt animation chạy).

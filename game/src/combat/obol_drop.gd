@@ -23,13 +23,17 @@ func _ready() -> void:
 	body_shape.shape = rect
 	add_child(body_shape)
 
-	var visual: Polygon2D = Polygon2D.new()
-	visual.color = Color("#a8844a") # Bronze coin
-	visual.polygon = PackedVector2Array([
-		Vector2(-3, -2), Vector2(0, -3), Vector2(3, -2),
-		Vector2(3, 2), Vector2(0, 3), Vector2(-3, 2),
-	])
-	add_child(visual)
+	var coin: Sprite2D = PropArt.make_sprite("obol") # HD bronze funerary coin (D-092)
+	if coin != null:
+		add_child(coin)
+	else:
+		var visual: Polygon2D = Polygon2D.new()
+		visual.color = Color("#a8844a") # Bronze coin
+		visual.polygon = PackedVector2Array([
+			Vector2(-3, -2), Vector2(0, -3), Vector2(3, -2),
+			Vector2(3, 2), Vector2(0, 3), Vector2(-3, 2),
+		])
+		add_child(visual)
 
 	_pickup_area = Area2D.new()
 	_pickup_area.collision_layer = 0

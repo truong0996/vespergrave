@@ -64,6 +64,17 @@ func _physics_process(_delta: float) -> void:
 
 
 func _build_visual() -> void:
+	var hd: Sprite2D = PropArt.make_sprite("barge") # HD funeral boat (D-092); lantern glow stays code-driven
+	if hd != null:
+		add_child(hd)
+		_lantern = Polygon2D.new()
+		_lantern.position = Vector2(16.0, -9.5)
+		_lantern.polygon = PackedVector2Array([
+			Vector2(-1.5, -2.5), Vector2(1.5, -2.5), Vector2(1.5, 2.0), Vector2(-1.5, 2.0),
+		])
+		add_child(_lantern)
+		_build_prompt()
+		return
 	var hull: Polygon2D = Polygon2D.new()
 	hull.color = Color("#3b2f24")
 	hull.polygon = PackedVector2Array([
@@ -84,7 +95,10 @@ func _build_visual() -> void:
 		Vector2(-3.0, -4.0), Vector2(3.0, -4.0), Vector2(3.0, 3.0), Vector2(-3.0, 3.0),
 	])
 	add_child(_lantern)
+	_build_prompt()
 
+
+func _build_prompt() -> void:
 	_prompt = Label.new()
 	_prompt.visible = false
 	_prompt.position = Vector2(-48.0, -42.0)

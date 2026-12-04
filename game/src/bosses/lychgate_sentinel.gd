@@ -239,6 +239,7 @@ func _spawn_shockwaves() -> void:
 	var spawn_off: Vector2 = data.ai_vec(&"shockwave_offset")
 	for dir_x: float in [-1.0, 1.0]:
 		var wave: Projectile = Projectile.new()
+		wave.art_id = "shockwave"
 		container.add_child(wave)
 		wave.launch(
 			global_position + Vector2(dir_x * spawn_off.x, spawn_off.y),

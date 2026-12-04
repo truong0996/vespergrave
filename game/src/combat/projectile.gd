@@ -8,7 +8,10 @@ var arc_gravity: float = 0.0
 var pierce_left: int = 0 ## 0 = despawns on 1st hit, >0 = pierces N enemies, <0 = infinite
 var is_player_projectile: bool = true
 var frames_left: int = 0 ## Set by launch(); only counts down while active.
+## HD art (D-092): "" = pick from side/parryable/gravity; the launcher may preset "shockwave".
+var art_id: String = ""
 var _visual: Polygon2D = null
+var _hd: Node2D = null
 var _shape_node: CollisionShape2D = null
 
 
@@ -43,6 +46,7 @@ func launch(
 	_ensure_nodes(size)
 	_apply_side_layers()
 	_update_color(p_parryable)
+	_build_hd_art(size, p_parryable)
 	var info: DamageInfo = DamageInfo.create(p_damage, p_source, vel, ct.projectile_knockback, DamageInfo.Kind.SPELL, p_parryable)
 	activate(info)
 
@@ -59,6 +63,8 @@ func deflect(new_dir: Vector2, damage_mult: int = 2) -> void:
 	velocity = dir * maxf(velocity.length(), ct.projectile_deflect_min_speed)
 	_apply_side_layers()
 	_update_color(false)
+	if _hd != null:
+		_hd.modulate = Color.WHITE # the deflected shot is the player's now
 	var base_amount: int = damage_info.amount if damage_info != null else 1
 	var boosted: int = base_amount * maxi(damage_mult, 1)
 	frames_left = maxi(frames_left, roundi(ct.projectile_deflect_min_lifetime * Engine.physics_ticks_per_second))
@@ -73,6 +79,11 @@ func _physics_process(delta: float) -> void:
 	if arc_gravity != 0.0:
 		velocity.y += arc_gravity * delta
 	global_position += velocity * delta
+	if _hd != null:
+		if art_id == "shockwave":
+			_hd.scale.x = absf(_hd.scale.x) * (-1.0 if velocity.x < 0.0 else 1.0)
+		elif velocity.length_squared() > 1.0:
+			_hd.rotation = velocity.angle() # art drawn flying to the right
 	super._physics_process(delta)
 	if not active:
 		return
@@ -139,6 +150,28 @@ func _ensure_nodes(size: Vector2) -> void:
 		Vector2(hx * 0.4, hy),
 		Vector2(-hx, hy * 0.6),
 	])
+
+
+func _build_hd_art(size: Vector2, p_parryable: bool) -> void:
+	var id: String = art_id
+	if id == "":
+		if is_player_projectile or p_parryable:
+			id = "ember_shot"
+		else:
+			id = "bolt_smoke" if arc_gravity != 0.0 else "bolt_thorn"
+	var holder: Node2D = PropArt.make_holder(id)
+	if holder == null:
+		return
+	if _hd != null:
+		_hd.queue_free()
+	_hd = holder
+	if id != "shockwave":
+		var fit: float = (size.x * 1.7) / maxf(PropArt.size_units(id).x, 1.0)
+		_hd.scale = Vector2.ONE * clampf(fit, 0.5, 1.6)
+	if p_parryable and not is_player_projectile:
+		_hd.modulate = Color(1.0, 0.92, 0.55) # parryable telegraph: warm gold
+	add_child(_hd)
+	_visual.visible = false
 
 
 func _update_color(p_parryable: bool) -> void:

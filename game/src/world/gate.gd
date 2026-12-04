@@ -19,16 +19,37 @@ func _ready() -> void:
 	col.shape = rect
 	add_child(col)
 
-	var visual: ColorRect = ColorRect.new()
-	visual.position = -size * 0.5
-	visual.size = size
-	visual.color = Color("#3d3020")
-	visual.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(visual)
+	if not _add_hd_visual():
+		var visual: ColorRect = ColorRect.new()
+		visual.position = -size * 0.5
+		visual.size = size
+		visual.color = Color("#3d3020")
+		visual.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(visual)
 
 	EventBus.persist_flag_changed.connect(_on_flag_changed)
 	if required_flag != "" and GameState.has_flag(required_flag):
 		open()
+
+
+## HD art (D-092): an upright portcullis for the standard 16x32 gate, the coffin-lid plank stretched for a hatch.
+func _add_hd_visual() -> bool:
+	if size.is_equal_approx(Vector2(16.0, 32.0)):
+		var spr: Sprite2D = PropArt.make_sprite("gate")
+		if spr == null:
+			return false
+		spr.position.y += size.y * 0.5 # anchored bottom-centre
+		add_child(spr)
+		return true
+	var tex: Texture2D = PropArt.texture("coffin_lift")
+	if tex == null:
+		return false
+	var plank: Sprite2D = Sprite2D.new()
+	plank.texture = tex
+	plank.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	plank.scale = size / tex.get_size()
+	add_child(plank)
+	return true
 
 
 func _on_flag_changed(flag_id: String, value: Variant) -> void:

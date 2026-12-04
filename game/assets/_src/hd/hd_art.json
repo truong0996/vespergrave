@@ -1152,7 +1152,7 @@
     "file": "art-inbox/07_props/props_interactables_v1.jpg",
     "layout": [4, 2],
     "items": [
-     {"name": "altar", "height_u": 30, "ground_trim": true},
+     {"name": "altar", "height_u": 32, "ground_trim": true},
      {"name": "lever_off", "height_u": 20, "ground_trim": true},
      {"name": "lever_on", "scale_as": "lever_off", "ground_trim": true},
      {"name": "wall_intact", "fit_u": [16, 32]},
@@ -1173,7 +1173,7 @@
      {"name": "item_wax_shard", "height_u": 12, "anchor": "center"},
      {"name": "item_bell_shard", "height_u": 14, "anchor": "center"},
      {"name": "item_ring", "height_u": 12, "anchor": "center"},
-     {"name": "obol", "height_u": 8, "anchor": "center"}
+     {"name": "obol", "height_u": 7, "anchor": "center"}
     ]
    },
    {

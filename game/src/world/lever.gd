@@ -9,6 +9,9 @@ signal activated(persist_id: String)
 
 var is_activated: bool = false
 var _arm: Polygon2D
+## HD lever (D-092): two sprites, only the one matching the state is visible.
+var _hd_off: Sprite2D = null
+var _hd_on: Sprite2D = null
 var _prompt: Label
 var _player_near: bool = false
 
@@ -21,6 +24,13 @@ func _ready() -> void:
 
 
 func _build_visual() -> void:
+	_hd_off = PropArt.make_sprite("lever_off")
+	_hd_on = PropArt.make_sprite("lever_on")
+	if _hd_off != null and _hd_on != null:
+		add_child(_hd_off)
+		add_child(_hd_on)
+		_build_prompt()
+		return
 	var base: ColorRect = ColorRect.new()
 	base.position = Vector2(-6.0, -4.0)
 	base.size = Vector2(12.0, 4.0)
@@ -35,7 +45,10 @@ func _build_visual() -> void:
 		Vector2(-1.5, 0), Vector2(1.5, 0), Vector2(1.5, -12), Vector2(-1.5, -12),
 	])
 	add_child(_arm)
+	_build_prompt()
 
+
+func _build_prompt() -> void:
 	_prompt = Label.new()
 	_prompt.position = Vector2(-16.0, -28.0)
 	_prompt.text = UiText.t("LEVER_PULL")
@@ -98,6 +111,9 @@ func activate() -> void:
 
 
 func _refresh_visual() -> void:
+	if _hd_off != null and _hd_on != null:
+		_hd_off.visible = not is_activated
+		_hd_on.visible = is_activated
 	if _arm != null:
 		_arm.rotation = 0.55 if is_activated else -0.55
 		_arm.color = Color("#ffc857") if is_activated else Color("#a8844a")

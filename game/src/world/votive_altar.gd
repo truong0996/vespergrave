@@ -14,6 +14,10 @@ var is_lit: bool = false
 var _player_near: bool = false
 var _flame: Polygon2D
 var _sprite: Sprite2D = null
+## HD altar (D-092): the three candle flames are drawn by code at the wick tips (world units from the base).
+var _hd_flames: Array[FxCandleFlame] = []
+const HD_FLAME_POS: Array[Vector2] = [Vector2(-6.2, -27.5), Vector2(0.0, -31.5), Vector2(5.5, -26.0)]
+const HD_FLAME_SCALE: Array[float] = [0.45, 0.6, 0.45]
 var _prompt: Label
 var _status_frames: int = 0
 
@@ -73,8 +77,18 @@ func open_sigil_menu() -> SigilMenu:
 
 
 func _build_visual() -> void:
-	var tex: Texture2D = GoldenTex.load_texture("res://assets/_golden/votive_altar.png")
-	if tex != null:
+	var hd: Sprite2D = PropArt.make_sprite("altar")
+	var tex: Texture2D = null if hd != null else GoldenTex.load_texture("res://assets/_golden/votive_altar.png")
+	if hd != null:
+		add_child(hd)
+		for i: int in HD_FLAME_POS.size():
+			var flame: FxCandleFlame = FxCandleFlame.new()
+			flame.position = HD_FLAME_POS[i]
+			flame.scale = Vector2.ONE * HD_FLAME_SCALE[i]
+			flame.z_index = 1
+			add_child(flame)
+			_hd_flames.append(flame)
+	elif tex != null:
 		_sprite = Sprite2D.new()
 		_sprite.name = "Sprite"
 		_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -138,6 +152,8 @@ func _build_area() -> void:
 func _refresh_visual() -> void:
 	if _sprite != null:
 		_sprite.frame = 1 if is_lit else 0
+	for flame: FxCandleFlame in _hd_flames:
+		flame.visible = is_lit
 	if _flame != null:
 		_flame.color = Color("#ffc857") if is_lit else Color("#1a1726")
 	if _prompt != null:

@@ -25,21 +25,26 @@ func _ready() -> void:
 	shape_node.one_way_collision = true
 	add_child(shape_node)
 
-	var body_poly: Polygon2D = Polygon2D.new()
-	body_poly.color = Color("#4d3c28")
 	var hx: float = platform_size.x * 0.5
 	var hy: float = platform_size.y * 0.5
-	body_poly.polygon = PackedVector2Array([
-		Vector2(-hx, -hy), Vector2(hx, -hy), Vector2(hx - 4.0, hy), Vector2(-hx + 4.0, hy),
-	])
-	add_child(body_poly)
+	var hd: Sprite2D = PropArt.make_sprite("coffin_lift") # HD coffin lid (D-092), centre-anchored
+	if hd != null:
+		hd.position.y += -hy + PropArt.size_units("coffin_lift").y * 0.5 # lid top flush with the platform top
+		add_child(hd)
+	else:
+		var body_poly: Polygon2D = Polygon2D.new()
+		body_poly.color = Color("#4d3c28")
+		body_poly.polygon = PackedVector2Array([
+			Vector2(-hx, -hy), Vector2(hx, -hy), Vector2(hx - 4.0, hy), Vector2(-hx + 4.0, hy),
+		])
+		add_child(body_poly)
 
-	var trim: Polygon2D = Polygon2D.new()
-	trim.color = Color("#7a6850")
-	trim.polygon = PackedVector2Array([
-		Vector2(-hx + 2.0, -hy), Vector2(hx - 2.0, -hy), Vector2(hx - 2.0, -hy + 3.0), Vector2(-hx + 2.0, -hy + 3.0),
-	])
-	add_child(trim)
+		var trim: Polygon2D = Polygon2D.new()
+		trim.color = Color("#7a6850")
+		trim.polygon = PackedVector2Array([
+			Vector2(-hx + 2.0, -hy), Vector2(hx - 2.0, -hy), Vector2(hx - 2.0, -hy + 3.0), Vector2(-hx + 2.0, -hy + 3.0),
+		])
+		add_child(trim)
 
 	_bottom_pos = position
 	var room: Room = get_parent() as Room

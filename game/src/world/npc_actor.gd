@@ -8,6 +8,9 @@ extends Node2D
 var _player_near: bool = false
 var _prompt: Label
 var _body: Polygon2D
+## HD portrait (D-092): faces the player, breathes slowly. Art is drawn facing right.
+var _hd: Node2D = null
+var _breath: float = 0.0
 
 
 func _ready() -> void:
@@ -16,7 +19,13 @@ func _ready() -> void:
 	_build_area()
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	if _hd != null:
+		_breath += delta * 1.8
+		var p: Node2D = get_tree().get_first_node_in_group(&"player") as Node2D
+		if p != null and absf(p.global_position.x - global_position.x) > 4.0:
+			_hd.scale.x = -1.0 if p.global_position.x < global_position.x else 1.0
+		_hd.scale.y = 1.0 + sin(_breath) * 0.012
 	if _prompt != null:
 		_prompt.text = UiText.t("UI_TALK")
 	if not _player_near or get_tree().paused or not InputManager.snapshot.interact_pressed:
@@ -66,27 +75,32 @@ func has_shop() -> bool:
 
 
 func _build_visual() -> void:
-	_body = Polygon2D.new()
-	_body.color = _color_for_npc(npc_id)
 	var half_w: float = 7.0 if npc_id != "npc_grout" else 8.0
 	var height: float = 26.0 if npc_id != "npc_grout" else 18.0
-	_body.polygon = PackedVector2Array([
-		Vector2(-half_w, 0.0),
-		Vector2(-half_w + 1.0, -height),
-		Vector2(half_w - 1.0, -height),
-		Vector2(half_w, 0.0),
-	])
-	add_child(_body)
+	_hd = PropArt.make_holder(npc_id)
+	if _hd != null:
+		height = PropArt.size_units(npc_id).y
+		add_child(_hd)
+	else:
+		_body = Polygon2D.new()
+		_body.color = _color_for_npc(npc_id)
+		_body.polygon = PackedVector2Array([
+			Vector2(-half_w, 0.0),
+			Vector2(-half_w + 1.0, -height),
+			Vector2(half_w - 1.0, -height),
+			Vector2(half_w, 0.0),
+		])
+		add_child(_body)
 
-	var eye_glow: Polygon2D = Polygon2D.new()
-	eye_glow.color = Color("#ffc857")
-	eye_glow.polygon = PackedVector2Array([
-		Vector2(-2.0, -height + 5.0),
-		Vector2(2.0, -height + 5.0),
-		Vector2(2.0, -height + 8.0),
-		Vector2(-2.0, -height + 8.0),
-	])
-	add_child(eye_glow)
+		var eye_glow: Polygon2D = Polygon2D.new()
+		eye_glow.color = Color("#ffc857")
+		eye_glow.polygon = PackedVector2Array([
+			Vector2(-2.0, -height + 5.0),
+			Vector2(2.0, -height + 5.0),
+			Vector2(2.0, -height + 8.0),
+			Vector2(-2.0, -height + 8.0),
+		])
+		add_child(eye_glow)
 
 	_prompt = Label.new()
 	_prompt.visible = false

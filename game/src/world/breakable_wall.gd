@@ -12,6 +12,9 @@ var _health: Health
 var _hint_timer: float = 0.0
 var _draft_phase: float = 0.0
 var _broken: bool = false
+## HD wall (D-092): a 16x16 slice (upper/lower half by row) of the intact art, swapped for the cracked art at half HP.
+var _hd_sprite: Sprite2D = null
+var _hd_half: int = 0
 
 
 func _process(delta: float) -> void:
@@ -48,20 +51,23 @@ func _ready() -> void:
 	col.shape = rect
 	add_child(col)
 
-	var visual: ColorRect = ColorRect.new()
-	visual.position = -size * 0.5
-	visual.size = size
-	visual.color = Color("#6b5a4a") # cracked warm stone/wax mortar
-	visual.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(visual)
+	_hd_half = posmod(int(roundf(position.y / 16.0)), 2)
+	_set_hd_art("wall_intact")
+	if _hd_sprite == null:
+		var visual: ColorRect = ColorRect.new()
+		visual.position = -size * 0.5
+		visual.size = size
+		visual.color = Color("#6b5a4a") # cracked warm stone/wax mortar
+		visual.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(visual)
 
-	var crack: Polygon2D = Polygon2D.new()
-	crack.color = Color("#1a1726")
-	crack.polygon = PackedVector2Array([
-		Vector2(-3, -6), Vector2(1, -1), Vector2(-2, 3), Vector2(2, 6),
-		Vector2(0, 6), Vector2(-4, 3), Vector2(-1, -1), Vector2(-5, -6),
-	])
-	add_child(crack)
+		var crack: Polygon2D = Polygon2D.new()
+		crack.color = Color("#1a1726")
+		crack.polygon = PackedVector2Array([
+			Vector2(-3, -6), Vector2(1, -1), Vector2(-2, 3), Vector2(2, 6),
+			Vector2(0, 6), Vector2(-4, 3), Vector2(-1, -1), Vector2(-5, -6),
+		])
+		add_child(crack)
 
 	_health = Health.new()
 	_health.max_hp = hp
@@ -86,6 +92,23 @@ func _ready() -> void:
 func _on_hit(info: DamageInfo, _hb: Hitbox) -> void:
 	if info.kind == DamageInfo.Kind.SLASH or info.kind == DamageInfo.Kind.SPELL:
 		_health.apply_damage(info)
+		if _hd_sprite != null and _health.current_hp > 0 and _health.current_hp * 2 <= hp:
+			_set_hd_art("wall_cracked")
+
+
+func _set_hd_art(prop: String) -> void:
+	var tex: Texture2D = PropArt.texture(prop)
+	if tex == null:
+		return
+	if _hd_sprite == null:
+		_hd_sprite = Sprite2D.new()
+		_hd_sprite.name = "HdWall"
+		_hd_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		_hd_sprite.scale = Vector2.ONE / 3.0
+		_hd_sprite.region_enabled = true
+		add_child(_hd_sprite)
+	_hd_sprite.texture = tex
+	_hd_sprite.region_rect = Rect2(0.0, _hd_half * 48.0, 48.0, 48.0)
 
 
 func _on_broken() -> void:

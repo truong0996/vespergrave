@@ -23,19 +23,24 @@ func _ready() -> void:
 
 
 func _build_visual() -> void:
-	var puddle: Polygon2D = Polygon2D.new()
-	puddle.color = Color("#d4c3a3", 0.9)
-	puddle.polygon = PackedVector2Array([
-		Vector2(-8, 10), Vector2(8, 10), Vector2(5, 4), Vector2(-5, 4),
-	])
-	add_child(puddle)
+	var hd: Sprite2D = PropArt.make_sprite("remnant") # HD wax puddle with coins and a ghostly wisp (D-092)
+	if hd != null:
+		hd.position.y += 10.0 # bottom edge on the floor
+		add_child(hd)
+	else:
+		var puddle: Polygon2D = Polygon2D.new()
+		puddle.color = Color("#d4c3a3", 0.9)
+		puddle.polygon = PackedVector2Array([
+			Vector2(-8, 10), Vector2(8, 10), Vector2(5, 4), Vector2(-5, 4),
+		])
+		add_child(puddle)
 
-	var wisp: Polygon2D = Polygon2D.new()
-	wisp.color = Color("#ffc857")
-	wisp.polygon = PackedVector2Array([
-		Vector2(0, -10), Vector2(4, -2), Vector2(2, 4), Vector2(-2, 4), Vector2(-4, -2),
-	])
-	add_child(wisp)
+		var wisp: Polygon2D = Polygon2D.new()
+		wisp.color = Color("#ffc857")
+		wisp.polygon = PackedVector2Array([
+			Vector2(0, -10), Vector2(4, -2), Vector2(2, 4), Vector2(-2, 4), Vector2(-4, -2),
+		])
+		add_child(wisp)
 
 	var label: Label = Label.new()
 	label.position = Vector2(-14.0, -24.0)

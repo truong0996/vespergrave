@@ -8,7 +8,7 @@ extends Area2D
 @export var required_flag: String = ""
 
 var _collected: bool = false
-var _visual: Polygon2D = null
+var _visual: Node2D = null
 var _pulse_time: float = 0.0
 
 
@@ -25,11 +25,14 @@ func _ready() -> void:
 	shape_node.shape = rect
 	add_child(shape_node)
 
-	_visual = Polygon2D.new()
-	_visual.color = _color_for_pickup(pickup_id)
-	_visual.polygon = PackedVector2Array([
-		Vector2(0.0, -8.0), Vector2(7.0, 0.0), Vector2(0.0, 8.0), Vector2(-7.0, 0.0),
-	])
+	_visual = PropArt.make_holder(prop_for(pickup_id)) # HD item icon (D-092), else the diamond below
+	if _visual == null:
+		var diamond: Polygon2D = Polygon2D.new()
+		diamond.color = _color_for_pickup(pickup_id)
+		diamond.polygon = PackedVector2Array([
+			Vector2(0.0, -8.0), Vector2(7.0, 0.0), Vector2(0.0, 8.0), Vector2(-7.0, 0.0),
+		])
+		_visual = diamond
 	add_child(_visual)
 
 	body_entered.connect(_on_body_entered)
@@ -113,6 +116,26 @@ static func _apply_reward(id: String) -> Array[String]:
 
 static func _banner(prefix: String) -> Array[String]:
 	return [UiText.t(prefix + "_TITLE"), UiText.t(prefix + "_SUB")]
+
+
+## HD prop icon for a pickup id ("" = no art yet: pricket, sigils).
+static func prop_for(id: String) -> String:
+	match id:
+		"dash":
+			return "item_flicker"
+		"ignite":
+			return "item_ignite"
+		"wall_cling":
+			return "item_hot_wax"
+		"spell_shot":
+			return "item_ember"
+	if id.begins_with("bell_shard"):
+		return "item_bell_shard"
+	if id.begins_with("wax_shard"):
+		return "item_wax_shard"
+	if id.begins_with("beeswax_ring"):
+		return "item_ring"
+	return ""
 
 
 static func _color_for_pickup(id: String) -> Color:
