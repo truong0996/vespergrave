@@ -33,7 +33,23 @@ const LAYERS: Dictionary[String, Vector2] = {
 	"near": Vector2(0.60, 0.20),
 }
 
+## HD tiles (D-085): 48 px cells (3 px/unit) on layers scaled 1/3, atlases from `tools/art/hd_tiles.py`.
+## Fill/lip/side/one-way/spikes are periodic (mirrored once) so the cell is `position mod N` and never shows a seam.
+const HD_DIR: String = "res://assets/hd/tiles/"
+const HD_CELL: int = 48
+const HD_SCALE: float = 1.0 / 3.0
+const HD_SRC_FILL: int = 0
+const HD_SRC_LIP: int = 1
+const HD_SRC_SIDE: int = 2
+const HD_SRC_ONEWAY: int = 3
+const HD_SRC_SPIKES: int = 4
+const HD_SRC_WATER: int = 5
+const HD_SRC_EDGE: int = 6
+const HD_EDGE_LAYERS: PackedStringArray = ["RegionVisualSideL", "RegionVisualSideR", "RegionVisualLip", "RegionVisualEdge"]
+
 static var _tilesets: Dictionary[String, TileSet] = {}
+static var _hd_tilesets: Dictionary[String, TileSet] = {}
+static var _hd_meta: Dictionary = {}
 
 
 static func region_of(room: Room) -> String:
@@ -128,6 +144,9 @@ static func _upgrade_tiles(room: Room, region: String) -> void:
 			kinds[cell] = tilemap.get_cell_atlas_coords(cell).x
 	if kinds.is_empty():
 		return
+	if ArtMode.hd() and get_hd_tileset(region) != null:
+		_build_hd_tiles(room, tilemap, kinds, region)
+		return
 
 	# Keep Generated/Tiles intact (GrayboxTileSet coords + physics collision) but stop drawing it
 	# (hidden CanvasItems keep their physics), and render the region tileset on a visual-only layer.
@@ -202,7 +221,16 @@ static func _horizontal_variant(kinds: Dictionary[Vector2i, int], cell: Vector2i
 	return Vector2i(1, 0)
 
 
+## Tileset the room really draws with: the HD one when HD art is on and built for `region`, else the pixel one.
 static func get_tileset(region: String) -> TileSet:
+	if ArtMode.hd():
+		var hd_ts: TileSet = get_hd_tileset(region)
+		if hd_ts != null:
+			return hd_ts
+	return get_pixel_tileset(region)
+
+
+static func get_pixel_tileset(region: String) -> TileSet:
 	if _tilesets.has(region):
 		return _tilesets[region]
 	if not REGIONS.has(region):
@@ -235,3 +263,119 @@ static func _add_atlas_source(ts: TileSet, source_id: int, tex: Texture2D, cols:
 	for r: int in rows:
 		for c: int in cols:
 			atlas.create_tile(Vector2i(c, r))
+
+
+## `tiles.json` written by hd_tiles.py: per region the cell counts and `lip_up` (px the lip sticks above its cell).
+static func hd_meta(region: String) -> Dictionary:
+	if _hd_meta.is_empty():
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(HD_DIR + "tiles.json"))
+		if parsed is Dictionary:
+			_hd_meta = parsed as Dictionary
+	return _hd_meta.get(region, {}) as Dictionary
+
+
+static func get_hd_tileset(region: String) -> TileSet:
+	if _hd_tilesets.has(region):
+		return _hd_tilesets[region]
+	var meta: Dictionary = hd_meta(region)
+	if meta.is_empty():
+		return null
+	var tex: Dictionary[String, Texture2D] = {}
+	for part: String in ["fill", "lip", "side", "oneway", "spikes", "water", "edge"]:
+		var t: Texture2D = GoldenTex.load_texture("%s%s_%s.png" % [HD_DIR, region, part])
+		if t == null:
+			return null
+		tex[part] = t
+	var ts: TileSet = TileSet.new()
+	ts.tile_size = Vector2i(HD_CELL, HD_CELL)
+	var lip_up: int = int(meta.get("lip_up", 0))
+	_add_hd_source(ts, HD_SRC_FILL, tex["fill"], int(meta["fill"]), int(meta["fill"]), 0)
+	_add_hd_source(ts, HD_SRC_LIP, tex["lip"], int(meta["lip"]), 1, lip_up)
+	_add_hd_source(ts, HD_SRC_SIDE, tex["side"], 1, int(meta["side"]), 0)
+	_add_hd_source(ts, HD_SRC_ONEWAY, tex["oneway"], int(meta["strip"]), 1, 0)
+	_add_hd_source(ts, HD_SRC_SPIKES, tex["spikes"], int(meta["strip"]), 1, 0)
+	_add_hd_source(ts, HD_SRC_WATER, tex["water"], 3, 1, 0)
+	_add_hd_source(ts, HD_SRC_EDGE, tex["edge"], 1, 1, 0)
+	_hd_tilesets[region] = ts
+	return ts
+
+
+## `origin_up`: Godot draws a tile at centre - size/2 - texture_origin, so a positive y lifts the art (grass above the lip).
+static func _add_hd_source(ts: TileSet, source_id: int, tex: Texture2D, cols: int, rows: int, origin_up: int) -> void:
+	var atlas: TileSetAtlasSource = TileSetAtlasSource.new()
+	atlas.texture = tex
+	atlas.texture_region_size = Vector2i(HD_CELL, HD_CELL)
+	ts.add_source(atlas, source_id)
+	for r: int in rows:
+		for c: int in cols:
+			var coords: Vector2i = Vector2i(c, r)
+			atlas.create_tile(coords)
+			if origin_up != 0:
+				atlas.get_tile_data(coords, 0).texture_origin = Vector2i(0, origin_up)
+
+
+static func _hd_layer(name: String, ts: TileSet, origin: Vector2) -> TileMapLayer:
+	var layer: TileMapLayer = TileMapLayer.new()
+	layer.name = name
+	layer.collision_enabled = false
+	layer.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	layer.tile_set = ts
+	layer.scale = Vector2(HD_SCALE, HD_SCALE)
+	layer.position = origin
+	return layer
+
+
+## Visual-only HD tiles. The base layer (`TILES_NODE`) holds exactly one tile per graybox cell; edge decoration
+## (lip, wall faces, ceiling line) lives on four thin overlay layers so a pillar can have both faces.
+static func _build_hd_tiles(room: Room, tilemap: TileMapLayer, kinds: Dictionary[Vector2i, int], region: String) -> void:
+	var ts: TileSet = get_hd_tileset(region)
+	var meta: Dictionary = hd_meta(region)
+	var n_fill: int = int(meta["fill"])
+	var n_lip: int = int(meta["lip"])
+	var n_side: int = int(meta["side"])
+	var n_strip: int = int(meta["strip"])
+	tilemap.visible = false
+
+	var base: TileMapLayer = _hd_layer(TILES_NODE, ts, tilemap.position)
+	var edge_layers: Dictionary[String, TileMapLayer] = {}
+	for layer_name: String in HD_EDGE_LAYERS:
+		edge_layers[layer_name] = _hd_layer(layer_name, ts, tilemap.position)
+
+	for cell: Vector2i in kinds.keys():
+		var kind: int = kinds[cell]
+		var mx: int = posmod(cell.x, n_fill)
+		var my: int = posmod(cell.y, n_fill)
+		match kind:
+			GrayboxTileSet.SOLID:
+				base.set_cell(cell, HD_SRC_FILL, Vector2i(mx, my))
+				if kinds.get(cell + Vector2i(0, -1), -1) != GrayboxTileSet.SOLID:
+					edge_layers["RegionVisualLip"].set_cell(cell, HD_SRC_LIP, Vector2i(posmod(cell.x, n_lip), 0))
+				if kinds.get(cell + Vector2i(-1, 0), -1) != GrayboxTileSet.SOLID:
+					edge_layers["RegionVisualSideL"].set_cell(cell, HD_SRC_SIDE, Vector2i(0, posmod(cell.y, n_side)))
+				if kinds.get(cell + Vector2i(1, 0), -1) != GrayboxTileSet.SOLID:
+					edge_layers["RegionVisualSideR"].set_cell(cell, HD_SRC_SIDE, Vector2i(0, posmod(cell.y, n_side)), TileSetAtlasSource.TRANSFORM_FLIP_H)
+				if kinds.get(cell + Vector2i(0, 1), -1) != GrayboxTileSet.SOLID:
+					edge_layers["RegionVisualEdge"].set_cell(cell, HD_SRC_EDGE, Vector2i.ZERO)
+			GrayboxTileSet.ONE_WAY, GrayboxTileSet.COVER:
+				base.set_cell(cell, HD_SRC_ONEWAY, Vector2i(posmod(cell.x, n_strip), 0))
+			GrayboxTileSet.SPIKE:
+				base.set_cell(cell, HD_SRC_SPIKES, Vector2i(posmod(cell.x, n_strip), 0))
+			GrayboxTileSet.WATER_DEEP:
+				var up_kind: int = kinds.get(cell + Vector2i(0, -1), -1)
+				var is_surface: bool = up_kind != GrayboxTileSet.WATER_DEEP and up_kind != GrayboxTileSet.WATER_SHALLOW
+				base.set_cell(cell, HD_SRC_WATER, Vector2i(1 if is_surface else 0, 0))
+			GrayboxTileSet.WATER_SHALLOW:
+				base.set_cell(cell, HD_SRC_WATER, Vector2i(2, 0))
+
+	# Draw in the graybox layer's slot: behind entities/pickups spawned later under Generated.
+	var generated: Node = tilemap.get_parent()
+	var slot: int = generated.get_index() if generated != null and generated.get_parent() == room else -1
+	var order: Array[TileMapLayer] = [base]
+	for layer_name: String in HD_EDGE_LAYERS:
+		order.append(edge_layers[layer_name])
+	for layer: TileMapLayer in order:
+		room.add_child(layer)
+	if slot >= 0:
+		for i: int in order.size():
+			room.move_child(order[i], slot + i)
+

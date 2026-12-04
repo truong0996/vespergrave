@@ -79,6 +79,7 @@ animation strips, backgrounds and UI; the importer keys the #00FF00 background, 
 ```
 python3 game/tools/art/hd_import.py            # everything (~1 min)
 python3 game/tools/art/hd_import.py taper ui   # only these sets
+python3 game/tools/art/hd_tiles.py             # HD tile atlases (R0/R1) -> assets/hd/tiles + review mocks
 godot --headless --path game --import          # then re-import
 ```
 

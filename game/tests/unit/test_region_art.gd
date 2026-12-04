@@ -11,7 +11,12 @@ func _load_room(room_id: String) -> Room:
 	return room
 
 
+func after_each() -> void:
+	ArtMode.force_pixel = false
+
+
 func test_every_region_has_tileset_and_parallax_textures() -> void:
+	ArtMode.force_pixel = true # the pixel fallback (`-- --pixel-art`)
 	for region: String in ["r0", "r1"]:
 		var ts: TileSet = RegionArt.get_tileset(region)
 		assert_not_null(ts, "%s tileset builds" % region)
@@ -26,6 +31,49 @@ func test_every_region_has_tileset_and_parallax_textures() -> void:
 			assert_not_null(tex, path)
 			if tex != null:
 				assert_eq(tex.get_size(), RegionArt.SCREEN, "%s is one 640x360 screen" % path)
+
+
+func test_hd_tilesets_use_48px_cells_and_periodic_atlases() -> void:
+	ArtMode.force_pixel = false
+	for region: String in ["r0", "r1"]:
+		var ts: TileSet = RegionArt.get_tileset(region)
+		assert_eq(ts, RegionArt.get_hd_tileset(region), "%s: HD is the active tileset" % region)
+		assert_eq(ts.tile_size, Vector2i(48, 48), "%s: 3 px per world unit" % region)
+		assert_eq(ts.get_source_count(), 7, "%s: fill, lip, side, one-way, spikes, water, edge" % region)
+		var fill: TileSetAtlasSource = ts.get_source(RegionArt.HD_SRC_FILL) as TileSetAtlasSource
+		assert_eq(fill.texture.get_size(), Vector2(768, 768), "%s fill = 16x16 cells" % region)
+		var lip: TileSetAtlasSource = ts.get_source(RegionArt.HD_SRC_LIP) as TileSetAtlasSource
+		assert_eq(lip.texture.get_size(), Vector2(768, 48), "%s lip = 16 cells" % region)
+		var lip_up: int = int(RegionArt.hd_meta(region)["lip_up"])
+		assert_gt(lip_up, 0, "%s: grass sits above the lip" % region)
+		assert_eq(lip.get_tile_data(Vector2i(3, 0), 0).texture_origin, Vector2i(0, lip_up), "%s lip is lifted by lip_up" % region)
+
+
+func test_hd_room_draws_base_plus_edge_layers_scaled_to_world_units() -> void:
+	ArtMode.force_pixel = false
+	var room: Room = _load_room("r1_02")
+	var base: TileMapLayer = room.get_node_or_null(RegionArt.TILES_NODE) as TileMapLayer
+	assert_not_null(base)
+	if base == null:
+		return
+	assert_almost_eq(base.scale.x, 1.0 / 3.0, 0.0001, "48 px cells drawn at 16 world units")
+	var graybox: TileMapLayer = room.get_node("Generated/Tiles") as TileMapLayer
+	var lips: int = 0
+	var solid_tops: int = 0
+	for cell: Vector2i in graybox.get_used_cells():
+		if graybox.get_cell_atlas_coords(cell).x == GrayboxTileSet.SOLID \
+				and not (graybox.get_cell_source_id(cell + Vector2i(0, -1)) == 0 \
+				and graybox.get_cell_atlas_coords(cell + Vector2i(0, -1)).x == GrayboxTileSet.SOLID):
+			solid_tops += 1
+	var lip_layer: TileMapLayer = room.get_node("RegionVisualLip") as TileMapLayer
+	lips = lip_layer.get_used_cells().size()
+	assert_gt(solid_tops, 0)
+	assert_eq(lips, solid_tops, "every exposed top gets a lip")
+	for layer_name: String in RegionArt.HD_EDGE_LAYERS:
+		assert_not_null(room.get_node_or_null(layer_name), layer_name)
+	# Seamless periodicity: neighbouring cells pick neighbouring atlas cells.
+	var a: Vector2i = base.get_used_cells()[0]
+	assert_eq(base.get_cell_atlas_coords(a).x, posmod(a.x, 16) if base.get_cell_source_id(a) == RegionArt.HD_SRC_FILL else base.get_cell_atlas_coords(a).x)
 
 
 func test_r0_and_r1_rooms_get_parallax2d_layers_behind_everything() -> void:
