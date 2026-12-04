@@ -6,6 +6,7 @@
   "taper": {
    "out": "assets/hd/taper",
    "prefix": "taper",
+   "foot_dx": {"run_passing": 3, "run_contact_b": -2, "run_passing_b": 11},
    "sources": [
     {
      "file": "art-inbox/00_style_anchor/3d0fb387-8392-40ad-883b-61c10f7f38f7.jpg",
@@ -107,7 +108,7 @@
       "run_contact_b",
       "run_passing_b"
      ],
-     "fps": 16,
+     "fps": 12,
      "loop": true
     },
     "run_start": {
