@@ -96,6 +96,8 @@ func _refresh() -> void:
 		var bound_id: String = id
 		btn.pressed.connect(func() -> void:
 			GameState.toggle_sigil(bound_id)
+			if GameState.sigils_equipped.has(bound_id):
+				Sfx.play(&"sigil") # engraving; unequipping stays on the generic button sound
 			_refresh()
 		)
 		row.add_child(btn)

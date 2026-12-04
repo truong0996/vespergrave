@@ -196,6 +196,7 @@ func enter(room_id: String, door_id: String) -> void:
 		return
 	Hitstop.clear()
 	transitioning = true
+	Sfx.play(&"door")
 	var epoch: int = _epoch
 	var prev_room_id: String = current_room.room_id if current_room != null else ""
 	var prev_is_boss: bool = current_room != null and current_room.has_tag("boss")

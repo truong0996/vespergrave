@@ -112,3 +112,20 @@ func test_ambient_rain_fades_in_loops_and_fades_out() -> void:
 	for i: int in 20:
 		Sfx._process(0.25)
 	assert_false(Sfx._ambients.has(&"rain_loop"), "removed once silent")
+
+
+func test_room_transition_plays_the_door_sound() -> void:
+	var world: Node2D = Node2D.new()
+	add_child_autofree(world)
+	var player: Player = (load("res://src/player/player.tscn") as PackedScene).instantiate() as Player
+	var camera: CameraRig = CameraRig.new()
+	world.add_child(player)
+	world.add_child(camera)
+	RoomManager.setup(world, player, camera)
+	assert_true(RoomManager.start("r0_01"))
+	Sfx.last_played = &""
+	Sfx._last_ms.clear()
+	RoomManager.enter("r0_02", "L")
+	assert_eq(Sfx.last_played, &"door")
+	await get_tree().create_timer(1.0).timeout
+	RoomManager.teardown()
