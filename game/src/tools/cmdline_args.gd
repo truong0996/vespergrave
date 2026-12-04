@@ -3,7 +3,7 @@ extends RefCounted
 ## Parses user args (everything after `--` on the command line) into a Dictionary.
 ## `--key=value` -> {"key": "value"}; `--flag` -> {"flag": "true"}; dashes in keys become underscores
 ## (`--quit-after=180` -> "quit_after"). Values stay Strings; callers convert.
-## Known keys (08 §7): room, door, grant, god, input_script, screenshot, quit_after.
+## Known keys (08 §7): room, door, grant, god, input_script, screenshot, quit_after, wax, flame.
 
 
 static func parse(args: PackedStringArray) -> Dictionary:

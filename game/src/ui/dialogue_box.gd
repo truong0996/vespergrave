@@ -127,6 +127,7 @@ func _build_ui() -> void:
 
 	_panel = PanelContainer.new()
 	margin.add_child(_panel)
+	UiPanelDecor.attach(_panel)
 
 	var vbox: VBoxContainer = VBoxContainer.new()
 	vbox.add_theme_constant_override(&"separation", 4)

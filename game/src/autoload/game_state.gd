@@ -44,6 +44,19 @@ func _ready() -> void:
 		apply_grant_arg(DebugTools.grant)
 
 
+## `--wax=N` / `--flame=N` (08 §7): start with a given Wax / Flame, for UI screenshots and tests.
+## Called by Main after the room has started (room setup resets the combat state).
+func apply_debug_start_args() -> void:
+	if not OS.is_debug_build():
+		return
+	var wax_arg: int = CmdlineArgs.get_int(DebugTools.args, "wax", -1)
+	if wax_arg >= 0:
+		set_wax(wax_arg)
+	var flame_arg: int = CmdlineArgs.get_int(DebugTools.args, "flame", -1)
+	if flame_arg >= 0:
+		set_flame(flame_arg)
+
+
 func _process(delta: float) -> void:
 	if track_play_time and not get_tree().paused:
 		play_time_sec += delta

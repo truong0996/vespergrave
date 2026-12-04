@@ -84,6 +84,7 @@ func _build_ui() -> void:
 
 	_panel = PanelContainer.new()
 	center.add_child(_panel)
+	UiPanelDecor.attach(_panel)
 
 	var vbox: VBoxContainer = VBoxContainer.new()
 	vbox.custom_minimum_size = Vector2(180.0, 0.0)

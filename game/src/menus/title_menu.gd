@@ -4,6 +4,9 @@ extends CanvasLayer
 
 signal start_requested(slot: int, is_new: bool)
 
+const BG_PATH: String = "res://assets/hd/ui/title_bg.png"
+const TITLE_FONT_PATH: String = "res://assets/fonts/LiberationSerif-Bold.ttf"
+
 var _panel: VBoxContainer
 var _continue_btn: Button
 var _new_btn: Button
@@ -128,20 +131,43 @@ func _build_ui() -> void:
 	bg.color = Color("#0d0b14")
 	add_child(bg)
 
-	var center: CenterContainer = CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(center)
+	if ResourceLoader.exists(BG_PATH):
+		var art: TextureRect = TextureRect.new()
+		art.texture = load(BG_PATH) as Texture2D
+		art.set_anchors_preset(Control.PRESET_FULL_RECT)
+		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(art)
+
+	# Menu sits on the left, where the art is dark and empty (the lychgate + candle stay visible on the right).
+	var margin: MarginContainer = MarginContainer.new()
+	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
+	margin.add_theme_constant_override(&"margin_left", 36)
+	margin.add_theme_constant_override(&"margin_right", 36)
+	add_child(margin)
+
+	var panel_box: PanelContainer = PanelContainer.new()
+	panel_box.self_modulate = Color(1.0, 1.0, 1.0, 0.92)
+	panel_box.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	panel_box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	margin.add_child(panel_box)
+	UiPanelDecor.attach(panel_box)
 
 	_panel = VBoxContainer.new()
-	_panel.custom_minimum_size = Vector2(360.0, 0.0)
+	_panel.custom_minimum_size = Vector2(280.0, 0.0)
 	_panel.add_theme_constant_override(&"separation", 6)
-	center.add_child(_panel)
+	panel_box.add_child(_panel)
 
 	var title: Label = Label.new()
 	title.text = "VESPERGRAVE"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override(&"font_size", 18)
+	title.add_theme_font_size_override(&"font_size", 24)
 	title.add_theme_color_override(&"font_color", Color("#f2ead6"))
+	title.add_theme_color_override(&"font_outline_color", Color("#0d0b14"))
+	title.add_theme_constant_override(&"outline_size", 3)
+	if ResourceLoader.exists(TITLE_FONT_PATH):
+		title.add_theme_font_override(&"font", load(TITLE_FONT_PATH) as Font)
 	_panel.add_child(title)
 
 	_continue_btn = Button.new()

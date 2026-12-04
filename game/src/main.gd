@@ -58,6 +58,8 @@ func _start_world(room_id: String, door_id: String, use_respawn: bool) -> void:
 	elif not RoomManager.start(room_id, door_id):
 		push_error("Main: cannot start in room '%s'" % room_id)
 		RoomManager.start(default_room)
+	if DebugTools.start_room != "":
+		GameState.apply_debug_start_args()
 	_hud.refresh()
 	GameState.track_play_time = true
 
