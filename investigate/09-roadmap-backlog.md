@@ -125,7 +125,7 @@
 - Hitbox boss nhỏ hơn sprite (sprite ~42–47 px, thân 40–44 px) — duyệt ở G3, nếu cần chỉnh `body_size` trong `.tres` (D-063)
 - Gravewarden arena 3 tầng (06 §5.2); arena Sentinel 1 màn hình + bệ (06 §4)
 - Mega-room nhiều khoảng trống (vd `r1_04` 34/51 hàng trống) — rút gọn / thêm nội dung
-- Telegraph đòn quái (Censer...) chỉ nháy 6 frame cuối — kéo dài theo 03 §4
+- Telegraph đòn quái: **đã đối chiếu 03 (2026-12-04) — đúng spec**, không phải lỗi: lóe ấm 6 frame = 0.10 s trước hitbox (03 §3.2), thời gian telegraph phần lớn 0.4–0.6 s (≥ 0.4 s theo 03 §3.5). Chỉ `boss_snuffer_1` = 0.35 s (< 0.4) và `gloam_crow_summon` = 0.25 s (đòn nhanh ⇒ chỉ được gây 1 damage) — chỉnh hay không là quyết định độ khó, để G2 (chơi thử) quyết
 - Map R0 chỉ bán ở R1 — thêm người bán map R0 hoặc cho sẵn
 - Taper: `grapple_throw/_pull/swing`, `swim`, `comet_charge/comet` (07 §2) — vẽ khi làm ability tương ứng (D-068)
 - [x] Ngọn lửa Taper biểu cảm (11 §8): cỡ theo Flame, nghiêng theo vận tốc, bùng khi parry, run khi bị đánh — xong 2026-12-04 (chưa xem burst/tremble bằng ảnh)
