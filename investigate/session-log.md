@@ -434,3 +434,9 @@
 **Đã xong trong phiên:** import art đợt 2–4 (Snuffer parry, Taper sheet 2/3 + chạy 8 frame, tileset HD R0/R1, 33 prop + NPC + đạn + Pricket/Sigil), nối vào game; sửa FxRibbon, nâng sáng quái tối, toàn màn hình (F11, lưu setting); Soul heal + dồn phím về A S D F / Z X C V (D-096/097).
 **Việc tiếp theo (cần user chơi thử trước):** duyệt G3 art HD (tile, prop, NPC, run cycle); chỉnh nhịp Soul (+9/hit, 2 s giữ S); rồi cân bằng/nội dung: rút gọn `r1_04`, arena Gravewarden 3 tầng, người bán map R0, icon Sigil trong menu.
 **Blocker:** không. Không còn mục art nào chờ gen.
+
+## Phiên — 2026-12-04 (Claude Code `claude-sonnet-5-5` — README gốc)
+**Bối cảnh:** GitHub không hiển thị README vì repo chỉ có README trong `investigate/` và `game/`, không có file ở thư mục gốc.
+**Đã làm:** thêm `README.md` ở gốc (giới thiệu, trạng thái, cách chạy/test, cấu trúc repo, trỏ tới docs). Không đổi code hay quyết định.
+**Việc tiếp theo:** user chạy `! git -C /home/haise/Documents/code/vespergrave push` để README lên GitHub (G5).
+**Blocker:** không.
