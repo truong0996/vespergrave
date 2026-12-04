@@ -35,6 +35,61 @@
      ],
      "ref_pose": "run_passing",
      "ref_height": 84
+    },
+    {
+     "file": "art-inbox/01_taper/taper_sheet2_v1.jpg",
+     "layout": [
+      5,
+      2
+     ],
+     "poses": [
+      "run_contact_b",
+      "run_passing_b",
+      "wall_slide",
+      "glide",
+      "",
+      "slash_up",
+      "slash_down",
+      "death_a",
+      "death_b",
+      "rest"
+     ],
+     "scale_as": "run_passing"
+    },
+    {
+     "file": "art-inbox/01_taper/taper_sheet2_v1.jpg",
+     "crop": [
+      1128,
+      20,
+      1376,
+      360
+     ],
+     "patches": [
+      {
+       "type": "pad",
+       "right": 60
+      },
+      {
+       "type": "paste",
+       "file": "art-inbox/01_taper/taper_cast_v2.jpg",
+       "rect": [
+        850,
+        420,
+        1010,
+        535
+       ],
+       "scale": 0.33,
+       "at": [
+        222,
+        158
+       ],
+       "feather": 3
+      }
+     ],
+     "poses": [
+      "cast"
+     ],
+     "scale_as": "run_passing"
     }
    ],
    "anims": {
@@ -48,9 +103,11 @@
     "run": {
      "poses": [
       "run_contact",
-      "run_passing"
+      "run_passing",
+      "run_contact_b",
+      "run_passing_b"
      ],
-     "fps": 8,
+     "fps": 16,
      "loop": true
     },
     "run_start": {
@@ -112,14 +169,14 @@
     },
     "wall_slide": {
      "poses": [
-      "fall"
+      "wall_slide"
      ],
      "fps": 12,
      "loop": true
     },
     "glide": {
      "poses": [
-      "fall"
+      "glide"
      ],
      "fps": 12,
      "loop": true
@@ -156,8 +213,8 @@
     "attack_up": {
      "poses": [
       "slash_windup",
-      "jump_up",
-      "jump_up",
+      "slash_up",
+      "slash_up",
       "idle"
      ],
      "fps": 22,
@@ -165,10 +222,10 @@
     },
     "attack_down": {
      "poses": [
-      "jump_up",
       "fall",
-      "fall",
-      "land"
+      "slash_down",
+      "slash_down",
+      "slash_down"
      ],
      "fps": 22,
      "loop": false
@@ -176,9 +233,9 @@
     "cast": {
      "poses": [
       "slash_windup",
-      "slash_windup",
-      "slash_active",
-      "slash_active",
+      "cast",
+      "cast",
+      "cast",
       "idle"
      ],
      "fps": 20,
@@ -205,20 +262,20 @@
     "death": {
      "poses": [
       "hurt",
-      "hurt",
-      "hurt",
-      "hurt",
-      "land",
-      "land",
-      "land",
-      "land",
-      "land",
-      "land"
+      "death_a",
+      "death_a",
+      "death_a",
+      "death_a",
+      "death_b",
+      "death_b",
+      "death_b",
+      "death_b",
+      "death_b"
      ],
      "fps": 12,
      "loop": false,
      "no_flame": [
-      "land"
+      "death_b"
      ]
     },
     "item_get": {
@@ -249,17 +306,17 @@
     },
     "rest": {
      "poses": [
-      "land",
-      "land",
-      "land",
-      "land"
+      "rest",
+      "rest",
+      "rest",
+      "rest"
      ],
      "fps": 12,
      "loop": false
     },
     "rest_loop": {
      "poses": [
-      "land"
+      "rest"
      ],
      "fps": 4,
      "loop": true
@@ -767,6 +824,13 @@
       "attack"
      ],
      "scale_as": "idle"
+    },
+    {
+     "file": "art-inbox/03_bosses/snuffer_parry_v1.jpg",
+     "poses": [
+      "parry"
+     ],
+     "scale_as": "idle"
     }
    ],
    "anims": {
@@ -786,7 +850,7 @@
     },
     "parry_stance": {
      "poses": [
-      "telegraph"
+      "parry"
      ],
      "fps": 8,
      "loop": true
@@ -1111,6 +1175,122 @@
    "hud_corner": {
     "file": "art-inbox/04_ui_vfx/ui_corner_ornament_v1.jpg",
     "width_units": 26
+   }
+  }
+ },
+ "tiles": {
+  "out": "assets/hd/tiles",
+  "r1": {
+   "fill": {
+    "file": "art-inbox/06_tiles/r1_stone_fill_v1.jpg",
+    "scale": 0.375
+   },
+   "lip": {
+    "file": "art-inbox/06_tiles/r1_stone_top_v1.jpg",
+    "x": 175,
+    "grass_top": 257,
+    "lip_top": 291,
+    "scale": 0.375,
+    "fade": 10
+   },
+   "side": {
+    "file": "art-inbox/06_tiles/r1_stone_side_v1.jpg",
+    "x": 201,
+    "scale": 0.375,
+    "fade": 10
+   },
+   "oneway": {
+    "file": "art-inbox/06_tiles/r1_oneway_v1.jpg",
+    "x": 13,
+    "y": 299,
+    "scale": 0.22
+   },
+   "spikes": {
+    "file": "art-inbox/06_tiles/r1_spikes_v1.jpg",
+    "x": 0,
+    "y": 83,
+    "scale": 0.22,
+    "brighten": 1.4
+   },
+   "water": {
+    "top": [
+     44,
+     60,
+     86
+    ],
+    "bottom": [
+     14,
+     20,
+     34
+    ],
+    "foam": [
+     150,
+     170,
+     196
+    ],
+    "alpha": 235,
+    "seed": 11
+   }
+  },
+  "r0": {
+   "fill": {
+    "file": "art-inbox/06_tiles/r0_stone_fill_v1.jpg",
+    "scale": 0.375
+   },
+   "lip": {
+    "file": "art-inbox/06_tiles/r0_stone_top_v1.jpg",
+    "x": 160,
+    "grass_top": 211,
+    "lip_top": 237,
+    "scale": 0.375,
+    "fade": 10
+   },
+   "side": {
+    "file": "art-inbox/06_tiles/r0_stone_side_v1.jpg",
+    "x": 240,
+    "scale": 0.375,
+    "fade": 10
+   },
+   "oneway": {
+    "file": "art-inbox/06_tiles/r0_oneway_v1.jpg",
+    "x": 60,
+    "y": 304,
+    "scale": 0.22
+   },
+   "spikes": {
+    "file": "art-inbox/06_tiles/r0_spikes_v1.jpg",
+    "x": 0,
+    "y": 55,
+    "scale": 0.22,
+    "base_rail": {
+     "file": "art-inbox/06_tiles/r0_spikes_v1.jpg",
+     "rect": [
+      0,
+      698,
+      1376,
+      738
+     ]
+    },
+    "brighten": 1.4
+   },
+   "water": {
+    "top": [
+     46,
+     58,
+     66
+    ],
+    "bottom": [
+     16,
+     22,
+     28
+    ],
+    "foam": [
+     150,
+     166,
+     172
+    ],
+    "alpha": 235,
+    "seed": 5
    }
   }
  }

@@ -78,7 +78,8 @@ def resize(img: Image.Image, size: tuple[int, int]) -> Image.Image:
 def apply_patches(img: Image.Image, patches: list[dict]) -> Image.Image:
     """Source fix-ups before keying. `copy_row`: fill a rect with the pixel column values of row `src_y`
     (paints over objects in front of a vertical-bar fence); `erase_rows`: key out rows [y0, y1] (ground lines);
-    `fill`: flat colour polygon."""
+    `fill`: flat colour polygon; `pad`: grow the canvas with key-green; `paste`: graft a keyed,
+    scaled piece of another image (see below)."""
     img = img.convert("RGB").copy()
     px = img.load()
     for p in patches:
@@ -93,6 +94,32 @@ def apply_patches(img: Image.Image, patches: list[dict]) -> Image.Image:
             ImageDraw.Draw(img).rectangle((0, y0, img.width - 1, y1), fill=(0, 255, 0))
         elif kind == "fill":
             ImageDraw.Draw(img).polygon([tuple(v) for v in p["polygon"]], fill=tuple(p["color"]))
+        elif kind == "pad":
+            # Grow the canvas with flat key-green (room for a part that the source cropped at its border).
+            l, t, r, b = (p.get(k, 0) for k in ("left", "top", "right", "bottom"))
+            grown = Image.new("RGB", (img.width + l + r, img.height + t + b), (0, 255, 0))
+            grown.paste(img, (l, t))
+            img = grown
+            px = img.load()
+        elif kind == "paste":
+            # Graft part of another image (e.g. the tip of a weapon that was cropped in this one): `rect` of
+            # `file` is keyed, scaled by `scale` and pasted at `at`; only its opaque pixels land, and the left
+            # `feather` px fade in so the seam disappears.
+            donor = Image.open(REPO / p["file"]).crop(tuple(p["rect"]))
+            donor = chroma_key(donor, erode=False)
+            scale = p.get("scale", 1.0)
+            donor = resize(donor, (max(1, round(donor.width * scale)), max(1, round(donor.height * scale))))
+            feather = p.get("feather", 0)
+            if feather:
+                ramp = Image.linear_gradient("L").rotate(90, expand=True).resize((feather, donor.height))
+                a = donor.getchannel("A")
+                mask = Image.new("L", donor.size, 255)
+                mask.paste(ramp, (0, 0))
+                donor.putalpha(ImageChops.multiply(a, mask))
+            img = img.convert("RGBA")
+            img.alpha_composite(donor, (p["at"][0], p["at"][1]))
+            img = img.convert("RGB")
+            px = img.load()
         else:
             raise ValueError(f"unknown patch {kind}")
     return img
@@ -252,6 +279,8 @@ def build_character_set(name: str, cfg: dict, density: int) -> dict:
     scale_of: dict[str, float] = {}  # pose name -> source px -> output px factor
     for src in cfg["sources"]:
         raw = Image.open(REPO / src["file"])
+        if src.get("crop"):  # one pose cut out of a sheet (before patches, so patch coordinates are crop-local)
+            raw = raw.crop(tuple(src["crop"]))
         raw = apply_patches(raw, src.get("patches", []))
         rgba = chroma_key(raw, erode=src.get("erode", True))
         cols, rows = src.get("layout", [1, 1])

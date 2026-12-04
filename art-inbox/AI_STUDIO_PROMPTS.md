@@ -138,6 +138,26 @@ Làm **R1 trước** (vùng chơi chính); R0 sau nếu R1 ổn.
 
 ---
 
+## D. Đợt sửa sau khi kiểm tra ảnh (2026-12-04) — dán vào CHÍNH chat đã gen ảnh đó
+**Kiểm tra lại lần 2:** ✅ `snuffer_parry_v1` (một gậy, tư thế thế thủ rõ) · ✅ `taper_sheet2_v1` pose 1 (khác pose cũ 8.2%) và pose 3 (hết đường tường) · ❌ còn đúng **1 việc**: pose 5 (cast) vẫn chạm mép phải, mũi dao bị cắt.
+
+**D3. Taper cast — ĐÃ GEN, KHÔNG DÙNG ĐƯỢC (kiểm tra lần 3).** `taper_cast_v2` có lưỡi dao nằm trọn trong ảnh nhưng thân **mất chân** (chỉ còn thân + giọt sáp, như đang lơ lửng) và mất dáng nghiêng/đứng rộng của pose 5 trong sheet. Hướng xử lý: **dùng pose 5 của `taper_sheet2_v1` và ghép mũi dao từ `taper_cast_v2` bằng code lúc import** — không cần gen thêm. Prompt D3 bên dưới giữ lại chỉ phòng khi muốn thử lần nữa (thêm câu "show both legs and both feet in a wide low stance planted on the ground").
+
+*(Prompt cũ)* gen riêng 1 pose (gen trong sheet không dịch pose vào được). Đính kèm `01_taper/taper_sheet2_v1.jpg` và style anchor, Aspect Ratio `1:1`, lưu `01_taper/taper_cast_v2.png`.
+```text
+Keep the exact same character as in the attached images (a candle-bodied hero with a black wick, drip-melted ivory wax body, grey tattered cloak, a thin thorned iron "pricket" dagger), same proportions, same line weight, same palette. No flame on the wick. Strict orthographic side view, facing RIGHT.
+
+Draw ONLY the "Cast" pose, as in pose 5 of the attached new sheet: leaning back then thrusting the pricket forward with one arm fully extended, the other arm pulled back, cloak whipping forward, intense focus.
+
+CRITICAL: the ENTIRE pricket, from the hilt to the sharp tip, must be fully visible. Keep at least 15% of the image width empty between the tip of the pricket and the right edge, and at least 10% empty margin on every other side. Nothing may be cropped or touch the image border. The character (without the extended arm) fills about 70% of the image height.
+
+OUTPUT: square 1:1 image on a perfectly flat solid pure green (#00FF00) background, no ground line, no cast shadow, no gradient, no text, no watermark.
+```
+
+*(D1 Snuffer và D2 sheet đã xong, không cần làm lại.)*
+
+---
+
 ## Câu sửa nhanh (dán thẳng vào cùng chat)
 - **Quái/boss/đá có lửa hoặc ánh cam/vàng:**
   `Fix: remove ALL warm orange, yellow, or red colours/glows completely. Replace them with desaturated cold violet-grey Gloam (#6e5578, #9a84a0) where a glow is needed, otherwise plain stone/ink tones. Keep everything else identical.`
