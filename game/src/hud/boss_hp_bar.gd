@@ -43,10 +43,24 @@ func _build_ui() -> void:
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	anchor.add_child(center)
 
+	# Dark bronze-bordered backing (same look as the menu panels) so the name and bars read over busy floor tiles.
+	var backing: PanelContainer = PanelContainer.new()
+	backing.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = Color(0.0745, 0.0667, 0.1137, 0.82)
+	style.border_color = Color(0.4314, 0.3373, 0.2039, 1.0)
+	style.set_border_width_all(1)
+	style.content_margin_left = 8.0
+	style.content_margin_right = 8.0
+	style.content_margin_top = 2.0
+	style.content_margin_bottom = 3.0
+	backing.add_theme_stylebox_override(&"panel", style)
+	center.add_child(backing)
+
 	_container = VBoxContainer.new()
 	_container.add_theme_constant_override(&"separation", 2)
 	_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	center.add_child(_container)
+	backing.add_child(_container)
 
 	_name_label = Label.new()
 	_name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
