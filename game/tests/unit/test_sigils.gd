@@ -91,13 +91,13 @@ func test_sigil_kindling_quick_melt_and_long_spike_effects() -> void:
 	var rect: RectangleShape2D = (_player.combat.slash_hitbox.get_node("CollisionShape2D") as CollisionShape2D).shape as RectangleShape2D
 	assert_almost_eq(rect.size.x, base_w * 1.25, 0.2, "Long Spike widens slash by 25%")
 
-	# 3. Quick Melt finishes Remelt 35% faster (~33 frames vs 51 frames)
+	# 3. Quick Melt finishes the heal 35% faster (~78 frames vs 120 frames)
 	GameState.unequip_sigil("sigil_long_spike")
 	GameState.equip_sigil("sigil_quick_melt")
 	GameState.set_wax(2)
 	GameState.set_soul(GameState.soul_max())
 	await _frames(22)
-	_play('[{"frames": 38, "input": {"heal": true}}]')
-	await _frames(40)
-	assert_eq(GameState.wax, 5, "Quick Melt completes the heal within 38 frames")
-	assert_eq(GameState.soul, 0)
+	_play('[{"frames": 84, "input": {"heal": true}}]') # 2 s x 0.65 = 78 frames (vs 120)
+	await _frames(90)
+	assert_eq(GameState.wax, 3, "Quick Melt completes the heal within 84 frames")
+	assert_eq(GameState.soul, 66)

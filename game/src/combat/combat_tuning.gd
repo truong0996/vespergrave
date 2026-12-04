@@ -56,14 +56,16 @@ const PATH: String = "res://data/tuning/combat_tuning.tres"
 @export var flame_hit_gain: int = 11
 
 @export_group("Soul & Remelt heal (03 §5.2, D-096)")
-## Soul fills by hitting enemies; a full gauge channels into Wax (hold the Heal key, standing still).
+## Soul fills by hitting enemies; each heal (hold the Heal key, standing still) spends one third of the gauge
+## (`soul_heal_cost`) for `soul_heal_amount` Wax, so a full gauge = 3 heals.
 @export var soul_max: int = 99
 @export var soul_hit_gain: int = 9
 @export var soul_parry_gain: int = 18
-@export var soul_heal_amount: int = 3
+@export var soul_heal_amount: int = 1
+@export var soul_heal_cost: int = 33
 ## Soul lost when Taper is hit while channelling (the channel is cancelled).
 @export var soul_interrupt_loss: int = 33
-@export var remelt_hold_time: float = 0.85
+@export var remelt_hold_time: float = 2.0
 
 @export_group("Ember Shot (04 §2)")
 @export var ember_shot_cost: int = 33

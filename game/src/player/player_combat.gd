@@ -365,7 +365,7 @@ func _update_recoil() -> void:
 	recoil_frames -= 1
 
 
-## Cast (D) fires a spell on press; Heal (S) starts the Remelt channel when Soul is full (D-096).
+## Cast (D) fires a spell on press; Heal (S) starts the Remelt channel when one third of Soul is stored (D-096/097).
 func _step_cast_and_heal(snap: InputSnapshot) -> void:
 	if snap.cast_pressed:
 		_try_cast_ember_shot(snap)
@@ -373,9 +373,9 @@ func _step_cast_and_heal(snap: InputSnapshot) -> void:
 		player.request_state(&"remelt")
 
 
-## Heal needs a full Soul gauge, missing Wax, solid ground and no movement input.
+## Heal needs one third of the Soul gauge, missing Wax, solid ground and no movement input.
 func can_start_heal(snap: InputSnapshot) -> bool:
-	return (player.is_on_floor() and GameState.wax < GameState.wax_max and GameState.is_soul_full()
+	return (player.is_on_floor() and GameState.wax < GameState.wax_max and GameState.can_afford_heal()
 			and absf(snap.move_x) <= 0.5)
 
 

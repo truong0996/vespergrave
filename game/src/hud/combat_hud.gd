@@ -135,8 +135,8 @@ func _on_flame_changed(current: int, cap: int) -> void:
 
 func _on_soul_changed(current: int, max_value: int) -> void:
 	_soul_gauge.set_soul(current, max_value)
-	# A full gauge tells the player which key heals (it follows the rebinding in Settings).
-	_soul_key.visible = current >= max_value and GameState.wax < GameState.wax_max
+	# A ready segment tells the player which key heals (it follows the rebinding in Settings).
+	_soul_key.visible = GameState.can_afford_heal() and GameState.wax < GameState.wax_max
 	_soul_key.text = "[%s]" % SettingsConfig.get_action_key_label("heal")
 
 

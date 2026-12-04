@@ -1,6 +1,6 @@
 class_name PlayerStateRemelt
 extends PlayerState
-## Channels Remelt (03 §5.2, D-096): hold Heal (S) standing still for 0.85 s -> empty the Soul gauge, heal +3 Wax.
+## Channels Remelt (03 §5.2, D-097): hold Heal (S) standing still for 2 s -> spend 33 Soul (a third of the gauge), heal +1 Wax.
 ## Cancelling early by releasing/moving costs nothing; getting hurt cancels AND loses 33 Soul.
 
 var elapsed_frames: int = 0
@@ -30,7 +30,7 @@ func physics_update(delta: float) -> StringName:
 	if player.jump_buffered():
 		return &"jump"
 	var snap: InputSnapshot = player.input()
-	if not snap.heal_held or not GameState.is_soul_full() or GameState.wax >= GameState.wax_max:
+	if not snap.heal_held or not GameState.can_afford_heal() or GameState.wax >= GameState.wax_max:
 		return &"idle"
 	if absf(snap.move_x) > 0.5:
 		return &"run"
@@ -42,8 +42,7 @@ func physics_update(delta: float) -> StringName:
 		_mote_timer = 0
 		Fx.remelt_motes(player.get_tree(), player.global_position + Vector2(0.0, -4.0), false)
 	if elapsed_frames >= _target_frames:
-		if GameState.is_soul_full():
-			GameState.set_soul(0)
+		if GameState.lose_soul(player.combat_tuning.soul_heal_cost) >= player.combat_tuning.soul_heal_cost:
 			GameState.heal_wax(player.combat_tuning.soul_heal_amount)
 			Fx.remelt_motes(player.get_tree(), player.global_position + Vector2(0.0, -4.0), true)
 		return &"idle"

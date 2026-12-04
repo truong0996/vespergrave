@@ -239,25 +239,40 @@ func test_god_mode_blocks_damage_and_f2_toggles_it() -> void:
 	assert_eq(GameState.wax, 5)
 
 
-func test_heal_needs_full_soul_then_heals_3_wax_after_085s() -> void:
+func test_heal_needs_a_third_of_soul_then_heals_1_wax_after_2s() -> void:
 	await _frames(4)
 	GameState.set_wax(2)
-	GameState.set_soul(60)
+	GameState.set_soul(20)
 	_play('[{"frames": 20, "input": {"heal": true}}]')
 	await _frames(10)
-	assert_ne(_player.state_name, &"remelt", "a partly filled Soul gauge cannot heal")
+	assert_ne(_player.state_name, &"remelt", "less than one segment of Soul cannot heal")
 	GameState.set_soul(GameState.soul_max())
 	await _frames(15)
-	# Hold Heal for 56 frames (> 0.85 s = 51 f)
-	_play('[{"frames": 56, "input": {"heal": true}}]')
-	await _frames(15)
+	_play('[{"frames": 126, "input": {"heal": true}}]') # 2 s = 120 frames
+	await _frames(20)
 	assert_eq(_player.state_name, &"remelt")
-	await _frames(45)
-	assert_eq(GameState.wax, 5, "Heal restored +3 Wax (2 -> 5)")
-	assert_eq(GameState.soul, 0, "the whole gauge was spent")
+	await _frames(60)
+	assert_eq(GameState.wax, 2, "still channelling after ~1.3 s: nothing healed yet")
+	await _frames(55)
+	assert_eq(GameState.wax, 3, "one heal restores exactly 1 Wax")
+	assert_eq(GameState.soul, 66, "and spends a third of the gauge")
 
 
-func test_heal_is_capped_by_max_wax_and_blocked_when_wax_is_full() -> void:
+func test_a_full_gauge_gives_three_heals() -> void:
+	await _frames(4)
+	GameState.set_wax(1)
+	GameState.set_soul(GameState.soul_max())
+	for n: int in 3:
+		_play('[{"frames": 125, "input": {"heal": true}}, {"frames": 3, "input": {}}]')
+		await _frames(135)
+		assert_eq(GameState.wax, 2 + n, "heal %d" % (n + 1))
+	assert_eq(GameState.soul, 0, "three heals empty the gauge")
+	_play('[{"frames": 125, "input": {"heal": true}}]')
+	await _frames(20)
+	assert_ne(_player.state_name, &"remelt", "no Soul left: no fourth heal")
+
+
+func test_heal_is_blocked_when_wax_is_full() -> void:
 	await _frames(4)
 	GameState.set_soul(GameState.soul_max())
 	GameState.set_wax(GameState.wax_max)
@@ -265,35 +280,29 @@ func test_heal_is_capped_by_max_wax_and_blocked_when_wax_is_full() -> void:
 	await _frames(15)
 	assert_ne(_player.state_name, &"remelt", "full Wax: nothing to heal")
 	assert_eq(GameState.soul, GameState.soul_max(), "gauge kept")
-	await _frames(25)
-	GameState.set_wax(GameState.wax_max - 1)
-	_play('[{"frames": 56, "input": {"heal": true}}]')
-	await _frames(60)
-	assert_eq(GameState.wax, GameState.wax_max, "only the missing 1 Wax is restored")
-	assert_eq(GameState.soul, 0, "gauge still empties")
 
 
 func test_hurt_during_heal_cancels_it_and_loses_33_soul() -> void:
 	await _frames(4)
 	GameState.set_wax(4)
 	GameState.set_soul(GameState.soul_max())
-	_play('[{"frames": 40, "input": {"heal": true}}]')
+	_play('[{"frames": 100, "input": {"heal": true}}]')
 	await _frames(15)
 	assert_eq(_player.state_name, &"remelt")
 	_player.take_damage(DamageInfo.create(1, self, Vector2.LEFT))
-	assert_eq(GameState.wax, 3, "hit dealt 1 Wax")
+	assert_eq(GameState.wax, 3, "hit dealt 1 Wax, the heal did not land")
 	assert_eq(GameState.soul, GameState.soul_max() - 33, "hit during the channel lost 33 Soul")
 	assert_eq(_player.state_name, &"hurt")
 
 
-func test_moving_or_releasing_heal_early_costs_nothing() -> void:
+func test_releasing_heal_early_costs_nothing() -> void:
 	await _frames(4)
 	GameState.set_wax(3)
 	GameState.set_soul(GameState.soul_max())
-	_play('[{"frames": 20, "input": {"heal": true}}, {"frames": 5, "input": {}}]')
-	await _frames(35)
+	_play('[{"frames": 60, "input": {"heal": true}}, {"frames": 5, "input": {}}]')
+	await _frames(75)
 	assert_eq(GameState.wax, 3)
-	assert_eq(GameState.soul, GameState.soul_max(), "released before 0.85 s: nothing spent")
+	assert_eq(GameState.soul, GameState.soul_max(), "released before 2 s: nothing spent")
 
 
 func test_ember_shot_fires_pierces_one_enemy_and_stops_on_second() -> void:

@@ -107,16 +107,16 @@
 | Nghỉ ở Altar | **không** hồi Flame |
 | **Mưa** (R1) | đứng dưới mưa không có mái che: -2 Flame/s (không gây damage) |
 
-### 5.2 **Soul** — ô hồi máu `[CHỐT — D-096, user yêu cầu 2026-12-04]`
+### 5.2 **Soul** — ô hồi máu `[CHỐT — D-096 + D-097, user yêu cầu 2026-12-04]`
 | Tham số | Giá trị |
 |---|---|
-| Max Soul | 99 (3 nấc × 33, mỗi nấc ≈ 1 Wax) |
+| Max Soul | 99 = 3 ngăn × 33 (mỗi ngăn = 1 lần hồi) |
 | Nhận Soul | +9 mỗi hit vào quái; **+18 mỗi Perfect Parry** (≈ 11 hit để đầy) |
-| **Hồi máu (Remelt)** | **giữ nút Heal (S)** 0.85 s, đứng yên, trên đất, **chỉ khi Soul đầy** và Wax chưa đầy: tiêu hết Soul → **+3 Wax** (không vượt max) |
-| Hủy | nhả nút / di chuyển / rơi: không mất gì. **Bị đánh khi đang hồi → hủy và mất 33 Soul** |
+| **Hồi máu (Remelt)** | **giữ nút Heal (S) 2 s**, đứng yên, trên đất; cần ≥ 33 Soul và Wax chưa đầy: tốn **33 Soul → +1 Wax**. Bình đầy = **3 lần hồi** (mỗi lần giữ S lại) |
+| Hủy | nhả nút / di chuyển / rơi: không mất gì. **Bị đánh khi đang hồi → hủy, lần hồi đó không thành và mất 33 Soul** |
 | Chết / hồi sinh | Soul = 0 (như Flame); Altar không hồi Soul; **Soul được lưu** cùng save |
-| Sigil Quick Melt | vẫn nhanh hơn 35% (thời gian giữ) |
-- HUD: thanh Soul 3 ngăn xanh lơ ngay dưới dãy Wax; đầy thì nhấp nháy + hiện phím Heal khi thiếu Wax. Config: `CombatTuning` nhóm "Soul & Remelt heal".
+| Sigil Quick Melt | thời gian giữ ngắn hơn 35% (2 s → 1.3 s) |
+- HUD: thanh Soul 3 ngăn xanh lơ ngay dưới dãy Wax; có ≥ 1 ngăn và thiếu Wax thì hiện phím Heal; đầy thì thanh nhấp nháy. Config: `CombatTuning` nhóm "Soul & Remelt heal" (`soul_heal_cost`, `soul_heal_amount`, `remelt_hold_time`).
 
 ### 5.1 Tầm nhìn trong vùng tối `[CHỐT — Q6: chỉ phòng tối]`
 - Chỉ áp dụng ở phòng có tag `dark`.
@@ -161,7 +161,7 @@ Tất cả hành động dồn vào cụm tay trái **A S D F / Z X C V**; di ch
 | Chém (cũng là parry) | C | X |
 | Dash | Z | RB / RT |
 | Phép (nhấn; ←/→ Ember Shot, ↓ trên không Molten Drop, ↑ Bell Toll) | D | B |
-| **Hồi máu (giữ, cần Soul đầy)** | **S** | LB |
+| **Hồi máu (giữ 2 s, tốn 1 ngăn Soul → +1 Wax)** | **S** | LB |
 | Tương tác | A (hoặc ↑ khi đứng gần) | ↑ / Y |
 | Censer Chain | V | LT |
 | Bản đồ nhanh (giữ) | F (hoặc Tab) | View |

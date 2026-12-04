@@ -24,11 +24,12 @@ func test_combat_tuning_loads_doc_values() -> void:
 	assert_eq(tuning.parry_window_frames, 6)
 	assert_eq(tuning.parry_flame_gain, 22)
 	assert_eq(tuning.flame_hit_gain, 11)
-	assert_almost_eq(tuning.remelt_hold_time, 0.85, 0.001)
+	assert_almost_eq(tuning.remelt_hold_time, 2.0, 0.001)
 	assert_eq(tuning.soul_max, 99)
 	assert_eq(tuning.soul_hit_gain, 9)
 	assert_eq(tuning.soul_parry_gain, 18)
-	assert_eq(tuning.soul_heal_amount, 3)
+	assert_eq(tuning.soul_heal_amount, 1)
+	assert_eq(tuning.soul_heal_cost, 33)
 	assert_eq(tuning.soul_interrupt_loss, 33)
 
 

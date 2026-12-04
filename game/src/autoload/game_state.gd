@@ -271,6 +271,11 @@ func is_soul_full() -> bool:
 	return soul >= soul_max()
 
 
+## True when at least one heal's worth of Soul is stored.
+func can_afford_heal() -> bool:
+	return soul >= (load(CombatTuning.PATH) as CombatTuning).soul_heal_cost
+
+
 func spend_flame(amount: int) -> bool:
 	if amount <= 0:
 		return true
