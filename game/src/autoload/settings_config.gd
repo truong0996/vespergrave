@@ -4,7 +4,7 @@ extends RefCounted
 ## audio volumes (Master/Music/SFX/Ambient), screenshake, EN/VI locale, and primary key rebinding.
 
 const SETTINGS_PATH: String = "user://settings.cfg"
-const REBINDABLE_ACTIONS: PackedStringArray = ["jump", "attack", "dash", "cast", "interact", "map"]
+const REBINDABLE_ACTIONS: PackedStringArray = ["jump", "attack", "dash", "cast", "heal", "interact", "map"]
 
 static var config_path: String = SETTINGS_PATH
 static var master_volume: float = 1.0

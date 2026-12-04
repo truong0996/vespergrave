@@ -3,6 +3,7 @@ extends Node
 
 signal wax_changed(current: int, max_value: int)
 signal flame_changed(current: int, cap: int)
+signal soul_changed(current: int, max_value: int)
 signal obol_changed(amount: int)
 signal player_damaged(amount: int, info: DamageInfo)
 signal player_died

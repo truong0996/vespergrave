@@ -94,7 +94,7 @@
 - Contact damage = 1. Không friendly fire, không stamina.
 
 ## 4. Máu — **Wax**
-- Khởi đầu **5**, tối đa **9**. 4 **Wax Shard** = +1.
+- Khởi đầu **5**, tối đa **9**. 4 **Wax Shard** = +1. Hồi máu bằng **Soul** (§5.2).
 - HUD: dãy đoạn nến; mất máu = đoạn nến chảy/vỡ.
 
 ## 5. **Flame** — tài nguyên trung tâm ⭐
@@ -102,10 +102,21 @@
 |---|---|
 | Max Flame | 99 (3 nấc × 33); **Wick Thread**: 3 sợi = +33 dự trữ (tối đa +99) |
 | Nhận Flame | +11 mỗi hit vào **quái**; **+22 mỗi Perfect Parry** |
-| **Remelt** (hồi máu) | giữ 0.85 s, đứng yên; tốn 33 → +1 Wax. Bị đánh khi đang Remelt → hủy và **mất** 33 |
+| ~~Remelt tốn Flame~~ | **Đã thay bằng Soul (D-096, §5.2):** Flame chỉ còn dùng cho Phép + tầm nhìn |
 | Phép | tốn 33 |
 | Nghỉ ở Altar | **không** hồi Flame |
 | **Mưa** (R1) | đứng dưới mưa không có mái che: -2 Flame/s (không gây damage) |
+
+### 5.2 **Soul** — ô hồi máu `[CHỐT — D-096, user yêu cầu 2026-12-04]`
+| Tham số | Giá trị |
+|---|---|
+| Max Soul | 99 (3 nấc × 33, mỗi nấc ≈ 1 Wax) |
+| Nhận Soul | +9 mỗi hit vào quái; **+18 mỗi Perfect Parry** (≈ 11 hit để đầy) |
+| **Hồi máu (Remelt)** | **giữ nút Heal (S)** 0.85 s, đứng yên, trên đất, **chỉ khi Soul đầy** và Wax chưa đầy: tiêu hết Soul → **+3 Wax** (không vượt max) |
+| Hủy | nhả nút / di chuyển / rơi: không mất gì. **Bị đánh khi đang hồi → hủy và mất 33 Soul** |
+| Chết / hồi sinh | Soul = 0 (như Flame); Altar không hồi Soul; **Soul được lưu** cùng save |
+| Sigil Quick Melt | vẫn nhanh hơn 35% (thời gian giữ) |
+- HUD: thanh Soul 3 ngăn xanh lơ ngay dưới dãy Wax; đầy thì nhấp nháy + hiện phím Heal khi thiếu Wax. Config: `CombatTuning` nhóm "Soul & Remelt heal".
 
 ### 5.1 Tầm nhìn trong vùng tối `[CHỐT — Q6: chỉ phòng tối]`
 - Chỉ áp dụng ở phòng có tag `dark`.
@@ -141,19 +152,21 @@
 | Boss arena | khóa khung arena |
 - Camera bám **pixel nguyên** (snap) để không rung pixel.
 
-## 10. Input mapping `[ĐỀ XUẤT]`
+## 10. Input mapping `[CHỐT — D-096]`
+Tất cả hành động dồn vào cụm tay trái **A S D F / Z X C V**; di chuyển chỉ bằng phím mũi tên (không WASD).
 | Hành động | Keyboard | Controller (Xbox) |
 |---|---|---|
-| Di chuyển | ←→↑↓ / WASD | Left stick / D-pad |
-| Nhảy | X / Space | A |
-| Chém (cũng là parry) | C / J | X |
-| Dash | Z / K / Shift | RT / RB |
-| Remelt (giữ) / Phép (nhấn + hướng) | L (không dùng A vì trùng WASD — D-023) | B |
-| Censer Chain | V / I | LT |
-| Tương tác | ↑ khi đứng gần | ↑ / Y |
-| Bản đồ nhanh (giữ) | Tab | View |
+| Di chuyển | ← → ↑ ↓ | Left stick / D-pad |
+| Nhảy | X | A |
+| Chém (cũng là parry) | C | X |
+| Dash | Z | RB / RT |
+| Phép (nhấn; ←/→ Ember Shot, ↓ trên không Molten Drop, ↑ Bell Toll) | D | B |
+| **Hồi máu (giữ, cần Soul đầy)** | **S** | LB |
+| Tương tác | A (hoặc ↑ khi đứng gần) | ↑ / Y |
+| Censer Chain | V | LT |
+| Bản đồ nhanh (giữ) | F (hoặc Tab) | View |
 | Menu | Esc | Start |
-- Rebinding đầy đủ bắt buộc. Phép: nhấn nhanh + hướng (←/→ Ember Shot, ↓ trên không Molten Drop, ↑ Bell Toll); giữ = Remelt.
+- Rebinding đầy đủ bắt buộc (Settings có cả Heal). Không còn phím phụ ngoài cụm (Space, J, K, L, I, Shift, WASD đã bỏ).
 
 ## 11. Game-feel checklist (trước vertical slice)
 - [ ] Coyote time + jump buffer + jump cut

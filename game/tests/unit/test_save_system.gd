@@ -33,6 +33,7 @@ func test_save_load_round_trip_preserves_all_08_schema_fields() -> void:
 	GameState.sigils_equipped = PackedStringArray(["kindling"])
 	GameState.obol = 340
 	GameState.flame = 50
+	GameState.soul = 45
 	GameState.respawn = {"room_id": "t_soulslike", "altar_id": "votive_altar_5_20"}
 	GameState.remnant = {"room_id": "t_soulslike_boss", "x": 120.0, "y": 288.0, "obol": 85}
 	GameState.flags = {"t_soulslike/breakable_wall_43_17": true, "t_soulslike/unique_pilgrim_29_20": true}
@@ -65,6 +66,7 @@ func test_save_load_round_trip_preserves_all_08_schema_fields() -> void:
 	assert_eq(GameState.sigils_equipped, PackedStringArray(["kindling"]))
 	assert_eq(GameState.obol, 340)
 	assert_eq(GameState.flame_cap, 66, "Remnant present caps Flame at 66 on load")
+	assert_eq(GameState.soul, 45, "Soul survives save/load (D-096)")
 	assert_eq(GameState.respawn["room_id"], "t_soulslike")
 	assert_eq(int(GameState.remnant["obol"]), 85)
 	assert_true(GameState.has_flag("t_soulslike/breakable_wall_43_17"))

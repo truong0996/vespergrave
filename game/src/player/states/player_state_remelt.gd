@@ -1,7 +1,7 @@
 class_name PlayerStateRemelt
 extends PlayerState
-## Channels Remelt (03 §5): stand still for 0.85 s total -> spend 33 Flame, heal +1 Wax.
-## Cancelling early by releasing/moving costs nothing; getting hurt cancels AND loses 33 Flame.
+## Channels Remelt (03 §5.2, D-096): hold Heal (S) standing still for 0.85 s -> empty the Soul gauge, heal +3 Wax.
+## Cancelling early by releasing/moving costs nothing; getting hurt cancels AND loses 33 Soul.
 
 var elapsed_frames: int = 0
 var _target_frames: int = 51
@@ -12,8 +12,7 @@ func enter(_previous: StringName) -> void:
 	var ct: CombatTuning = player.combat_tuning
 	var speed_scale: float = SigilData.combined_mult(&"remelt_time_mult") # Quick Melt 35% faster (04 §3)
 	_target_frames = maxi(roundi(ct.remelt_hold_time * speed_scale * Engine.physics_ticks_per_second), 1)
-	elapsed_frames = maxi(player.combat.pending_remelt_frames, 1)
-	player.combat.pending_remelt_frames = 0
+	elapsed_frames = 1
 	player.velocity.x = 0.0
 	_mote_timer = 0
 	_set_glow(true)
@@ -31,7 +30,7 @@ func physics_update(delta: float) -> StringName:
 	if player.jump_buffered():
 		return &"jump"
 	var snap: InputSnapshot = player.input()
-	if not snap.cast_held or GameState.flame < player.combat_tuning.remelt_cost or GameState.wax >= GameState.wax_max:
+	if not snap.heal_held or not GameState.is_soul_full() or GameState.wax >= GameState.wax_max:
 		return &"idle"
 	if absf(snap.move_x) > 0.5:
 		return &"run"
@@ -43,8 +42,9 @@ func physics_update(delta: float) -> StringName:
 		_mote_timer = 0
 		Fx.remelt_motes(player.get_tree(), player.global_position + Vector2(0.0, -4.0), false)
 	if elapsed_frames >= _target_frames:
-		if GameState.spend_flame(player.combat_tuning.remelt_cost):
-			GameState.heal_wax(player.combat_tuning.remelt_heal_amount)
+		if GameState.is_soul_full():
+			GameState.set_soul(0)
+			GameState.heal_wax(player.combat_tuning.soul_heal_amount)
 			Fx.remelt_motes(player.get_tree(), player.global_position + Vector2(0.0, -4.0), true)
 		return &"idle"
 	return &""

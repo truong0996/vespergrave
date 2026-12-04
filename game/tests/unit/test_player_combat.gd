@@ -158,6 +158,7 @@ func test_horizontal_slash_grants_flame_recoil_and_hitstop() -> void:
 	assert_eq(received.size(), 1)
 	assert_eq(received[0].amount, 4)
 	assert_eq(GameState.flame, 11, "+11 Flame on enemy hit")
+	assert_eq(GameState.soul, 9, "+9 Soul on enemy hit (D-096)")
 	assert_true(_player.velocity.x < -30.0, "recoil pushes Taper backward")
 	assert_true(Hitstop.is_frozen(), "hitstop freezes combat")
 	await _frames(4)
@@ -178,6 +179,7 @@ func test_perfect_parry_deflects_projectile_and_grants_22_flame() -> void:
 	await _frames(5)
 	assert_eq(GameState.wax, 5, "Perfect Parry prevents damage")
 	assert_eq(GameState.flame, 22, "Perfect Parry grants +22 Flame")
+	assert_eq(GameState.soul, 18, "Perfect Parry grants +18 Soul")
 	assert_false(_player.air_dash_used, "Perfect Parry resets dash")
 	assert_false(_player.air_jump_used, "Perfect Parry resets double jump")
 	assert_true(proj.is_player_projectile, "projectile deflected back to player side")
@@ -205,6 +207,7 @@ func test_clash_after_parry_window_blocks_damage_without_flame() -> void:
 	await _frames(4)
 	assert_eq(GameState.wax, 5, "Clash prevents damage")
 	assert_eq(GameState.flame, 0, "Clash grants no Flame")
+	assert_eq(GameState.soul, 0, "Clash grants no Soul")
 	assert_true(_player.velocity.x < -30.0, "Clash pushes player back")
 
 
@@ -236,26 +239,61 @@ func test_god_mode_blocks_damage_and_f2_toggles_it() -> void:
 	assert_eq(GameState.wax, 5)
 
 
-func test_remelt_heals_after_085s_and_hurt_cancels_losing_33_flame() -> void:
+func test_heal_needs_full_soul_then_heals_3_wax_after_085s() -> void:
 	await _frames(4)
-	GameState.set_wax(3)
-	GameState.set_flame(66)
-	# Hold cast for 55 frames (> 0.85s = 51f)
-	_play('[{"frames": 56, "input": {"cast": true}}]')
+	GameState.set_wax(2)
+	GameState.set_soul(60)
+	_play('[{"frames": 20, "input": {"heal": true}}]')
+	await _frames(10)
+	assert_ne(_player.state_name, &"remelt", "a partly filled Soul gauge cannot heal")
+	GameState.set_soul(GameState.soul_max())
+	await _frames(15)
+	# Hold Heal for 56 frames (> 0.85 s = 51 f)
+	_play('[{"frames": 56, "input": {"heal": true}}]')
 	await _frames(15)
 	assert_eq(_player.state_name, &"remelt")
 	await _frames(45)
-	assert_eq(GameState.wax, 4, "Remelt healed +1 Wax")
-	assert_eq(GameState.flame, 33, "Remelt spent 33 Flame")
+	assert_eq(GameState.wax, 5, "Heal restored +3 Wax (2 -> 5)")
+	assert_eq(GameState.soul, 0, "the whole gauge was spent")
 
-	# Now start another Remelt and get hit mid-channel
-	_play('[{"frames": 30, "input": {"cast": true}}]')
+
+func test_heal_is_capped_by_max_wax_and_blocked_when_wax_is_full() -> void:
+	await _frames(4)
+	GameState.set_soul(GameState.soul_max())
+	GameState.set_wax(GameState.wax_max)
+	_play('[{"frames": 30, "input": {"heal": true}}]')
+	await _frames(15)
+	assert_ne(_player.state_name, &"remelt", "full Wax: nothing to heal")
+	assert_eq(GameState.soul, GameState.soul_max(), "gauge kept")
+	await _frames(25)
+	GameState.set_wax(GameState.wax_max - 1)
+	_play('[{"frames": 56, "input": {"heal": true}}]')
+	await _frames(60)
+	assert_eq(GameState.wax, GameState.wax_max, "only the missing 1 Wax is restored")
+	assert_eq(GameState.soul, 0, "gauge still empties")
+
+
+func test_hurt_during_heal_cancels_it_and_loses_33_soul() -> void:
+	await _frames(4)
+	GameState.set_wax(4)
+	GameState.set_soul(GameState.soul_max())
+	_play('[{"frames": 40, "input": {"heal": true}}]')
 	await _frames(15)
 	assert_eq(_player.state_name, &"remelt")
 	_player.take_damage(DamageInfo.create(1, self, Vector2.LEFT))
 	assert_eq(GameState.wax, 3, "hit dealt 1 Wax")
-	assert_eq(GameState.flame, 0, "hit during Remelt lost 33 Flame")
+	assert_eq(GameState.soul, GameState.soul_max() - 33, "hit during the channel lost 33 Soul")
 	assert_eq(_player.state_name, &"hurt")
+
+
+func test_moving_or_releasing_heal_early_costs_nothing() -> void:
+	await _frames(4)
+	GameState.set_wax(3)
+	GameState.set_soul(GameState.soul_max())
+	_play('[{"frames": 20, "input": {"heal": true}}, {"frames": 5, "input": {}}]')
+	await _frames(35)
+	assert_eq(GameState.wax, 3)
+	assert_eq(GameState.soul, GameState.soul_max(), "released before 0.85 s: nothing spent")
 
 
 func test_ember_shot_fires_pierces_one_enemy_and_stops_on_second() -> void:

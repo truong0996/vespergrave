@@ -44,6 +44,7 @@ func build_save_dict() -> Dictionary:
 			"sigils_equipped": Array(GameState.sigils_equipped),
 			"obol": GameState.obol,
 			"flame": GameState.flame,
+			"soul": GameState.soul,
 		},
 		"respawn": GameState.respawn.duplicate(true),
 		"remnant": GameState.remnant.duplicate(true),
@@ -98,6 +99,7 @@ func apply_save_dict(data: Dictionary, slot: int = 1) -> void:
 	GameState.wax_max = maxi(int(p.get("wax_max", GameState.progression.start_wax_max)), 1)
 	GameState.wax = GameState.wax_max
 	GameState.flame = maxi(int(p.get("flame", 0)), 0)
+	GameState.soul = clampi(int(p.get("soul", 0)), 0, GameState.soul_max())
 	GameState.thread_count = int(p.get("thread_count", 0))
 	GameState.pricket_level = int(p.get("pricket_level", 0))
 	GameState.abilities = PackedStringArray(p.get("abilities", []))
@@ -124,6 +126,7 @@ func apply_save_dict(data: Dictionary, slot: int = 1) -> void:
 	GameState.refresh_flame_cap()
 	EventBus.wax_changed.emit(GameState.wax, GameState.wax_max)
 	EventBus.flame_changed.emit(GameState.flame, GameState.flame_cap)
+	EventBus.soul_changed.emit(GameState.soul, GameState.soul_max())
 	EventBus.obol_changed.emit(GameState.obol)
 	EventBus.remnant_changed.emit(GameState.remnant)
 

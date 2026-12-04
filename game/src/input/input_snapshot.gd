@@ -13,6 +13,8 @@ var attack_pressed: bool = false
 var dash_pressed: bool = false
 var cast_pressed: bool = false
 var cast_held: bool = false
+var heal_pressed: bool = false
+var heal_held: bool = false
 var grapple_pressed: bool = false
 var interact_pressed: bool = false
 
@@ -23,12 +25,13 @@ func is_neutral() -> bool:
 		and not jump_pressed and not jump_held
 		and not attack_pressed and not dash_pressed
 		and not cast_pressed and not cast_held
+		and not heal_pressed and not heal_held
 		and not grapple_pressed and not interact_pressed
 	)
 
 
 ## Builds a snapshot from "what is held now" and "what was held last frame".
-## `held` keys (all optional): move_x, move_y (numbers) and jump, attack, dash, cast, grapple, interact (bool).
+## `held` keys (all optional): move_x, move_y (numbers) and jump, attack, dash, cast, heal, grapple, interact (bool).
 ## A `*_pressed` flag is true only on the first frame a button is held.
 static func from_held(held: Dictionary, prev_held: Dictionary) -> InputSnapshot:
 	var s: InputSnapshot = InputSnapshot.new()
@@ -40,6 +43,8 @@ static func from_held(held: Dictionary, prev_held: Dictionary) -> InputSnapshot:
 	s.dash_pressed = bool(held.get("dash", false)) and not bool(prev_held.get("dash", false))
 	s.cast_held = bool(held.get("cast", false))
 	s.cast_pressed = s.cast_held and not bool(prev_held.get("cast", false))
+	s.heal_held = bool(held.get("heal", false))
+	s.heal_pressed = s.heal_held and not bool(prev_held.get("heal", false))
 	s.grapple_pressed = bool(held.get("grapple", false)) and not bool(prev_held.get("grapple", false))
 	s.interact_pressed = bool(held.get("interact", false)) and not bool(prev_held.get("interact", false))
 	return s

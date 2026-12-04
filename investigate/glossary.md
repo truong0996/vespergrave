@@ -7,9 +7,10 @@
 |---|---|---|---|
 | Wax | Sáp | `wax`, `wax_max` | Máu |
 | Wax Shard | Mảnh Sáp | `wax_shard` | 4 mảnh = +1 Wax tối đa |
-| Flame | Lửa | `flame`, `flame_cap` | Tài nguyên: hồi máu, phép, tầm nhìn |
+| Flame | Lửa | `flame`, `flame_cap` | Tài nguyên: phép, tầm nhìn (D-096: không còn hồi máu) |
+| Soul | Linh Hồn | `soul`, `soul_max` | Ô năng lượng hồi máu: đầy → giữ S → +3 Wax (D-096) |
 | Wick Thread | Sợi Bấc | `wick_thread` | 3 sợi = +33 Flame dự trữ |
-| Remelt | Nung Lại | `remelt` | Hành động hồi máu |
+| Remelt | Nung Lại | `remelt` | Hành động hồi máu (giữ S, cần Soul đầy) |
 | Obol | Đồng Obol | `obol` | Tiền tệ |
 | Guttered Remnant | Vũng Sáp Tàn | `guttered_remnant` | Để lại khi chết, chứa Obol |
 | Votive Altar | Bàn Nến | `votive_altar` | Checkpoint/save |

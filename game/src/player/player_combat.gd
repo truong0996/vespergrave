@@ -24,10 +24,8 @@ var slash_active_frames: int = 0
 var slash_cooldown_frames: int = 0
 var recoil_frames: int = 0
 var iframe_frames: int = 0
-var pending_remelt_frames: int = 0
 
 var _recoil_vel_x: float = 0.0
-var _cast_hold_frames: int = 0
 var _slash_info: DamageInfo = null
 var _slash_reach: float = 40.0 ## body centre -> far edge of the slash hitbox, for the smear radius
 var _pogo_done: bool = false
@@ -115,8 +113,6 @@ func reset_action_state() -> void:
 	slash_active_frames = 0
 	slash_cooldown_frames = 0
 	recoil_frames = 0
-	_cast_hold_frames = 0
-	pending_remelt_frames = 0
 	if slash_hitbox != null:
 		slash_hitbox.deactivate()
 	if slash_visual != null:
@@ -141,9 +137,7 @@ func step() -> void:
 
 	if _can_act():
 		_step_slash(snap, ticks)
-		_step_cast_or_remelt(snap, ticks)
-	else:
-		_cast_hold_frames = 0
+		_step_cast_and_heal(snap)
 
 
 func _can_act() -> bool:
@@ -285,6 +279,7 @@ func _handle_enemy_hitbox_overlap(other: Hitbox) -> void:
 	var perfect: bool = other.is_in_parry_window(tuning.parry_window_frames)
 	if perfect:
 		GameState.add_flame(tuning.parry_flame_gain)
+		GameState.add_soul(tuning.soul_parry_gain)
 		player.air_dash_used = false
 		player.air_jump_used = false
 		if other is Projectile:
@@ -330,6 +325,7 @@ func _handle_enemy_hurtbox_overlap(target_hurtbox: Hurtbox) -> void:
 		if target_hurtbox.grants_flame:
 			var flame_gain: int = tuning.flame_hit_gain + SigilData.total_flame_per_hit_bonus() # Kindling bonus/hit (04 §3)
 			GameState.add_flame(flame_gain)
+			GameState.add_soul(tuning.soul_hit_gain)
 		Hitstop.freeze_combat(tuning.hit_enemy_hitstop, player, [target_hurtbox.owner_entity])
 		if slash_dir == Vector2.DOWN and not _pogo_done:
 			_trigger_pogo()
@@ -369,25 +365,18 @@ func _update_recoil() -> void:
 	recoil_frames -= 1
 
 
-func _step_cast_or_remelt(snap: InputSnapshot, ticks: int) -> void:
-	var tap_frames: int = maxi(roundi(tuning.remelt_tap_threshold * ticks), 1)
+## Cast (D) fires a spell on press; Heal (S) starts the Remelt channel when Soul is full (D-096).
+func _step_cast_and_heal(snap: InputSnapshot) -> void:
 	if snap.cast_pressed:
-		if not player.is_on_floor() or GameState.wax >= GameState.wax_max or absf(snap.move_x) > 0.5 or GameState.flame < tuning.remelt_cost:
-			_try_cast_ember_shot(snap)
-			return
-		_cast_hold_frames = 1
-		return
-	if _cast_hold_frames <= 0:
-		return
-	if not snap.cast_held or absf(snap.move_x) > 0.5 or not player.is_on_floor():
-		_cast_hold_frames = 0
 		_try_cast_ember_shot(snap)
-		return
-	_cast_hold_frames += 1
-	if _cast_hold_frames > tap_frames:
-		pending_remelt_frames = _cast_hold_frames
-		_cast_hold_frames = 0
+	if snap.heal_pressed and can_start_heal(snap):
 		player.request_state(&"remelt")
+
+
+## Heal needs a full Soul gauge, missing Wax, solid ground and no movement input.
+func can_start_heal(snap: InputSnapshot) -> bool:
+	return (player.is_on_floor() and GameState.wax < GameState.wax_max and GameState.is_soul_full()
+			and absf(snap.move_x) <= 0.5)
 
 
 func _try_cast_ember_shot(snap: InputSnapshot) -> bool:

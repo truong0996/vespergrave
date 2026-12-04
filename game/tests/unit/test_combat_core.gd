@@ -25,6 +25,11 @@ func test_combat_tuning_loads_doc_values() -> void:
 	assert_eq(tuning.parry_flame_gain, 22)
 	assert_eq(tuning.flame_hit_gain, 11)
 	assert_almost_eq(tuning.remelt_hold_time, 0.85, 0.001)
+	assert_eq(tuning.soul_max, 99)
+	assert_eq(tuning.soul_hit_gain, 9)
+	assert_eq(tuning.soul_parry_gain, 18)
+	assert_eq(tuning.soul_heal_amount, 3)
+	assert_eq(tuning.soul_interrupt_loss, 33)
 
 
 func test_attack_id_deduplicates_hits_on_hurtbox() -> void:

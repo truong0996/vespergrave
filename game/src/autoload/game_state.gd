@@ -15,6 +15,8 @@ var wax_max: int = 5
 var wax: int = 5
 var flame: int = 0
 var flame_cap: int = 99 # set from `progression` in reset_new_game()/refresh_flame_cap()
+## Soul gauge (D-096): filled by hits on enemies, spent whole to heal Wax. Max from CombatTuning.soul_max.
+var soul: int = 0
 var thread_count: int = 0
 var wax_shards: int = 0
 var pricket_level: int = 0
@@ -44,7 +46,7 @@ func _ready() -> void:
 		apply_grant_arg(DebugTools.grant)
 
 
-## `--wax=N` / `--flame=N` (08 §7): start with a given Wax / Flame, for UI screenshots and tests.
+## `--wax=N` / `--flame=N` / `--soul=N` (08 §7): start with a given Wax / Flame / Soul, for UI screenshots and tests.
 ## Called by Main after the room has started (room setup resets the combat state).
 func apply_debug_start_args() -> void:
 	if not OS.is_debug_build():
@@ -55,6 +57,9 @@ func apply_debug_start_args() -> void:
 	var flame_arg: int = CmdlineArgs.get_int(DebugTools.args, "flame", -1)
 	if flame_arg >= 0:
 		set_flame(flame_arg)
+	var soul_arg: int = CmdlineArgs.get_int(DebugTools.args, "soul", -1)
+	if soul_arg >= 0:
+		set_soul(soul_arg)
 
 
 func _process(delta: float) -> void:
@@ -234,6 +239,38 @@ func add_flame(amount: int) -> int:
 	return gained
 
 
+func soul_max() -> int:
+	return (load(CombatTuning.PATH) as CombatTuning).soul_max
+
+
+func set_soul(value: int) -> void:
+	var clamped: int = clampi(value, 0, soul_max())
+	if clamped == soul:
+		return
+	soul = clamped
+	EventBus.soul_changed.emit(soul, soul_max())
+
+
+func add_soul(amount: int) -> int:
+	if amount <= 0 or soul >= soul_max():
+		return 0
+	var gained: int = mini(amount, soul_max() - soul)
+	set_soul(soul + gained)
+	return gained
+
+
+func lose_soul(amount: int) -> int:
+	if amount <= 0 or soul <= 0:
+		return 0
+	var lost: int = mini(amount, soul)
+	set_soul(soul - lost)
+	return lost
+
+
+func is_soul_full() -> bool:
+	return soul >= soul_max()
+
+
 func spend_flame(amount: int) -> bool:
 	if amount <= 0:
 		return true
@@ -375,9 +412,11 @@ func mark_room_visited(room_id: String) -> void:
 func reset_combat_state() -> void:
 	wax = wax_max
 	flame = 0
+	soul = 0
 	refresh_flame_cap()
 	EventBus.wax_changed.emit(wax, wax_max)
 	EventBus.flame_changed.emit(flame, flame_cap)
+	EventBus.soul_changed.emit(soul, soul_max())
 	EventBus.obol_changed.emit(obol)
 
 

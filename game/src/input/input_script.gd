@@ -6,11 +6,11 @@ extends RefCounted
 ##   [ {"frames": 30, "input": {"move_x": 1}},
 ##     {"frames": 1,  "input": {"move_x": 1, "jump": true}},
 ##     {"frames": 20, "input": {"move_x": 1, "jump": true}} ]
-## `input` describes what is HELD. Keys: move_x, move_y (-1..1) and jump, attack, dash, cast, grapple,
+## `input` describes what is HELD. Keys: move_x, move_y (-1..1) and jump, attack, dash, cast, heal, grapple,
 ## interact (bool). Missing keys = not held. `*_pressed` edges are derived by InputSnapshot.from_held().
 ## After the last segment, step() keeps returning neutral snapshots.
 
-const BUTTONS: PackedStringArray = ["jump", "attack", "dash", "cast", "grapple", "interact"]
+const BUTTONS: PackedStringArray = ["jump", "attack", "dash", "cast", "heal", "grapple", "interact"]
 const AXES: PackedStringArray = ["move_x", "move_y"]
 
 var error_message: String = ""

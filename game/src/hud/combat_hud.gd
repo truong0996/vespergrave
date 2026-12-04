@@ -1,11 +1,13 @@
 class_name CombatHud
 extends CanvasLayer
-## HUD (M6-4): Wax niches (WaxDisplay), Flame vessel (FlameVessel, 0..99 with 33/66 ticks), Obol count.
+## HUD (M6-4): Wax niches (WaxDisplay), Flame vessel (FlameVessel, 0..99 with 33/66 ticks), Soul gauge, Obol count.
 ## Listens to EventBus; never holds gameplay logic.
 
 var _vessel: FlameVessel
 var _wax_display: WaxDisplay
 var _flame_label: Label
+var _soul_gauge: SoulGauge
+var _soul_key: Label
 var _obol_label: Label
 var _banner_box: VBoxContainer
 var _banner_title: Label
@@ -21,6 +23,7 @@ func _init() -> void:
 func _ready() -> void:
 	EventBus.wax_changed.connect(_on_wax_changed)
 	EventBus.flame_changed.connect(_on_flame_changed)
+	EventBus.soul_changed.connect(_on_soul_changed)
 	EventBus.obol_changed.connect(_on_obol_changed)
 	EventBus.item_picked_up.connect(_on_item_picked_up)
 	refresh()
@@ -36,6 +39,7 @@ func _process(delta: float) -> void:
 func refresh() -> void:
 	_on_wax_changed(GameState.wax, GameState.wax_max)
 	_on_flame_changed(GameState.flame, GameState.flame_cap)
+	_on_soul_changed(GameState.soul, GameState.soul_max())
 	_on_obol_changed(GameState.obol)
 
 
@@ -66,6 +70,17 @@ func _build_ui() -> void:
 	_flame_label.add_theme_color_override(&"font_outline_color", Color.BLACK)
 	_flame_label.add_theme_constant_override(&"outline_size", 2)
 	info_row.add_child(_flame_label)
+
+	_soul_gauge = SoulGauge.new()
+	info_row.add_child(_soul_gauge)
+
+	_soul_key = Label.new()
+	_soul_key.add_theme_font_size_override(&"font_size", 8)
+	_soul_key.add_theme_color_override(&"font_color", SoulGauge.COLOR_FULL)
+	_soul_key.add_theme_color_override(&"font_outline_color", Color.BLACK)
+	_soul_key.add_theme_constant_override(&"outline_size", 2)
+	_soul_key.visible = false
+	info_row.add_child(_soul_key)
 
 	var obol_tex: Texture2D = GoldenTex.load_texture("res://assets/_golden/icon_obol.png")
 	if obol_tex != null:
@@ -109,11 +124,20 @@ func _build_ui() -> void:
 
 func _on_wax_changed(current: int, max_value: int) -> void:
 	_wax_display.set_wax(current, max_value)
+	if _soul_gauge != null:
+		_on_soul_changed(GameState.soul, GameState.soul_max())
 
 
 func _on_flame_changed(current: int, cap: int) -> void:
 	_vessel.set_flame(current, cap)
 	_flame_label.text = "%d/%d" % [current, cap]
+
+
+func _on_soul_changed(current: int, max_value: int) -> void:
+	_soul_gauge.set_soul(current, max_value)
+	# A full gauge tells the player which key heals (it follows the rebinding in Settings).
+	_soul_key.visible = current >= max_value and GameState.wax < GameState.wax_max
+	_soul_key.text = "[%s]" % SettingsConfig.get_action_key_label("heal")
 
 
 func _on_obol_changed(amount: int) -> void:

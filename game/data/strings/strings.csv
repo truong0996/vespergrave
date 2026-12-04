@@ -83,7 +83,8 @@ SET_PRESS_KEY,Press key...,Nhấn phím...
 SET_KEY_JUMP,Jump,Nhảy
 SET_KEY_ATTACK,Slash / Parry,Chém / Đỡ đòn
 SET_KEY_DASH,Flicker / Dash,Lướt
-SET_KEY_CAST,Cast / Remelt,Phép / Nung Sáp
+SET_KEY_CAST,Cast,Phép
+SET_KEY_HEAL,Heal (full Soul),Hồi máu (đầy Linh hồn)
 SET_KEY_INTERACT,Interact,Tương tác
 SET_KEY_MAP,Map,Bản đồ
 ALTAR_LIGHT,[{act:interact}] Light,[{act:interact}] Thắp

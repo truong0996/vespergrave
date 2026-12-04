@@ -261,8 +261,8 @@ func take_damage(info: DamageInfo) -> bool:
 	if combat != null and combat.iframe_frames > 0:
 		return false
 	if state_name == &"remelt":
-		# Getting hit during Remelt cancels it AND loses 33 Flame (03 §5).
-		GameState.lose_flame(combat_tuning.remelt_cost)
+		# Getting hit during Remelt cancels it AND loses 33 Soul (03 §5.2).
+		GameState.lose_soul(combat_tuning.soul_interrupt_loss)
 	if combat != null:
 		combat.reset_action_state()
 	GameState.damage_wax(info.amount)
