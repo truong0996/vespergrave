@@ -79,6 +79,20 @@ func test_play_is_idempotent_and_crossfade_swaps_players() -> void:
 	assert_false(first.playing, "faded-out player stops")
 
 
+func test_track_streams_loop_and_become_audible_while_playing() -> void:
+	Music.play(&"hub", 0.2)
+	for _i: int in 30:
+		await get_tree().process_frame
+	var p: AudioStreamPlayer = Music._players[Music._active]
+	assert_true(p.playing)
+	assert_eq(p.bus, &"Music")
+	assert_true(p.stream is AudioStreamOggVorbis)
+	assert_true((p.stream as AudioStreamOggVorbis).loop, "music loops")
+	assert_gt(p.stream.get_length(), 30.0, "full-length loop, not a stub")
+	assert_gt(p.volume_db, -20.0, "faded in from silence")
+	assert_gt(p.get_playback_position(), 0.0, "playback advances")
+
+
 func test_unknown_track_is_ignored() -> void:
 	Music.play(&"hub")
 	Music.play(&"nope")
