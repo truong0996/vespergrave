@@ -22,6 +22,23 @@ func _ready() -> void:
 		_show_title_menu()
 
 
+## F11 or Alt+Enter toggles borderless-style fullscreen in every build (the launch flag `--fullscreen` also works).
+func _unhandled_key_input(event: InputEvent) -> void:
+	var key: InputEventKey = event as InputEventKey
+	if key == null or not key.pressed or key.echo:
+		return
+	if key.keycode == KEY_F11 or (key.keycode == KEY_ENTER and key.alt_pressed):
+		toggle_fullscreen()
+		get_viewport().set_input_as_handled()
+
+
+static func toggle_fullscreen() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var full: bool = DisplayServer.window_get_mode() in [DisplayServer.WINDOW_MODE_FULLSCREEN, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN]
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)
+
+
 func _show_title_menu() -> void:
 	GameState.track_play_time = false
 	_teardown_world()

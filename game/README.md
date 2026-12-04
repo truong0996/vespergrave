@@ -6,6 +6,7 @@ Run every command from the repo root `F:\temp\my-stuff\vespergrave\`. `godot` = 
 ```
 godot-editor game/project.godot          # open editor, press F5
 godot --path game                        # run directly
+godot --path game --fullscreen           # start fullscreen (in game: F11 or Alt+Enter toggles)
 godot --headless --path game --quit      # smoke test: project loads without errors
 ```
 
