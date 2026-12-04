@@ -440,3 +440,11 @@
 **Đã làm:** thêm `README.md` ở gốc (giới thiệu, trạng thái, cách chạy/test, cấu trúc repo, trỏ tới docs). Không đổi code hay quyết định.
 **Việc tiếp theo:** user chạy `! git -C /home/haise/Documents/code/vespergrave push` để README lên GitHub (G5).
 **Blocker:** không.
+
+## Phiên — 2026-12-05 (Gemini — Collaborator, CI & Branch Protection)
+**Đã làm:**
+- Mời `hunghuynh118` làm collaborator (`write`) cho `truong0996/vespergrave` (sau khi user mở Public repo để dùng Branch Protection).
+- Thêm `.github/workflows/ci.yml`: chạy song song `python-tests` (art + audio unittest) và `godot-tests` (Godot `4.7.2-stable` headless `--import` + GUT `-gexit`) khi có PR/push vào `main`.
+- Ghi `D-098` vào `decision-log.md` và bật Branch Protection cho `main`: `enforce_admins=true`, bắt buộc PR (`required_approving_review_count=0`, tự merge được không cần approve), bắt buộc pass `python-tests` & `godot-tests`, chặn force push & xóa nhánh.
+**Kiểm tra:** Python tests 46 + 13 pass; GUT với `HOME` sạch test `test_input_map.gd` 3/3 pass (chạy full với `user://settings.cfg` cũ của máy đạt 359/360 do keybind `interact`/`map` cũ); CI trên GitHub Actions đã chạy và xác nhận pass.
+**Blocker:** không (`hunghuynh118` chỉ cần accept lời mời collaborator trên GitHub).
