@@ -132,6 +132,54 @@ static func hit(tree: SceneTree, at: Vector2, dir: Vector2) -> void:
 		smoke.emit(spec, at, heading, t.hit_smoke_count)
 
 
+## An enemy dies: its body melts into a wax puddle on the floor, wax drips fall, Gloam smoke climbs (11 §8).
+## `at` = body centre, `body_size` = collision body, so the puddle sits on the floor under it.
+static func enemy_death(tree: SceneTree, at: Vector2, body_size: Vector2) -> void:
+	var root: Node = container(tree)
+	if root == null:
+		return
+	var t: FxTuning = FxTuning.load_default()
+	var foot: Vector2 = at + Vector2(0.0, body_size.y * 0.5)
+	var puddle: FxWaxPuddle = FxWaxPuddle.new()
+	puddle.pos = foot
+	puddle.half_width = maxf(body_size.x * t.death_puddle_width_ratio, 6.0)
+	puddle.frames = t.death_puddle_frames
+	root.add_child(puddle)
+	if t.death_wax_count > 0:
+		var drips: FxSparks = FxSparks.new()
+		var spec: FxSparks.Spec = FxSparks.Spec.new()
+		spec.kind = FxSparks.Kind.DOT
+		spec.spread = 1.3
+		spec.speed_min = 15.0
+		spec.speed_max = 80.0
+		spec.life_min = 14
+		spec.life_max = 28
+		spec.color_a = FxColors.W3
+		spec.color_b = FxColors.W2
+		spec.size = 1.9
+		spec.gravity = 320.0 # wax drips fall
+		spec.drag = 0.04
+		root.add_child(drips)
+		drips.emit(spec, at, -PI * 0.5, t.death_wax_count) # burst upward then rain down
+	if t.death_smoke_count > 0:
+		var smoke: FxSparks = FxSparks.new()
+		var sspec: FxSparks.Spec = FxSparks.Spec.new()
+		sspec.kind = FxSparks.Kind.DOT
+		sspec.spread = 0.8
+		sspec.speed_min = 12.0
+		sspec.speed_max = 45.0
+		sspec.life_min = 28
+		sspec.life_max = 48
+		sspec.color_a = FxColors.G4
+		sspec.color_b = FxColors.G1
+		sspec.size = 3.0
+		sspec.grow = 1.8
+		sspec.gravity = -42.0 # Gloam smoke climbs (11 §3)
+		sspec.drag = 0.05
+		root.add_child(smoke)
+		smoke.emit(sspec, at, -PI * 0.5, t.death_smoke_count)
+
+
 ## Perfect parry: a bigger, brighter burst (warm = parry-able, 11 §2).
 static func parry(tree: SceneTree, at: Vector2, dir: Vector2) -> void:
 	var root: Node = container(tree)

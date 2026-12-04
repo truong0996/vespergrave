@@ -48,6 +48,13 @@ static var _cached: FxTuning = null
 @export var hit_spark_count: int = 12
 ## Gloam smoke bleeding out of a struck enemy.
 @export var hit_smoke_count: int = 5
+
+# --- Enemy death: melts into wax + Gloam smoke (11 §8) ---
+@export var death_wax_count: int = 14
+@export var death_smoke_count: int = 9
+@export var death_puddle_frames: int = 50
+## Puddle half-width as a fraction of the enemy's body width.
+@export var death_puddle_width_ratio: float = 0.85
 @export var parry_ring_radius: float = 40.0
 @export var parry_ray_count: int = 14
 @export var parry_spark_count: int = 22

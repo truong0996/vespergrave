@@ -54,12 +54,14 @@ The full GUT run takes a few minutes; it is `--headless`, so no window ever open
 ```
 # game screenshot (command must START with xvfb-run; use absolute paths)
 xvfb-run -a -s "-screen 0 1920x1080x24" godot --path /abs/repo/game --resolution 1280x720 -- --room=r0_05 --grant=all --wax=3 --flame=80 --screenshot=/abs/out.png --quit-after=90
-# every menu, EN + VI (tools/ui_shots.tscn) and the Taper flame states (tools/flame_shots.tscn)
+# every menu, EN + VI (tools/ui_shots.tscn), the Taper flame states (tools/flame_shots.tscn), enemy death melt (tools/death_shots.tscn)
 xvfb-run -a -s "-screen 0 1920x1080x24" godot --path /abs/repo/game --resolution 1280x720 res://tools/ui_shots.tscn -- --out=/abs/dir
 xvfb-run -a -s "-screen 0 1920x1080x24" godot --path /abs/repo/game --resolution 1280x720 res://tools/flame_shots.tscn -- --out=/abs/flame.png
+xvfb-run -a -s "-screen 0 1920x1080x24" godot --path /abs/repo/game --resolution 1280x720 res://tools/death_shots.tscn -- --out=/abs/death.png
 ```
 - Never take screenshots with a plain `godot --path game ...` on a desktop session: it opens a window. Tests are always `--headless`.
 - Menu/tool scenes run in the 640×360 logical viewport (`stretch=canvas_items`): lay out in logical units, not in output pixels.
+- The first rendered frame of a scene is blank: a capture tool must wait a few `process_frame`s before reading the viewport.
 - Run one Godot at a time while the full GUT suite is running (timing-based tests).
 Tests live in `tests/unit/` and `tests/integration/`, files named `test_*.gd`, `extends GutTest`.
 

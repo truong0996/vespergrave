@@ -120,7 +120,7 @@
 - [ ] Export Windows + Linux; thử Steam Deck
 
 ## Backlog (chưa xếp lịch)
-- Art quái/boss M6-3 còn thiếu: `parry_totem` (chưa có sprite), strip chết/hurt riêng (hiện chỉ HitFlash + biến mất), VFX đạn/sóng xung kích (`Projectile`, shockwave, mound) vẫn là Polygon2D, Snuffer (áo tối) khó đọc trên nền R1 tối — cân nhắc viền sáng chọn lọc / rim light
+- Art quái/boss M6-3 còn thiếu: `parry_totem` (chưa có sprite), strip chết/hurt riêng (hiện HitFlash + hiệu ứng tan thành sáp `Fx.enemy_death`, D-075), VFX đạn/sóng xung kích (`Projectile`, shockwave, mound) vẫn là Polygon2D, Snuffer (áo tối) khó đọc trên nền R1 tối — cân nhắc viền sáng chọn lọc / rim light
 - Art HD còn thiếu: tileset HD R0/R1 (tile pixel lệch nét cạnh nền HD), HUD/menu dùng `assets/hd/ui/` (M6-4), Taper chạy chỉ 2 pose (thiếu pose wall-slide/glide/cast/death/rest riêng → đang mượn pose gần nhất), Snuffer telegraph gần giống idle (nên gen lại pose thế thủ cầm gậy dọc), Gutterling pose 2–3 hơi giống người (chỉ dùng pose 1), quái chưa có pose chết/hurt, overlay parry flash vẫn pixel
 - Hitbox boss nhỏ hơn sprite (sprite ~42–47 px, thân 40–44 px) — duyệt ở G3, nếu cần chỉnh `body_size` trong `.tres` (D-063)
 - Gravewarden arena 3 tầng (06 §5.2); arena Sentinel 1 màn hình + bệ (06 §4)

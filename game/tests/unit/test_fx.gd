@@ -370,3 +370,62 @@ func test_candle_flame_draws_in_every_state_without_errors() -> void:
 		await get_tree().process_frame # the engine runs _process + _draw; draw errors would fail the test
 		await get_tree().process_frame
 	assert_true(flame.is_inside_tree())
+
+
+func test_wax_puddle_spreads_then_fades_and_frees() -> void:
+	assert_eq(FxWaxPuddle.spread_at(0, 50), 0.0)
+	assert_gt(FxWaxPuddle.spread_at(10, 50), FxWaxPuddle.spread_at(3, 50), "spreads quickly at first")
+	assert_eq(FxWaxPuddle.spread_at(50, 50), 1.0)
+	assert_eq(FxWaxPuddle.opacity_at(10, 50), 1.0, "holds, then cools")
+	assert_lt(FxWaxPuddle.opacity_at(40, 50), 1.0)
+	assert_eq(FxWaxPuddle.opacity_at(50, 50), 0.0)
+	var puddle: FxWaxPuddle = FxWaxPuddle.new()
+	puddle.frames = 5
+	_root.add_child(puddle)
+	for i: int in 6:
+		puddle.step()
+	assert_true(puddle.is_queued_for_deletion(), "frees after its frames")
+
+
+func test_enemy_death_spawns_puddle_on_the_floor_wax_drips_and_gloam_smoke() -> void:
+	var body: Vector2 = Vector2(20.0, 30.0)
+	Fx.enemy_death(get_tree(), Vector2(200.0, 100.0), body)
+	var puddles: Array[FxWaxPuddle] = []
+	var emitters: Array[FxSparks] = []
+	for child: Node in _root.get_children():
+		if child is FxWaxPuddle:
+			puddles.append(child as FxWaxPuddle)
+		elif child is FxSparks:
+			emitters.append(child as FxSparks)
+	assert_eq(puddles.size(), 1)
+	assert_eq(puddles[0].pos, Vector2(200.0, 115.0), "puddle sits at the foot (centre + half body height)")
+	assert_gt(puddles[0].half_width, body.x * 0.5, "wider than the body once spread")
+	assert_eq(emitters.size(), 2, "wax drips + Gloam smoke")
+	for e: FxSparks in emitters:
+		assert_gt(e.count(), 0)
+
+
+func test_enemy_death_uses_wax_and_gloam_colours_only() -> void:
+	Fx.enemy_death(get_tree(), Vector2.ZERO, Vector2(14.0, 14.0))
+	for child: Node in _root.get_children():
+		var sparks: FxSparks = child as FxSparks
+		if sparks == null:
+			continue
+		for part: FxSparks.Particle in sparks._particles:
+			for c: Color in [part.spec.color_a, part.spec.color_b]:
+				# 11 §2: no Flame ramp (that is the faction colour of Taper), only wax (W) and Gloam (G).
+				assert_true(c in [FxColors.W2, FxColors.W3, FxColors.G1, FxColors.G4], "wax/Gloam only: %s" % c)
+
+
+func test_killing_an_enemy_spawns_the_melt_effect() -> void:
+	var enemy: Gutterling = EnemyFactory.create("gutterling", "test/fx_death") as Gutterling
+	_root.add_child(enemy)
+	enemy.global_position = Vector2(300.0, 200.0)
+	var before: int = _root.get_child_count()
+	enemy._on_died()
+	var puddles: int = 0
+	for child: Node in _root.get_children():
+		if child is FxWaxPuddle:
+			puddles += 1
+	assert_eq(puddles, 1, "one puddle per death")
+	assert_gt(_root.get_child_count(), before)

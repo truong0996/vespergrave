@@ -345,6 +345,7 @@ func _on_died() -> void:
 	Hitstop.freeze_combat(combat_tuning.kill_enemy_hitstop, _find_player(), [self])
 	CameraRig.shake_current(get_tree(), combat_tuning.kill_screenshake_intensity, combat_tuning.kill_screenshake_duration)
 	_spawn_obols()
+	Fx.enemy_death(get_tree(), global_position, data.body_size)
 	EventBus.enemy_killed.emit(self, data.obol_reward)
 	queue_free()
 
