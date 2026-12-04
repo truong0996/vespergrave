@@ -415,3 +415,4 @@
 **Việc tiếp theo / cần user:** (1) nghe thử 4 track (`godot --path game` rồi vào title / R0 / R1 / boss `r1_07`) và nói muốn đổi gì (tông, nhịp, độ to; mỗi track chỉnh trong `synth_music.py`); (2) chơi thử Hot Wax ở `r1_21`; (3) backlog nhạc: ducking khi telegraph, layer P3 boss.
 **Blocker:** không.
 - **Bổ sung:** ducking nhạc (D-081) khi `telegraph`/`parry`/`clash` (−5 dB, giữ 0.35 s, hồi 14 dB/s); `test_music.gd` 8 (thêm test phát thật: ogg loop, fade-in, vị trí phát tiến lên).
+- **Sửa bug sóng xung kích Sentinel (D-082):** test `test_lychgate_sentinel` fail khi chạy riêng hóa ra là lỗi dữ liệu (đáy sóng dính mặt nền → sóng chết ngay lúc sinh ra, cả khi chơi thật). Đổi `shockwave_offset_y` 12 → 10 + test hồi quy (xác nhận fail với 12, pass với 10, ổn định 3 lần chạy riêng).

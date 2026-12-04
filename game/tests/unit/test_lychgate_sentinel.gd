@@ -93,3 +93,21 @@ func test_sentinel_stagger_parry_phase2_shockwaves_and_defeat_opens_gate() -> vo
 		if c is ObolDrop:
 			obol_sum += (c as ObolDrop).value
 	assert_eq(obol_sum, 100, "Sentinel drops 100 Obol")
+
+
+func test_phase2_shockwaves_travel_along_the_floor_instead_of_dying_on_spawn() -> void:
+	# Regression: the wave's bottom edge used to sit exactly on the floor top (offset_y 12 + half height 8
+	# = boss half height 20), so it hit the tiles right after spawning and vanished in some runs.
+	assert_true(RoomManager.start("r0_07", "L"))
+	await _frames(4)
+	var boss: LychgateSentinel = get_tree().get_first_node_in_group(&"bosses") as LychgateSentinel
+	boss.intro_frames = 0
+	boss.hurtbox.receive_hit(null, DamageInfo.create(32, _player, Vector2.RIGHT))
+	boss.current_attack = &"mace_slam"
+	boss._begin_active(_player)
+	var origin_x: float = boss.global_position.x
+	await _frames(20)
+	var waves: Array[Node] = RoomManager.current_room.get_children().filter(func(n: Node) -> bool: return n is Projectile)
+	assert_eq(waves.size(), 2, "both waves still alive after 20 frames")
+	for w: Node in waves:
+		assert_gt(absf((w as Node2D).global_position.x - origin_x), 30.0, "wave moved away from the boss")

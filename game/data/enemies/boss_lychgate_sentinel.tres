@@ -70,7 +70,7 @@ ai = Dictionary[StringName, float]({
 &"leap_shake_duration": 0.15,
 &"leap_slam_punish": 0.6,
 &"shockwave_offset_x": 18.0,
-&"shockwave_offset_y": 12.0,
+&"shockwave_offset_y": 10.0,
 &"shockwave_speed": 200.0,
 &"shockwave_damage": 1.0,
 &"shockwave_lifetime": 1.5,
