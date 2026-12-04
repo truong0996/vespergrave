@@ -105,3 +105,23 @@ func test_disabled_tracks_state_but_plays_nothing() -> void:
 	assert_eq(Music.current, &"hub")
 	for p: AudioStreamPlayer in Music._players:
 		assert_false(p.playing)
+
+
+func test_telegraph_and_parry_cues_duck_the_music_then_it_recovers() -> void:
+	Sfx.enabled = true
+	Sfx._last_ms.clear()
+	Music.play(&"hub", 0.01)
+	for _i: int in 5:
+		Music._process(0.05)
+	var normal_db: float = Music._players[Music._active].volume_db
+	assert_true(Sfx.play(&"telegraph"))
+	assert_lt(Music._duck_db, -1.0, "telegraph ducks the music")
+	Music._process(0.01)
+	assert_lt(Music._players[Music._active].volume_db, normal_db - 1.0, "ducked volume applied")
+	for _i: int in 40:
+		Music._process(0.05) # hold (0.35 s) then recover
+	assert_eq(Music._duck_db, 0.0, "recovers fully")
+	assert_almost_eq(Music._players[Music._active].volume_db, normal_db, 0.5)
+	Sfx._last_ms.clear()
+	assert_true(Sfx.play(&"jump"))
+	assert_eq(Music._duck_db, 0.0, "ordinary sounds do not duck")

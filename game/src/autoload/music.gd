@@ -9,6 +9,10 @@ const MANIFEST_PATH: String = DIR + "music_manifest.json"
 const DEFAULT_FADE: float = 2.0
 const BOSS_FADE: float = 0.8
 const SILENT_DB: float = -60.0
+## Ducking (07 §5.3): telegraph / parry cues sit above the music. Dip, hold, then recover.
+const DUCK_DB: float = -5.0
+const DUCK_HOLD: float = 0.35
+const DUCK_RECOVER_DB_PER_SEC: float = 14.0
 ## Region id (Room.region_id) -> track id. Unlisted regions (test rooms) stay silent.
 const REGION_TRACKS: Dictionary = {"r0": &"hub", "r1": &"r1"}
 
@@ -23,6 +27,8 @@ var _targets: Array[float] = [0.0, 0.0]
 var _fade_times: Array[float] = [DEFAULT_FADE, DEFAULT_FADE]
 var _active: int = 0 ## index of the player carrying `current`
 var _region_track: StringName = &""
+var _duck_db: float = 0.0 ## current extra attenuation (<= 0)
+var _duck_hold: float = 0.0
 var _bosses: Array[BossBase] = [] ## living bosses of the current room
 
 
@@ -72,9 +78,17 @@ func stop(fade: float = DEFAULT_FADE) -> void:
 	play(&"", fade)
 
 
+## Briefly dips the music so a gameplay cue (telegraph, parry) reads clearly. Repeated calls extend the hold.
+func duck(db: float = DUCK_DB, hold: float = DUCK_HOLD) -> void:
+	_duck_db = minf(_duck_db, db)
+	_duck_hold = maxf(_duck_hold, hold)
+
+
 ## Hard stop with no fade (teardown / tests).
 func silence() -> void:
 	current = &""
+	_duck_db = 0.0
+	_duck_hold = 0.0
 	for i: int in 2:
 		_levels[i] = 0.0
 		_targets[i] = 0.0
@@ -83,6 +97,10 @@ func silence() -> void:
 
 
 func _process(delta: float) -> void:
+	if _duck_hold > 0.0:
+		_duck_hold -= delta
+	elif _duck_db < 0.0:
+		_duck_db = minf(_duck_db + DUCK_RECOVER_DB_PER_SEC * delta, 0.0)
 	for i: int in 2:
 		var p: AudioStreamPlayer = _players[i]
 		if not p.playing and _levels[i] <= 0.0:
@@ -97,7 +115,7 @@ func _process(delta: float) -> void:
 			track_db = float(_info[current].get("volume_db", 0.0))
 		elif p.stream != null:
 			track_db = _track_db_for(p.stream)
-		p.volume_db = linear_to_db(maxf(_levels[i], 0.0001)) + track_db
+		p.volume_db = linear_to_db(maxf(_levels[i], 0.0001)) + track_db + _duck_db
 
 
 func _track_db_for(stream: AudioStream) -> float:

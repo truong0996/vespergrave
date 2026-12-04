@@ -13,6 +13,8 @@ const UI_FOCUS_GRACE_MS: int = 150
 const STEP_INTERVAL: float = 0.28
 const AMBIENT_FADE_DB_PER_SEC: float = 40.0
 const SILENT_DB: float = -60.0
+## Cues that must read over the music (07 §5.3): they duck the Music bus a little (`Music.duck`).
+const DUCKING_IDS: Array[StringName] = [&"telegraph", &"parry", &"clash"]
 
 var enabled: bool = true
 var play_count: int = 0
@@ -121,6 +123,8 @@ func play(id: StringName, volume_db: float = 0.0, pitch: float = 1.0) -> bool:
 	_last_ms[id] = now
 	play_count += 1
 	last_played = id
+	if DUCKING_IDS.has(id):
+		Music.duck()
 	return true
 
 
