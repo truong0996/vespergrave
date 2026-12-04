@@ -1,7 +1,7 @@
 class_name SettingsMenu
 extends CanvasLayer
 ## Settings modal accessible from TitleMenu or PauseMenu (09 M4-15):
-## Audio volumes (Master/Music/SFX), Screenshake toggle, Language (EN/VN), Key Rebinding.
+## Audio volumes (Master/Music/SFX/Ambient), Screenshake toggle, Language (EN/VN), Key Rebinding.
 
 signal closed
 
@@ -9,6 +9,7 @@ var _title_label: Label
 var _master_btn: Button
 var _music_btn: Button
 var _sfx_btn: Button
+var _ambient_btn: Button
 var _shake_btn: Button
 var _lang_btn: Button
 var _reset_btn: Button
@@ -61,6 +62,7 @@ func refresh() -> void:
 	_master_btn.text = "%s: %d%%" % [tr("SET_MASTER_VOL"), roundi(SettingsConfig.master_volume * 100.0)]
 	_music_btn.text = "%s: %d%%" % [tr("SET_MUSIC_VOL"), roundi(SettingsConfig.music_volume * 100.0)]
 	_sfx_btn.text = "%s: %d%%" % [tr("SET_SFX_VOL"), roundi(SettingsConfig.sfx_volume * 100.0)]
+	_ambient_btn.text = "%s: %d%%" % [tr("SET_AMBIENT_VOL"), roundi(SettingsConfig.ambient_volume * 100.0)]
 	_shake_btn.text = "%s: %s" % [tr("SET_SHAKE"), tr("UI_ON") if GameState.screenshake_enabled else tr("UI_OFF")]
 	_lang_btn.text = "%s: %s" % [tr("SET_LANGUAGE"), "Tiếng Việt (VI)" if SettingsConfig.language == "vi" else "English (EN)"]
 	_reset_btn.text = tr("SET_RESET_KEYS")
@@ -126,11 +128,23 @@ func _build_ui() -> void:
 	_title_label.add_theme_color_override(&"font_color", Color("#ffc857"))
 	vbox.add_child(_title_label)
 
+	var master_row: HBoxContainer = HBoxContainer.new()
+	master_row.add_theme_constant_override(&"separation", 4)
+	vbox.add_child(master_row)
+
 	_master_btn = _make_btn(func() -> void:
 		SettingsConfig.set_master_volume(_cycle_volume(SettingsConfig.master_volume))
 		refresh()
 	)
-	vbox.add_child(_master_btn)
+	_master_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	master_row.add_child(_master_btn)
+
+	_ambient_btn = _make_btn(func() -> void:
+		SettingsConfig.set_ambient_volume(_cycle_volume(SettingsConfig.ambient_volume))
+		refresh()
+	)
+	_ambient_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	master_row.add_child(_ambient_btn)
 
 	var vol_row: HBoxContainer = HBoxContainer.new()
 	vol_row.add_theme_constant_override(&"separation", 4)

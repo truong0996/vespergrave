@@ -1,7 +1,7 @@
 class_name SettingsConfig
 extends RefCounted
 ## Persistent user settings stored in `user://settings.cfg` (09 M4-15):
-## audio volumes (Master/Music/SFX), screenshake, EN/VI locale, and primary key rebinding.
+## audio volumes (Master/Music/SFX/Ambient), screenshake, EN/VI locale, and primary key rebinding.
 
 const SETTINGS_PATH: String = "user://settings.cfg"
 const REBINDABLE_ACTIONS: PackedStringArray = ["jump", "attack", "dash", "cast", "interact", "map"]
@@ -10,6 +10,7 @@ static var config_path: String = SETTINGS_PATH
 static var master_volume: float = 1.0
 static var music_volume: float = 0.85
 static var sfx_volume: float = 1.0
+static var ambient_volume: float = 1.0
 static var language: String = "en"
 static var _defaults_captured: bool = false
 static var _default_events: Dictionary = {}
@@ -35,6 +36,7 @@ static func load_and_apply(path: String = "") -> void:
 		master_volume = clampf(float(cfg.get_value("audio", "master", 1.0)), 0.0, 1.0)
 		music_volume = clampf(float(cfg.get_value("audio", "music", 0.85)), 0.0, 1.0)
 		sfx_volume = clampf(float(cfg.get_value("audio", "sfx", 1.0)), 0.0, 1.0)
+		ambient_volume = clampf(float(cfg.get_value("audio", "ambient", 1.0)), 0.0, 1.0)
 		GameState.screenshake_enabled = bool(cfg.get_value("video", "screenshake", true))
 		language = str(cfg.get_value("locale", "language", "en"))
 		for action: String in REBINDABLE_ACTIONS:
@@ -51,6 +53,7 @@ static func save(path: String = "") -> void:
 	cfg.set_value("audio", "master", master_volume)
 	cfg.set_value("audio", "music", music_volume)
 	cfg.set_value("audio", "sfx", sfx_volume)
+	cfg.set_value("audio", "ambient", ambient_volume)
 	cfg.set_value("video", "screenshake", GameState.screenshake_enabled)
 	cfg.set_value("locale", "language", language)
 	for action: String in REBINDABLE_ACTIONS:
@@ -64,6 +67,7 @@ static func apply_runtime() -> void:
 	_apply_bus("Master", master_volume)
 	_apply_bus("Music", music_volume)
 	_apply_bus("SFX", sfx_volume)
+	_apply_bus("Ambient", ambient_volume)
 	var loc: String = "vi" if language == "vi" else "en"
 	if TranslationServer.get_locale() != loc:
 		TranslationServer.set_locale(loc)
@@ -82,6 +86,11 @@ static func set_music_volume(val: float) -> void:
 static func set_sfx_volume(val: float) -> void:
 	sfx_volume = clampf(val, 0.0, 1.0)
 	_apply_bus("SFX", sfx_volume)
+
+
+static func set_ambient_volume(val: float) -> void:
+	ambient_volume = clampf(val, 0.0, 1.0)
+	_apply_bus("Ambient", ambient_volume)
 
 
 static func set_language(loc: String) -> void:

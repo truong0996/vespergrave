@@ -16,6 +16,7 @@ func before_each() -> void:
 	SettingsConfig.set_master_volume(1.0)
 	SettingsConfig.set_music_volume(0.85)
 	SettingsConfig.set_sfx_volume(1.0)
+	SettingsConfig.set_ambient_volume(1.0)
 	SettingsConfig.set_language("en")
 	GameState.screenshake_enabled = true
 
@@ -26,6 +27,7 @@ func after_each() -> void:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_CFG))
 	SettingsConfig.reset_default_bindings()
 	SettingsConfig.set_master_volume(1.0)
+	SettingsConfig.set_ambient_volume(1.0)
 	SettingsConfig.set_language(_prev_locale)
 	SettingsConfig.config_path = SettingsConfig.SETTINGS_PATH
 	GameState.screenshake_enabled = true
@@ -35,6 +37,7 @@ func test_settings_persist_volume_shake_locale_and_key_rebinding() -> void:
 	SettingsConfig.set_master_volume(0.5)
 	SettingsConfig.set_music_volume(0.25)
 	SettingsConfig.set_sfx_volume(0.75)
+	SettingsConfig.set_ambient_volume(0.4)
 	GameState.screenshake_enabled = false
 	SettingsConfig.set_language("vi")
 	assert_eq(TranslationServer.get_locale(), "vi")
@@ -44,6 +47,7 @@ func test_settings_persist_volume_shake_locale_and_key_rebinding() -> void:
 
 	# Reset in memory, then reload from TEST_CFG
 	SettingsConfig.set_master_volume(1.0)
+	SettingsConfig.set_ambient_volume(1.0)
 	SettingsConfig.set_language("en")
 	GameState.screenshake_enabled = true
 	SettingsConfig.reset_default_bindings()
@@ -53,6 +57,8 @@ func test_settings_persist_volume_shake_locale_and_key_rebinding() -> void:
 	assert_almost_eq(SettingsConfig.master_volume, 0.5, 0.01)
 	assert_almost_eq(SettingsConfig.music_volume, 0.25, 0.01)
 	assert_almost_eq(SettingsConfig.sfx_volume, 0.75, 0.01)
+	assert_almost_eq(SettingsConfig.ambient_volume, 0.4, 0.01)
+	assert_almost_eq(db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Ambient"))), 0.4, 0.02, "Ambient slider drives the Ambient bus")
 	assert_false(GameState.screenshake_enabled)
 	assert_eq(TranslationServer.get_locale(), "vi")
 	assert_eq(SettingsConfig.get_primary_keycode("attack"), KEY_F)

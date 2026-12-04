@@ -74,6 +74,7 @@ UI_BACK,Back,Quay lại
 SET_MASTER_VOL,Master Volume,Âm lượng chính
 SET_MUSIC_VOL,Music Volume,Âm lượng nhạc
 SET_SFX_VOL,SFX Volume,Hiệu ứng âm thanh
+SET_AMBIENT_VOL,Ambient Volume,Âm lượng môi trường
 SET_SHAKE,Screenshake,Rung màn hình
 SET_LANGUAGE,Language,Ngôn ngữ
 SET_RESET_KEYS,Reset Defaults,Mặc định phím
