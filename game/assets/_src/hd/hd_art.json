@@ -1145,6 +1145,63 @@
    }
   }
  },
+ "props": {
+  "out": "assets/hd/props",
+  "sheets": [
+   {
+    "file": "art-inbox/07_props/props_interactables_v1.jpg",
+    "layout": [4, 2],
+    "items": [
+     {"name": "altar", "height_u": 30, "ground_trim": true},
+     {"name": "lever_off", "height_u": 20, "ground_trim": true},
+     {"name": "lever_on", "scale_as": "lever_off", "ground_trim": true},
+     {"name": "wall_intact", "fit_u": [16, 32]},
+     {"name": "wall_cracked", "fit_u": [16, 32]},
+     {"name": "gate", "fit_u": [26, 32]},
+     {"name": "coffin_lift", "width_u": 48, "anchor": "center", "crop": [770, 465, 1252, 556]},
+     {"name": "barge", "width_u": 46}
+    ]
+   },
+   {
+    "file": "art-inbox/07_props/props_items_v1.jpg",
+    "layout": [4, 2],
+    "items": [
+     {"name": "item_flicker", "width_u": 15, "anchor": "center"},
+     {"name": "item_ignite", "height_u": 15, "anchor": "center"},
+     {"name": "item_hot_wax", "height_u": 14, "anchor": "center"},
+     {"name": "item_ember", "height_u": 12, "anchor": "center"},
+     {"name": "item_wax_shard", "height_u": 12, "anchor": "center"},
+     {"name": "item_bell_shard", "height_u": 14, "anchor": "center"},
+     {"name": "item_ring", "height_u": 12, "anchor": "center"},
+     {"name": "obol", "height_u": 8, "anchor": "center"}
+    ]
+   },
+   {
+    "file": "art-inbox/07_props/npcs_v1.jpg",
+    "layout": [4, 1],
+    "items": [
+     {"name": "npc_sexton", "height_u": 36},
+     {"name": "npc_scribe", "height_u": 43},
+     {"name": "npc_grout", "height_u": 24},
+     {"name": "npc_engraver", "height_u": 40}
+    ]
+   },
+   {
+    "file": "art-inbox/07_props/props_projectiles_v1.jpg",
+    "layout": [4, 2],
+    "items": [
+     {"name": "bolt_thorn", "width_u": 22, "anchor": "center"},
+     {"name": "bolt_smoke", "width_u": 18, "anchor": "center"},
+     {"name": "shockwave", "height_u": 16},
+     {"name": "mound", "height_u": 22},
+     {"name": "ember_shot", "width_u": 24, "anchor": "center"},
+     {"name": "ember_impact", "width_u": 32, "anchor": "center"},
+     {"name": "remnant", "width_u": 22},
+     {"name": "veil", "height_u": 40, "anchor": "top"}
+    ]
+   }
+  ]
+ },
  "ui": {
   "out": "assets/hd/ui",
   "items": {

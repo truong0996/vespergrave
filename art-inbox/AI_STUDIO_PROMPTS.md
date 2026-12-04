@@ -20,7 +20,7 @@ Trong game hiện tại các vật thể này vẫn là **hình đa giác code v
 
 | Mục | Việc | Ảnh | Ưu tiên |
 |---|---|---|---|
-| E1 | Taper — chu kỳ chạy 8 pose | 1 | 1 (sửa chạy giật) |
+| E1 | Taper — 4 pose chạy xen kẽ (**làm lại**) | 1 | 1 (sửa chạy giật) |
 | E2 | Vật thể tương tác (bàn thờ, cần gạt, tường vỡ, cổng, thang quan tài, thuyền) — 8 ô | 1 | 2 |
 | E3 | Vật phẩm nhặt + Obol — 8 ô | 1 | 3 |
 | E4 | 4 NPC — 4 ô | 1 | 4 |
@@ -28,24 +28,20 @@ Trong game hiện tại các vật thể này vẫn là **hình đa giác code v
 
 ---
 
-## E1. Taper — chu kỳ chạy 8 pose (thay 4 pose hiện tại)
-Mục đích: chu kỳ chạy mượt, thân đứng cùng độ cao, chân đổi đều. Thứ tự 1→8 là một vòng lặp khép kín (pose 8 nối lại về pose 1).
-- **Đính kèm 2 ảnh:** style anchor + Taper sheet 2 · **Aspect Ratio:** `16:9`
-- **Lưu:** `art-inbox/01_taper/taper_run8_v1.png`
+## E1. Taper — 4 pose chạy xen kẽ (làm lại, lần 2)
+**Lần 1 (`taper_run8_v1`) KHÔNG DÙNG ĐƯỢC:** model vẽ 10 pose lẫn lộn (leo tường, chém lên/xuống, chết, quỳ…) thay vì chu kỳ chạy, và pose 5 chạm mép phải. Lần này chỉ xin **4 pose xen kẽ** (down/up của hai chân) để ghép với 4 pose chạy đã có thành vòng 8 frame; tất cả phải **khớp đúng pose chạy trong ảnh đính kèm**.
+- **Đính kèm 2 ảnh:** `01_taper/cf7c2e83-0c0f-4b0a-87b5-1d01e8f5073c.jpg` (có run_contact + run_passing) và `01_taper/taper_sheet2_v1.jpg` (có run contact B + passing B) · **Aspect Ratio:** `1:1`
+- **Lưu:** `art-inbox/01_taper/taper_run_mid_v1.png`
 
 ```text
-Match the attached references exactly: same character (a candle-bodied hero with a black wick, drip-melted ivory wax body, grey tattered cloak, a thin thorned iron "pricket" dagger), same proportions, same line weight, same palette, same size on canvas as the run poses in the attached sheet. No flame on the wick (drawn separately). Strict orthographic side view, ALL poses facing RIGHT.
+Match the attached references exactly: same character (a candle-bodied hero with a black wick, drip-melted ivory wax body, grey tattered cloak, a thin thorned iron "pricket" dagger), same proportions, same line weight, same palette, same size on canvas as the RUN poses in the attached sheets. No flame on the wick (drawn separately). Strict orthographic side view, ALL poses facing RIGHT. These are IN-BETWEEN frames of a running animation, so every pose must look like a sprint step, not a fight or climbing pose.
 
-Draw a wide 16:9 sheet with ONE complete 8-frame RUN CYCLE in a 4 columns x 2 rows grid, equal spacing, identical character scale, the same ground baseline in each row, generous green margin so nothing touches a neighbour. The 8 frames, in order, left to right, top row then bottom row, form a smooth looping animation (frame 8 flows back into frame 1):
-1) Contact: right leg reaching forward, heel about to touch the ground, left leg extended behind, body low.
-2) Down: right foot flat, body at its lowest, left leg lifting.
-3) Passing: right leg straight under the body, left leg swinging forward with the knee bent, body at its highest.
-4) Up: pushing off the right toe, left leg reaching forward.
-5) Contact (mirror of 1): left leg reaching forward, right leg extended behind, body low.
-6) Down (mirror of 2): left foot flat, body at its lowest, right leg lifting.
-7) Passing (mirror of 3): left leg straight under the body, right leg swinging forward, body at its highest.
-8) Up (mirror of 4): pushing off the left toe, right leg reaching forward.
-In every frame: torso leaning slightly forward, the SAME head position horizontally relative to the torso (the body must not jump left or right between frames — only the legs, arms, cloak and a small vertical bob change), pricket held low and forward in one hand, cloak streaming behind and rippling a little differently each frame.
+Draw a SQUARE sheet with exactly 4 poses in a 2 columns x 2 rows grid, equal cells, identical character scale and ground baseline in each row, at least 12% empty green margin around every pose so nothing touches a neighbour or the image border (the pricket tip and the cloak must stay fully inside their cell). Order, left to right, top row then bottom row:
+1) Run "down" A: the frame right after the first contact pose: front foot now flat on the ground, body at its lowest, back leg starting to lift, torso leaning forward, pricket held low and forward in the front hand, cloak streaming behind.
+2) Run "up" A: the frame right after the passing pose: pushing off the toe of the back leg, front leg reaching forward, body rising, same lean, same pricket and cloak position as the run poses.
+3) Run "down" B: the same as 1 but with the OPPOSITE leg in front.
+4) Run "up" B: the same as 2 but with the OPPOSITE leg pushing off.
+In all four: the head and torso stay at about the same horizontal position as in the attached run poses (the body must not shift left or right), only legs, arms, cloak ripple and a small vertical bob change. Do NOT draw any wall, sword raised overhead, falling, kneeling or spellcasting pose.
 
 Background MUST be perfectly flat solid pure green (#00FF00), no ground line, no cast shadow, no gradient, no grid lines, no boxes, no numbers, no text, no watermark.
 ```

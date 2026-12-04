@@ -1,0 +1,338 @@
+{
+ "altar": {
+  "texture": "altar.png",
+  "size": [
+   65,
+   90
+  ],
+  "scale": 0.333333,
+  "anchor": [
+   32.5,
+   90.0
+  ]
+ },
+ "lever_off": {
+  "texture": "lever_off.png",
+  "size": [
+   60,
+   60
+  ],
+  "scale": 0.333333,
+  "anchor": [
+   30.0,
+   60.0
+  ]
+ },
+ "lever_on": {
+  "texture": "lever_on.png",
+  "size": [
+   60,
+   60
+  ],
+  "scale": 0.333333,
+  "anchor": [
+   30.0,
+   60.0
+  ]
+ },
+ "wall_intact": {
+  "texture": "wall_intact.png",
+  "size": [
+   48,
+   96
+  ],
+  "scale": 0.333333,
+  "anchor": [
+   24.0,
+   96.0
+  ]
+ },
+ "wall_cracked": {
+  "texture": "wall_cracked.png",
+  "size": [
+   48,
+   96
+  ],
+  "scale": 0.333333,
+  "anchor": [
+   24.0,
+   96.0
+  ]
+ },
+ "gate": {
+  "texture": "gate.png",
+  "size": [
+   78,
+   96
+  ],
+  "scale": 0.333333,
+  "anchor": [
+   39.0,
+   96.0
+  ]
+ },
+ "coffin_lift": {
+  "texture": "coffin_lift.png",
+  "size": [
+   144,
+   27
+  ],
+  "scale": 0.333333,
+  "anchor": [
+   72.0,
+   13.5
+  ]
+ },
+ "barge": {
+  "texture": "barge.png",
+  "size": [
+   138,
+   40
+  ],
+  "scale": 0.333333,
+  "anchor": [
+   69.0,
+   40.0
+  ]
+ },
+ "item_flicker": {
+  "texture": "item_flicker.png",
+  "size": [
+   45,
+   41
+  ],
+  "scale": 0.333333,
+  "anchor": [
+   22.5,
+   20.5
+  ]
+ },
+ "item_ignite": {
+  "texture": "item_ignite.png",
+  "size": [
+   38,
+   45
+  ],
+  "scale": 0.333333,
+  "anchor": [
+   19.0,
+   22.5
+  ]
+ },
+ "item_hot_wax": {
+  "texture": "item_hot_wax.png",
+  "size": [
+   28,
+   42
+  ],
+  "scale": 0.333333,
+  "anchor": [
+   14.0,
+   21.0
+  ]
+ },
+ "item_ember": {
+  "texture": "item_ember.png",
+  "size": [
+   37,
+   36
+  ],
+  "scale": 0.333333,
+  "anchor": [
+   18.5,
+   18.0
+  ]
+ },
+ "item_wax_shard": {
+  "texture": "item_wax_shard.png",
+  "size": [
+   33,
+   36
+  ],
+  "scale": 0.333333,
+  "anchor": [
+   16.5,
+   18.0
+  ]
+ },
+ "item_bell_shard": {
+  "texture": "item_bell_shard.png",
+  "size": [
+   39,
+   42
+  ],
+  "scale": 0.333333,
+  "anchor": [
+   19.5,
+   21.0
+  ]
+ },
+ "item_ring": {
+  "texture": "item_ring.png",
+  "size": [
+   31,
+   36
+  ],
+  "scale": 0.333333,
+  "anchor": [
+   15.5,
+   18.0
+  ]
+ },
+ "obol": {
+  "texture": "obol.png",
+  "size": [
+   22,
+   24
+  ],
+  "scale": 0.333333,
+  "anchor": [
+   11.0,
+   12.0
+  ]
+ },
+ "npc_sexton": {
+  "texture": "npc_sexton.png",
+  "size": [
+   56,
+   108
+  ],
+  "scale": 0.333333,
+  "anchor": [
+   28.0,
+   108.0
+  ]
+ },
+ "npc_scribe": {
+  "texture": "npc_scribe.png",
+  "size": [
+   63,
+   129
+  ],
+  "scale": 0.333333,
+  "anchor": [
+   31.5,
+   129.0
+  ]
+ },
+ "npc_grout": {
+  "texture": "npc_grout.png",
+  "size": [
+   53,
+   72
+  ],
+  "scale": 0.333333,
+  "anchor": [
+   26.5,
+   72.0
+  ]
+ },
+ "npc_engraver": {
+  "texture": "npc_engraver.png",
+  "size": [
+   59,
+   120
+  ],
+  "scale": 0.333333,
+  "anchor": [
+   29.5,
+   120.0
+  ]
+ },
+ "bolt_thorn": {
+  "texture": "bolt_thorn.png",
+  "size": [
+   66,
+   26
+  ],
+  "scale": 0.333333,
+  "anchor": [
+   33.0,
+   13.0
+  ]
+ },
+ "bolt_smoke": {
+  "texture": "bolt_smoke.png",
+  "size": [
+   54,
+   28
+  ],
+  "scale": 0.333333,
+  "anchor": [
+   27.0,
+   14.0
+  ]
+ },
+ "shockwave": {
+  "texture": "shockwave.png",
+  "size": [
+   79,
+   48
+  ],
+  "scale": 0.333333,
+  "anchor": [
+   39.5,
+   48.0
+  ]
+ },
+ "mound": {
+  "texture": "mound.png",
+  "size": [
+   87,
+   66
+  ],
+  "scale": 0.333333,
+  "anchor": [
+   43.5,
+   66.0
+  ]
+ },
+ "ember_shot": {
+  "texture": "ember_shot.png",
+  "size": [
+   72,
+   31
+  ],
+  "scale": 0.333333,
+  "anchor": [
+   36.0,
+   15.5
+  ]
+ },
+ "ember_impact": {
+  "texture": "ember_impact.png",
+  "size": [
+   96,
+   93
+  ],
+  "scale": 0.333333,
+  "anchor": [
+   48.0,
+   46.5
+  ]
+ },
+ "remnant": {
+  "texture": "remnant.png",
+  "size": [
+   66,
+   63
+  ],
+  "scale": 0.333333,
+  "anchor": [
+   33.0,
+   63.0
+  ]
+ },
+ "veil": {
+  "texture": "veil.png",
+  "size": [
+   86,
+   120
+  ],
+  "scale": 0.333333,
+  "anchor": [
+   43.0,
+   0.0
+  ]
+ }
+}

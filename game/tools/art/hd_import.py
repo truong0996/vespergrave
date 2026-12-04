@@ -13,6 +13,8 @@ Per character set (Taper, enemies, bosses):
      `EnemyAnim` can drive them unchanged.
 Backgrounds: key (mid/near), resize to 1920x1080 and make horizontally tileable with a cross-fade band.
 UI: key + trim only (layout decided when the HUD is built).
+Props (D-092): world objects/items/NPCs/projectiles from grid sheets -> one trimmed PNG per prop at
+`height_u`/`width_u`/`fit_u` world units (3 px/unit) + `props.json` (size, scale, anchor px) for `PropArt`.
 
 Pure PIL on purpose (same as the other `tools/art/` scripts). Usage:
   python game/tools/art/hd_import.py            # everything
@@ -433,6 +435,83 @@ def build_ui(name: str, cfg: dict, out_dir: Path) -> Path:
     return out
 
 
+# --- props -------------------------------------------------------------------------------------------------------
+
+def trim_ground_line(img: Image.Image, rows: int = 10) -> Image.Image:
+    """Removes the thin ground line the generator draws under a prop: in the last `rows` pixel rows, alpha outside
+    the horizontal extent of the prop 12 px above its bottom edge is cleared."""
+    a = img.getchannel("A")
+    bbox = a.getbbox()
+    if bbox is None:
+        return img
+    ref_y = max(bbox[1], bbox[3] - 1 - 12)
+    px = a.load()
+    xs = [x for x in range(img.width) if px[x, ref_y] > 128]
+    if not xs:
+        return img
+    x0, x1 = min(xs) - 1, max(xs) + 1
+    out = img.copy()
+    opx = out.load()
+    for y in range(max(bbox[1], bbox[3] - rows), bbox[3]):
+        for x in range(img.width):
+            if x < x0 or x > x1:
+                opx[x, y] = (0, 0, 0, 0)
+    return out
+
+
+def anchor_px(size: tuple[int, int], item: dict) -> list[float]:
+    """World origin inside the trimmed image: `bottom` (default) / `center` / `top` centre, or `anchor_frac`."""
+    w, h = size
+    if "anchor_frac" in item:
+        return [w * item["anchor_frac"][0], h * item["anchor_frac"][1]]
+    mode = item.get("anchor", "bottom")
+    return {"bottom": [w / 2, float(h)], "center": [w / 2, h / 2], "top": [w / 2, 0.0]}[mode]
+
+
+def build_props(cfg: dict, out_dir: Path) -> dict:
+    """All sheets in `cfg["sheets"]` -> trimmed PNGs in `out_dir`; returns the manifest {name: {...}}."""
+    manifest: dict[str, dict] = {}
+    factors: dict[str, float] = {}
+    for sheet in cfg["sheets"]:
+        raw = apply_patches(Image.open(REPO / sheet["file"]), sheet.get("patches", []))
+        rgba = chroma_key(raw, erode=sheet.get("erode", True))
+        cols, rows = sheet.get("layout", [1, 1])
+        names = [it["name"] for it in sheet["items"]]
+        crops = slice_poses(rgba, cols, rows, names)
+        for item in sheet["items"]:
+            name = item["name"]
+            crop, origin = crops[name]
+            if "crop" in item:  # sheet-px box [x0, y0, x1, y1]
+                x0, y0, x1, y1 = item["crop"]
+                crop = crop.crop((x0 - origin[0], y0 - origin[1], x1 - origin[0], y1 - origin[1]))
+                bbox = crop.getchannel("A").getbbox()
+                crop = crop.crop(bbox)
+            if item.get("ground_trim"):
+                crop = trim_ground_line(crop)
+                crop = crop.crop(crop.getchannel("A").getbbox())
+            if "fit_u" in item:
+                size = (round(item["fit_u"][0] * DENSITY), round(item["fit_u"][1] * DENSITY))
+                factors[name] = size[1] / crop.height
+            else:
+                if "scale_as" in item:
+                    factor = factors[item["scale_as"]]
+                elif "height_u" in item:
+                    factor = item["height_u"] * DENSITY / crop.height
+                else:
+                    factor = item["width_u"] * DENSITY / crop.width
+                factors[name] = factor
+                size = (max(1, round(crop.width * factor)), max(1, round(crop.height * factor)))
+            img = resize(crop, size)
+            if "lift" in item:
+                img = lift_tones(img, item["lift"])
+            out_dir.mkdir(parents=True, exist_ok=True)
+            file = f"{name}.png"
+            img.save(out_dir / file, optimize=True)
+            manifest[name] = {"texture": file, "size": list(img.size), "scale": round(1.0 / DENSITY, 6),
+                              "anchor": anchor_px(img.size, item)}
+    return manifest
+
+
 # --- contact sheets ----------------------------------------------------------------------------------------------
 
 def contact_sheet(result: dict, path: Path, zoom: float = 1.0) -> None:
@@ -541,6 +620,14 @@ def main(argv: list[str] | None = None) -> int:
         contact_sheet(res, sheet_dir / f"strips_{name}.png")
         pose_sheet(res, sheet_dir / f"poses_{name}.png", zoom=sc.get("sheet_zoom", 2))
         print(f"{name}: {len(res['manifest'])} strips, frame {res['frame'][0]}x{res['frame'][1]} -> {res['out_dir']}")
+    if (not wanted or "props" in wanted) and "props" in cfg:
+        pdir = GAME / cfg["props"]["out"]
+        man = build_props(cfg["props"], pdir)
+        (pdir / "props.json").write_text(json.dumps(man, indent=1) + "\n", encoding="utf-8")
+        sheet_dir = GAME / cfg["contact_dir"]
+        sheet_dir.mkdir(parents=True, exist_ok=True)
+        flat_sheet([pdir / m["texture"] for m in man.values()], sheet_dir / "props.png")
+        print(f"props: {len(man)} images -> {pdir}")
     for group in ("backgrounds", "ui"):
         if wanted and group not in wanted:
             continue
