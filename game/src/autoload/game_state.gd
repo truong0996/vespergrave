@@ -41,7 +41,11 @@ func _ready() -> void:
 	wax = wax_max
 	inches = progression.start_inches
 	flame_cap = progression.base_flame_cap
-	SettingsConfig.load_and_apply()
+	if SettingsConfig.is_test_run():
+		SettingsConfig.capture_defaults() ## tests start from project defaults, not a saved config
+		SettingsConfig.apply_runtime()
+	else:
+		SettingsConfig.load_and_apply()
 	if OS.is_debug_build() and not DebugTools.grant.is_empty():
 		apply_grant_arg(DebugTools.grant)
 

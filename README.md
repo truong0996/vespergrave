@@ -11,7 +11,7 @@ You are **Taper**, a small candle poured from the last clean wax of **Vespergrav
 - Planned length is 12–15 hours across 11 regions. The current vertical slice covers R0 Lychgate and R1 Weeping Necropolis (28 rooms, 5 enemy types, 3 bosses).
 
 ## Status
-Currently in **M6 — Slice art & audio**; M0–M5.5 are done. The game is playable: 28 rooms, combat, 4 NPCs, Sigils, a map, menus, SFX, procedural music and AI-generated HD art. See [`investigate/session-log.md`](investigate/session-log.md) and [`investigate/09-roadmap-backlog.md`](investigate/09-roadmap-backlog.md) for details and next steps.
+Currently in **M6 — Slice art & audio**; M0–M5.5 are done. The game is playable: 28 rooms, combat, 4 NPCs, Sigils, a map, menus, SFX, procedural music and AI-generated HD art. See [`investigate/sessions/`](investigate/sessions/) and [`investigate/09-roadmap-backlog.md`](investigate/09-roadmap-backlog.md) for details and next steps.
 
 ## Running the game
 Requires **Godot 4.7.x** (the `godot` command). Run from the repo root:
@@ -46,3 +46,11 @@ The game draws on the *genre* of Hollow Knight, Dark Souls, Blasphemous, Ori and
 
 ## Working with AI agents
 The project is developed together with AI agents in small tasks. Agents must read [`AGENTS.md`](AGENTS.md) and [`investigate/WORKFLOW.md`](investigate/WORKFLOW.md) before starting.
+
+## Contributing (2 people)
+`main` is protected: every change goes through a pull request, CI (`python-tests` + `godot-tests`) must pass, and the branch must be up to date with `main`.
+- One task = one branch (`<github-login>/<slug>`) = one PR, squash-merged. Open a **draft PR** when you start a task so the other person can see it is taken.
+- Each session writes its own log file in `investigate/sessions/`; new decisions go at the end of `investigate/decision-log.md` (CI rejects duplicate `D-xxx` IDs).
+- PRs labelled `design` (new mechanics, changes to locked decisions) need the other person's approval before merging.
+
+Full rules: [`investigate/WORKFLOW.md`](investigate/WORKFLOW.md) §3, §4, §8.

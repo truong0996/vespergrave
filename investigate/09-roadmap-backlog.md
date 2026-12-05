@@ -1,7 +1,7 @@
 # 09 — Roadmap & Backlog `[ĐỀ XUẤT]`
 
 > Nguyên tắc: **graybox trước, art sau** ; art chỉ sản xuất hàng loạt sau khi golden set được duyệt. Ưu tiên **tiết kiệm token** (12 §8).
-> Mỗi milestone kết thúc bằng bản chơi được + playtest + cập nhật session-log. Đánh `[x]` khi xong.
+> Mỗi milestone kết thúc bằng bản chơi được + playtest + file session. Đánh `[x]` khi xong.
 
 ## Tổng quan
 | M | Tên | Mục tiêu | Ước lượng* |

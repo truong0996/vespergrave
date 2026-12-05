@@ -4,9 +4,23 @@ extends RefCounted
 ## audio volumes (Master/Music/SFX/Ambient), screenshake, EN/VI locale, and primary key rebinding.
 
 const SETTINGS_PATH: String = "user://settings.cfg"
+## GUT runs never touch the developer's own settings (keybinds/volumes), so tests give the same result on every
+## machine (D-099).
+const TEST_SETTINGS_PATH: String = "user://gut_settings.cfg"
 const REBINDABLE_ACTIONS: PackedStringArray = ["jump", "attack", "dash", "cast", "heal", "interact", "map"]
 
-static var config_path: String = SETTINGS_PATH
+static var config_path: String = default_config_path()
+
+
+static func is_test_run() -> bool:
+	for arg: String in OS.get_cmdline_args():
+		if arg.contains("gut_cmdln"):
+			return true
+	return false
+
+
+static func default_config_path() -> String:
+	return TEST_SETTINGS_PATH if is_test_run() else SETTINGS_PATH
 static var master_volume: float = 1.0
 static var music_volume: float = 0.85
 static var sfx_volume: float = 1.0
