@@ -1,7 +1,7 @@
 # AGENTS.md — Hướng dẫn cho AI agent tiếp quản
 
 Bạn (Codex / Gemini / Claude / agent khác) đang tiếp tục một dự án **thiết kế + phát triển game metroidvania 2D soulslike-lite**. User giao tiếp bằng **tiếng Việt**.
-Repo có **2 người** cùng làm (`truong0996`, `hunghuynh118`), mỗi người mở agent riêng → làm theo quy trình branch + PR trong `WORKFLOW.md` (D-098, D-099).
+Repo có **2 người** cùng làm (`truong0996` = PM, `hunghuynh118`), mỗi người mở agent riêng → làm theo quy trình branch + PR trong `WORKFLOW.md` (D-098, D-099).
 
 ## 1. Đọc gì trước
 0. `WORKFLOW.md` §3, §4, §8 — **giao thức mỗi phiên**, Gate, cách làm song song 2 người (bắt buộc làm theo).

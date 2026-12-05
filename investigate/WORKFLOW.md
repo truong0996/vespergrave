@@ -1,7 +1,7 @@
 # WORKFLOW — Làm việc với AI agent & Human-in-the-loop (2 người)
 
 > Dành cho **người** (cách giao việc) và **agent** (cách nhận việc). Agent: đọc §3, §4 và §8 mỗi phiên.
-> Repo có **2 contributor**: `truong0996` (chủ repo) và `hunghuynh118` (D-098, D-099). "User" trong docs = người đang mở phiên agent.
+> Repo có **2 contributor**: `truong0996` (chủ repo, **PM**) và `hunghuynh118` (D-098, D-099). "User" trong docs = người đang mở phiên agent.
 
 ---
 
