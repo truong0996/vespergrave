@@ -62,7 +62,7 @@ Xem branch hiện tại, git status/git diff, PR nháp đang mở và file sessi
 1. **Biết mình là ai & đọc tối thiểu:**
    - `gh api user --jq .login` → `<login>` (dùng trong tên branch và file session).
    - `AGENTS.md` → **2 file mới nhất** trong `investigate/sessions/` (`ls investigate/sessions | tail -2`) → `gh pr list` (người kia đang làm gì) → task trong `09` → **chỉ** các mục docs mà task tham chiếu (vd "03 §2"). Không đọc toàn bộ docs.
-2. **Kiểm tra trạng thái:** `git status` + `git fetch origin`. Có thay đổi chưa commit từ phiên trước → báo user trước khi làm. Đang ở branch của task khác → hỏi user.
+2. **Kiểm tra trạng thái:** `git status` + `git fetch --prune origin` (branch đã merge tự bị xoá trên GitHub; branch local có upstream `[gone]` trong `git branch -vv` → xoá bằng `git branch -D <tên>`). Có thay đổi chưa commit từ phiên trước → báo user trước khi làm. Đang ở branch của task khác → hỏi user.
 3. **Nhận task (giữ chỗ):**
    - Chọn task chưa `[x]` trong `09` và **không trùng PR đang mở** (`gh pr list --state open`).
    - Tạo branch từ `main` mới nhất: `git switch -c <login>/<slug> origin/main` (vd `hunghuynh118/m6-graphite-map`).
@@ -96,7 +96,7 @@ Xem branch hiện tại, git status/git diff, PR nháp đang mở và file sessi
 | **G5 Tiền & bên ngoài** | Tool trả phí, dịch vụ online, publish/release, đổi cài đặt repo (quyền, branch protection, public/private) | **Chủ repo `truong0996`** (+ báo người kia) | Đồng ý / từ chối | 1 phút |
 
 **Merge PR (D-099, E/F):**
-- PR thường (code, art, tuning, bug, docs nhỏ): người mở PR **tự squash-merge** khi CI xanh; `main` yêu cầu branch đã cập nhật (`strict`) → bấm "Update branch" hoặc rebase rồi chờ CI lại.
+- PR thường (code, art, tuning, bug, docs nhỏ): người mở PR **tự squash-merge** khi CI xanh (`gh pr merge <số> --squash`; GitHub tự xoá branch sau khi merge); `main` yêu cầu branch đã cập nhật (`strict`) → bấm "Update branch" hoặc rebase rồi chờ CI lại.
 - PR nhãn **`design`** (G1): **phải có approve của người kia** trước khi merge. Đây là quy ước giữa 2 người (GitHub để `required_approving_review_count=0` nên không chặn cứng) — đừng merge khi chưa có approve.
 - Quyết định G1 nằm trong PR chưa merge = **ĐỀ XUẤT**; chỉ thành **CHỐT** khi PR được merge.
 
