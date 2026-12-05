@@ -31,7 +31,7 @@ func after_each() -> void:
 	SettingsConfig.set_master_volume(1.0)
 	SettingsConfig.set_ambient_volume(1.0)
 	SettingsConfig.set_language(_prev_locale)
-	SettingsConfig.config_path = SettingsConfig.SETTINGS_PATH
+	SettingsConfig.config_path = SettingsConfig.default_config_path()
 	SettingsConfig.fullscreen = false
 	SettingsConfig.fullscreen_chosen = false
 	GameState.screenshake_enabled = true
@@ -115,3 +115,9 @@ func test_settings_menu_has_a_fullscreen_toggle() -> void:
 	menu._fullscreen_btn.pressed.emit()
 	assert_true(SettingsConfig.fullscreen, "button turns fullscreen on")
 	assert_true(SettingsConfig.is_window_fullscreen())
+
+
+func test_gut_runs_never_use_the_developer_settings_file() -> void:
+	assert_true(SettingsConfig.is_test_run(), "GUT command line detected")
+	assert_eq(SettingsConfig.default_config_path(), SettingsConfig.TEST_SETTINGS_PATH,
+		"saved keybinds/volumes of whoever runs the tests must not leak in (D-099)")

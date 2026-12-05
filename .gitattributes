@@ -5,3 +5,8 @@
 *.wav binary
 *.ttf binary
 *.otf binary
+*.jpg binary
+*.webp binary
+# Append-only table (WORKFLOW §8): on local merge/rebase keep both new rows instead of conflicting.
+# Duplicate D-xxx IDs are then caught by .github/scripts/check_docs.py in CI.
+investigate/decision-log.md merge=union

@@ -42,7 +42,7 @@
 | 11 | [11-visual-design-language.md](11-visual-design-language.md) | **Art bible**: ý tưởng hình ảnh, màu lửa = phe, shape language, palette Vesper 32, quy tắc pixel, checklist chống AI slop | 🟡 chờ duyệt |
 | 12 | [12-ai-art-pipeline.md](12-ai-art-pipeline.md) | Quy trình AI agent tạo art: `.pxt`, quantize, validator, golden set, tiết kiệm token | 🟡 |
 | — | [decision-log.md](decision-log.md) | Nhật ký quyết định | living doc |
-| — | [session-log.md](session-log.md) | Nhật ký từng phiên (agent nào, làm gì) | living doc |
+| — | [sessions/](sessions/) | Nhật ký phiên: mỗi phiên 1 file `YYYY-MM-DD-<login>-<slug>.md` (WORKFLOW §9) | living doc |
 | — | [glossary.md](glossary.md) | Thuật ngữ EN ↔ VN ↔ code id | living doc |
 
 **Trạng thái:** ✅ xong · 🟡 đề xuất, chờ user review · 🔴 chờ quyết định · ⛔ bỏ

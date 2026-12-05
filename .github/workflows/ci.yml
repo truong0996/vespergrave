@@ -24,6 +24,11 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Check docs (decision IDs, session file names)
+        run: |
+          python3 -m unittest discover -s .github/scripts
+          python3 .github/scripts/check_docs.py
+
       - name: Install Python dependencies and ffmpeg
         run: |
           python -m pip install --upgrade pip
