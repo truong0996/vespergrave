@@ -8,7 +8,7 @@
 ## 1. Nguyên tắc
 1. **1 phiên = 1 task nhỏ = 1 branch = 1 PR** (task lấy từ `09-roadmap-backlog.md`). Xong task → mở phiên mới. Tiết kiệm token, ít lạc đề, dễ chuyển agent.
 2. **Docs là bộ nhớ chung.** Agent không nhớ gì giữa các phiên, và memory riêng của agent (Claude memory, `~/.claude/CLAUDE.md`…) **không** chia sẻ cho người kia. Mọi thứ cần nhớ phải nằm trong `investigate/` hoặc git.
-3. **`main` bị khóa** (D-098): không ai push thẳng; mọi thay đổi qua PR, CI (`python-tests` + `godot-tests`) phải xanh, branch phải cập nhật theo `main` mới nhất. Merge kiểu **squash** → trên `main` mỗi task vẫn là 1 commit.
+3. **`main` bị khóa** (D-098): không ai push thẳng; mọi thay đổi qua PR, CI (`python-tests` + `godot-tests`) phải xanh, branch phải cập nhật theo `main` mới nhất. Merge kiểu **squash** (GitHub chỉ bật squash; commit trên `main` lấy tiêu đề + mô tả PR) → trên `main` mỗi task vẫn là 1 commit, nên **đặt tiêu đề PR đúng dạng message commit**.
 4. **Human quyết "cảm giác" và "hướng đi", agent quyết "cách làm".** Quyết định thiết kế lớn cần **cả 2 người** (§4).
 
 ## 2. Cách mở phiên agent mới (copy-paste)
